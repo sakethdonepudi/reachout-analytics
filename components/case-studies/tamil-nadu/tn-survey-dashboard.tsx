@@ -332,7 +332,7 @@ export default function TnSurveyDashboard({
     if (view === "social") setSocialMounted(true);
   }, [view]);
 
-  useEffect(() => {
+  const revealActive = useCallback(() => {
     const frame = requestAnimationFrame(() => {
       for (const node of document.querySelectorAll<HTMLElement>("[data-slot-active='true']")) {
         const strip = node.closest<HTMLElement>(".no-scrollbar");
@@ -342,7 +342,9 @@ export default function TnSurveyDashboard({
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [slotKey, view]);
+  }, []);
+
+  useEffect(() => revealActive(), [slotKey, view, revealActive]);
 
   useEffect(() => {
     const node = mapHostRef.current;
@@ -492,14 +494,7 @@ export default function TnSurveyDashboard({
         <header className="flex w-full flex-wrap items-center gap-3">
           <div className="order-2 min-w-0 min-[900px]:order-1">
             {config.neutralHeader ? (
-              <LiveHeader
-                stateShort={config.stateShort}
-                title={config.neutralHeader}
-                total={model.n_total}
-                withVote={Number(model.meta?.n28 ?? model.cards[0]?.n ?? 0)}
-                first={String(model.meta?.first ?? "")}
-                last={String(model.meta?.last ?? "")}
-              />
+              <LiveHeader stateShort={config.stateShort} title={config.neutralHeader} />
             ) : (
               <div className="inline-flex min-h-11! shrink-0 items-center gap-2 rounded-full border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] py-1.5 pl-1.5 pr-4">
                 <span data-identity-logo className="grid size-11 place-items-center rounded-full bg-[color:var(--party-badge-surface)] ring-1 ring-black/5">
@@ -530,18 +525,21 @@ export default function TnSurveyDashboard({
 
         <div className={cn("period-rail no-scrollbar -mx-4 mt-4 flex snap-x items-stretch gap-3 overflow-x-auto px-4 pb-1 min-[640px]:mx-0 min-[640px]:grid min-[640px]:grid-cols-2 min-[640px]:overflow-visible min-[640px]:px-0", desktopGrid)}>
           {model.cards.map((card) => {
-            const selected = view === card.key && (!config.singleTabBar || slot.key === "all");
-            const label = card.label.replace(" (Live tracking)", "");
-            const liveTracking = config.singleTabBar && card.key === "rd";
+            const selected = !config.singleTabBar && view === card.key;
+            const label = config.singleTabBar && card.key === "rd" ? "Opinion poll" : card.label.replace(" (Live tracking)", "");
             return (
-              <button key={card.key} type="button" data-period-card={card.key} data-slot-active={selected ? "true" : undefined} aria-pressed={selected} onMouseEnter={() => prefetch(card.key, card.key === "rd" ? postPollDefault : "all")} onClick={() => { setDistrict(null); setAcNo(null); navigate({ view: card.key, slot: config.singleTabBar && card.key === "rd" ? "all" : card.key === "rd" ? postPollDefault : "all", profile: "", filter: null }); }}
+              <button key={card.key} type="button" data-period-card={card.key} data-slot-active={selected ? "true" : undefined} aria-pressed={selected} onMouseEnter={() => prefetch(card.key, card.key === "rd" ? postPollDefault : "all")} onClick={() => { setDistrict(null); setAcNo(null); navigate({ view: card.key, slot: card.key === "rd" ? postPollDefault : "all", profile: "", filter: null }); if (config.singleTabBar && card.key === "rd") revealActive(); }}
                 className="tn-period-card group relative flex min-h-[88px] min-w-[260px] shrink-0 snap-start flex-col px-4 py-[14px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--theme-surface)] min-[640px]:min-w-0">
                 <div className="flex w-full items-center justify-between gap-2">
-                  <p className="flex min-w-0 items-center gap-1.5 text-[14px] font-semibold leading-tight text-[color:var(--theme-text)]">
-                    {liveTracking && <span className="relative grid size-2 shrink-0 place-items-center"><span aria-hidden className="live-ping live-anim absolute inset-0 rounded-full border border-[color:var(--live-green)]" /><span aria-hidden className="size-1.5 rounded-full bg-[color:var(--live-green)]" /></span>}
-                    <span className="min-w-0">{label}</span>
-                  </p>
-                  <span className="shrink-0 text-[11px] font-medium tabular-nums text-[color:var(--theme-text-3)]">{int(card.n)} responses</span>
+                  <p className="min-w-0 text-[14px] font-semibold leading-tight text-[color:var(--theme-text)]">{label}</p>
+                  {config.singleTabBar ? (
+                    <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[color:var(--theme-positive)]">
+                      <span className="relative grid size-2 place-items-center"><span aria-hidden className="live-ping live-anim absolute inset-0 rounded-full border border-[color:var(--live-green)]" /><span aria-hidden className="size-1.5 rounded-full bg-[color:var(--live-green)]" /></span>
+                      Live
+                    </span>
+                  ) : (
+                    <span className="shrink-0 text-[11px] font-medium tabular-nums text-[color:var(--theme-text-3)]">{int(card.n)} responses</span>
+                  )}
                 </div>
                 {shareLine(card.expected)}
                 {config.singleTabBar && card.seats ? seatLine(card.seats) : null}
@@ -558,7 +556,6 @@ export default function TnSurveyDashboard({
                 className="tn-period-card group relative flex min-h-[88px] min-w-[260px] shrink-0 snap-start flex-col px-4 py-[14px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--theme-surface)] min-[640px]:min-w-0">
                 <div className="flex w-full items-center justify-between gap-2">
                   <p className="min-w-0 text-[14px] font-semibold leading-tight text-[color:var(--theme-text)]">{item.buttonLabel}</p>
-                  <span className="shrink-0 text-[11px] font-medium tabular-nums text-[color:var(--theme-text-3)]">{int(item.n)} responses</span>
                 </div>
                 {shareLine(itemExpected)}
               </button>
@@ -630,7 +627,6 @@ export default function TnSurveyDashboard({
               })}
             </div>
 
-            {config.summaryCard ? <KarnatakaSummary model={model} parties={parties} expected={expected} slot={slot} /> : null}
             {profiles.length > 0 && (
               <Section title={`${config.profileHeading ?? "Voter profile"} · ${slot.buttonLabel}`} className="mt-3">
                 <PillRow label="PROFILE" ariaLabel="Voter profile" className="mt-3" wrap={config.singleTabBar}>
@@ -760,6 +756,7 @@ export default function TnSurveyDashboard({
               </section>
               )}
             <LazyMount minHeight={520}><SeatsByZone data={model} parties={parties} seats={seats} periodKey={view} slotLabel={slot.label} config={config} /></LazyMount>
+            {config.summaryCard ? <KarnatakaSummary model={model} parties={parties} expected={expected} slot={slot} /> : null}
           </>
         </div>
       </div>

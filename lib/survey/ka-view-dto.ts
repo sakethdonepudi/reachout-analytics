@@ -9,6 +9,7 @@ import { tnSocialMonthly } from "./tn-view-dto";
 import { canonicalKaAcName, canonicalKaDistrict, splitKaAcLabel } from "@/lib/karnataka/aliases";
 import { clientNote, clientText } from "./privacy";
 import { mergeProfiles } from "./demo-merge";
+import { cleanMonthLabel } from "./month-label";
 
 const STATE = "Karnataka";
 type AnyRecord = Record<string, unknown>;
@@ -218,7 +219,7 @@ function kaSlots(data: SurveyData, periodKey: string): Array<{ key: string; labe
   const allLabel = "All months";
   const list: Array<{ key: string; label: string; monthKey?: string; subKey?: string }> = [{ key: "all", label: allLabel }];
   for (const [monthKey, month] of Object.entries(period.months ?? {})) {
-    list.push({ key: monthKey, label: month.label, monthKey });
+    list.push({ key: monthKey, label: cleanMonthLabel(month.label), monthKey });
     for (const [subKey, sub] of Object.entries(month.sub ?? {})) list.push({ key: subKey, label: sub.label, monthKey, subKey });
   }
   return list;
@@ -255,7 +256,7 @@ export function kaClientModel(data: SurveyData, initialView: string, initialSlot
       const demos = sanitizeDemos(mergeProfiles(base.demo, period.demo));
       slots[key].push({
         key: option.key,
-        label: sub ? `${month?.label ?? option.monthKey} · ${sub.label}` : month ? month.label : `${period.label} (all months)`,
+        label: sub ? `${cleanMonthLabel(month?.label ?? option.monthKey ?? "")} · ${sub.label}` : month ? cleanMonthLabel(month.label) : `${period.label} (all months)`,
         buttonLabel: option.label,
         monthKey: option.monthKey,
         subKey: option.subKey,

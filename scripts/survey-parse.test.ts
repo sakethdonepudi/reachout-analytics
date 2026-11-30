@@ -16,6 +16,7 @@ import { assertAdsSection, parseSurveyHtml, parseSurveyUpload } from "../lib/sur
 import type { SurveyData, SurveyDistrictSeat } from "../lib/survey/types";
 import type { TnSlotModel } from "../lib/survey/tn-view-model";
 import { latestMonthFromData, latestMonthFromSlots } from "../lib/survey/post-poll";
+import { cleanMonthLabel } from "../lib/survey/month-label";
 import { buildSurveyMap } from "../lib/tamil-nadu/survey-map";
 import { surveySlots } from "../lib/survey/tn-shared";
 import { canonicalDistrictName, splitAcLabel } from "../lib/tamil-nadu/aliases";
@@ -220,7 +221,15 @@ for (const item of realFiles) {
   });
 }
 
-console.log("\n3. Post-poll default follows the newest month");
+console.log("\n3. Display month labels");
+check("day ranges and till-date notes are stripped", () => {
+  assert.equal(cleanMonthLabel("1–28 Nov 2026 (till date)"), "Nov 2026");
+  assert.equal(cleanMonthLabel("Nov 2026 (till date)"), "Nov 2026");
+  assert.equal(cleanMonthLabel("Oct 2026"), "Oct 2026");
+  assert.equal(cleanMonthLabel("1-7 December 2026"), "Dec 2026");
+});
+
+console.log("\n4. Post-poll default follows the newest month");
 const synthetic = {
   parties: [],
   regions: [],

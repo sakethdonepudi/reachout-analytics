@@ -89,6 +89,30 @@ check("KA and TG are registered on their own routes and APIs", () => {
   }
 });
 
+console.log("\n2b. KA/TG client layout");
+const dashboardSource = readFileSync("components/case-studies/tamil-nadu/tn-survey-dashboard.tsx", "utf8");
+check("the KA/TG period rail has no response counts", () => {
+  assert.ok(!dashboardSource.includes("{int(item.n)} responses"));
+  const start = dashboardSource.indexOf("config.singleTabBar ? (");
+  const end = dashboardSource.indexOf(") : (", start);
+  assert.ok(start > 0 && end > start);
+  assert.ok(!/responses/.test(dashboardSource.slice(start, end)));
+});
+check("the live header has no subline or count-up", () => {
+  const source = readFileSync("components/case-studies/tamil-nadu/live-header.tsx", "utf8");
+  assert.ok(!/live-subline|unique responses|with a 2028 vote|useCountUp|live-shimmer|live-number/.test(source));
+});
+check("Opinion poll opens the newest data month", () => {
+  assert.match(dashboardSource, /config\.singleTabBar && card\.key === "rd" \? "Opinion poll"/);
+  assert.match(dashboardSource, /slot: card\.key === "rd" \? postPollDefault/);
+  assert.match(dashboardSource, /const postPollDefault = latestMonthFromSlots/);
+});
+check("the KA summary follows Seats by region", () => {
+  const seats = dashboardSource.indexOf("<SeatsByZone");
+  const summary = dashboardSource.indexOf("<KarnatakaSummary");
+  assert.ok(seats > 0 && summary > seats);
+});
+
 console.log("\n3. Client models from the real files");
 const files = [
   { state: "karnataka" as const, env: "SURVEY_KA_HTML", config: KA_CONFIG, summary: true },
