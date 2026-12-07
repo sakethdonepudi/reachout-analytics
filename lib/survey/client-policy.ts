@@ -1,31 +1,9 @@
 import "server-only";
 
 import { sectionLocksFor, type ViewPolicy } from "@/lib/view-policy";
+import { stripMoney } from "./money";
 import type { TnClientModel, TnSerializedMap, TnSlotModel } from "./tn-view-model";
 import type { TnSocialMonth, TnSocialOverview } from "./social-types";
-
-const MONEY_KEY = /spend|cost|cpm|cpc|cpr|billing|amount|inr|budget|payment|price/i;
-
-/** Remove money-shaped keys and rupee amounts from a client payload. */
-function stripMoney<T>(value: T): T {
-  if (Array.isArray(value)) return value.map((item) => stripMoney(item)) as T;
-  if (value && typeof value === "object") {
-    const out: Record<string, unknown> = {};
-    for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
-      if (MONEY_KEY.test(key)) continue;
-      out[key] = stripMoney(item);
-    }
-    return out as T;
-  }
-  if (typeof value === "string") {
-    return value
-      .replace(/₹\s?[\d,.]+/g, "")
-      .replace(/\b(?:INR|Rs\.?)\s?[\d,.]+/gi, "")
-      .replace(/\s{2,}/g, " ")
-      .trim() as T;
-  }
-  return value;
-}
 
 export function emptyClientMap(slot = "all"): TnSerializedMap {
   return {

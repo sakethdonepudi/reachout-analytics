@@ -67,6 +67,33 @@ const data = {
     assert.equal(monthly.reduce((total, row) => total + row.campaigns, 0), overview.totals.campaigns);
   });
 
+  console.log("\n1a. Tamil Nadu client social unlock");
+  const tnMoneyData = {
+    parties: ["TVK", "DMK+", "AIADMK+", "NTK", "Others"],
+    regions: ["Tamil Nadu"],
+    periods: {},
+    actual: { "Tamil Nadu": { TVK: 40.01 } },
+    ads: {
+      label: "Meta ads", range: "April 2026", asOf: "30 April 2026",
+      note: "Spend ₹12,000 at a CPM of 45",
+      total: { n: 1, reach: 100, impr: 200, views: 1, clicks: 2, eng: 3, spend: 12000, cost: 500, cpm: 45, cpc: 8, price: 3 },
+      accounts: [{ acct: "tn-money", acct_name: "TN ₹9,999 account", business: "Secret Business", n: 1, reach: 100, impr: 200, views: 1, clicks: 2, eng: 3, spend: 12000, cost: 500 }],
+      camps: { "tn-money": [{ id: "120210000000001", name: "Tamil Nadu ₹9,999 CPM campaign", per: "Opinion poll", st: "Active", start: "2026-04-01", reach: 100, impr: 200, views: 1, clicks: 2, eng: 3, spend: 12000, cost: 500, cpm: 45, cpc: 8, price: 3 }] },
+      periods: { op: { label: "Opinion poll (April 2026)", n: 1, reach: 100, impr: 200, views: 1, clicks: 2, eng: 3, spend: 12000 } },
+    },
+    n_total: 100,
+  } as unknown as SurveyData;
+  const tnMoneyOverview = await tnSocialOverview(tnMoneyData, false);
+  const tnMoneyFiltered = await tnSocialFiltered(tnMoneyData, { match: "group", group: "Tamil Nadu" }, false);
+  check("TN client social keeps reach and campaigns but strips money", () => {
+    const text = JSON.stringify({ tnMoneyOverview, tnMoneyFiltered });
+    assert.ok(tnMoneyOverview.totals.reach === 100);
+    assert.ok(tnMoneyOverview.accounts.length === 1);
+    assert.ok(tnMoneyFiltered.campaigns.length === 1);
+    assert.ok(tnMoneyFiltered.campaigns[0]?.name.includes("Tamil Nadu"));
+    assert.ok(!/₹|\bINR\b|\bRs\.?\b|\bspend\b|\bcost\b|\bcpm\b|\bcpc\b|\bprice\b|\bbudget\b/i.test(text));
+  });
+
   console.log("\n1b. Andhra Pradesh client overview");
   const apData = {
     parties: ["NDA", "YSRCP", "INC", "Others"],

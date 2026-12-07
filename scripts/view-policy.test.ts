@@ -52,12 +52,16 @@ check("full policy keeps every section", () => {
     assert.deepEqual(sectionLocksFor(slug, "rd", "full"), { profile: false, swing: false, map: false, seats: false, social: "full" });
   }
 });
-check("KA client keeps Karnataka and Tamil Nadu open", () => {
+check("KA client keeps Karnataka and Tamil Nadu fully open", () => {
   assert.equal(sectionLocksFor("karnataka", "rd", "ka-client").seats, false);
   const tn = sectionLocksFor("tamil-nadu", "op", "ka-client");
   assert.equal(tn.profile, false);
   assert.equal(tn.seats, false);
-  assert.equal(tn.social, "locked");
+  assert.equal(tn.social, "full");
+});
+check("Tamil Nadu social view is open for ka-client", () => {
+  const locks = sectionLocksFor("tamil-nadu", "social", "ka-client");
+  assert.equal(locks.social, "full");
 });
 check("AP opinion and exit stay open but social is partial", () => {
   for (const view of ["op", "ex"]) {

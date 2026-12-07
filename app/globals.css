@@ -2373,6 +2373,7 @@ html { scroll-padding-top: 96px; }
   --tn-soft-pink: #fdf2f8;
   --tn-soft-rose: #fff1f2;
   --party-badge-surface: #ffffff;
+  --nda-plate-ring: rgba(0, 0, 0, 0.08);
   --party-badge-ink: #0b0b0c;
   --live-green: #1fa36f;
   --live-badge-bg: color-mix(in srgb, #1fa36f 7%, #ffffff);
@@ -2419,6 +2420,7 @@ html { scroll-padding-top: 96px; }
   --theme-chart-clicks: #5eead4;
   --theme-chart-explorer: #8fb0ff;
   --party-badge-surface: #f1f1ed;
+  --nda-plate-ring: rgba(255, 255, 255, 0.14);
   --live-green: #3fd69a;
   --live-badge-bg: color-mix(in srgb, #3fd69a 7%, #111a16);
   --live-badge-ink: #e6fff4;

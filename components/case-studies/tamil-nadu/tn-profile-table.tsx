@@ -195,7 +195,7 @@ function TnProfileTable({ demo, parties, profileKey, periodKey, slotLabel, avera
               }
             }}
           >
-            <PartyBadge party={party} size={18} />
+            <PartyBadge party={party} size={20} />
             {partyLabel(party)}
           </Pill>
         ))}

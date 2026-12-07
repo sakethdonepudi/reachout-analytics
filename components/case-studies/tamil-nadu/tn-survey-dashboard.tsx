@@ -226,7 +226,7 @@ export default function TnSurveyDashboard({
     <p className="mt-1.5 flex min-w-0 flex-wrap items-center gap-1">
       {parties.slice(0, 3).map((party) => (
         <span key={party} className="inline-flex items-center gap-1 rounded-full bg-[color:var(--theme-surface-2)] px-2 py-0.5 text-[14.5px] tabular-nums text-[color:var(--theme-text-2)]">
-          <PartyBadge party={party} size={18} />
+          <PartyBadge party={party} size={20} />
           <span>{partyLabel(party)}</span>
           <span className="font-semibold text-[color:var(--theme-text-3)]">{(share[party] ?? 0).toFixed(1)}%</span>
         </span>
@@ -798,7 +798,7 @@ export default function TnSurveyDashboard({
                   {mapLoading && <p role="status" className="absolute inset-0 grid place-items-center text-[14px] font-semibold text-[color:var(--theme-text-3)]">Loading map...</p>}
                 </div>
                 <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-[color:var(--theme-text-2)]">
-                  {parties.map((party) => <span key={party} className="inline-flex items-center gap-1.5"><PartyBadge party={party} size={20} />{party}</span>)}
+                  {parties.map((party) => <span key={party} className="inline-flex items-center gap-1.5"><PartyBadge party={party} size={16} />{party}</span>)}
                   <span className="inline-flex items-center gap-1.5"><span className="h-3 w-6 rounded-[2px] bg-[#94A3B8] ring-1 ring-inset ring-black/10" />No data / under 30</span>
                 </div>
                 <div className="sr-only">

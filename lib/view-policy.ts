@@ -42,7 +42,7 @@ export function sectionLocksFor(slug: string, view: string, policy: ViewPolicy):
       social: "partial",
     };
   }
-  if (slug === "tamil-nadu") return { ...UNLOCKED, social: "locked" };
+  if (slug === "tamil-nadu") return UNLOCKED;
   if (slug === "telangana") {
     return { profile: true, swing: true, map: true, seats: true, social: "locked" };
   }

@@ -111,4 +111,29 @@ check("pramanya uses the same safe one-off pattern", () => {
   assert.ok(!/password\s*[:=]\s*["'][^"']{8,}["']/i.test(script));
 });
 
+console.log("\n5. Follow-up: TN social and the NDA stack");
+check("TN social is open for ka-client and stripped in the DTO", () => {
+  const policy = read("lib/view-policy.ts");
+  assert.ok(policy.includes('if (slug === "tamil-nadu") return UNLOCKED;'));
+  const route = read("app/api/survey/social/route.ts");
+  assert.ok(route.includes('if (locks.social === "locked") return forbidden'));
+  const dto = read("lib/survey/tn-view-dto.ts");
+  assert.ok(dto.includes("return owner ? result : stripMoney(result, { words: true });"));
+});
+check("NDA is three white plates with context sizes", () => {
+  const badge = read("components/case-studies/tamil-nadu/party-badge.tsx");
+  assert.ok(badge.includes('aria-label="NDA (TDP, JSP, BJP)"'));
+  assert.ok(badge.includes('title={title ?? "NDA (TDP, JSP, BJP)"}'));
+  assert.ok(badge.includes('data-nda-stack="true"'));
+  assert.ok(badge.includes('background: "#ffffff"'));
+  assert.ok(badge.includes("const plate = card ? 26 : px"));
+  assert.ok(badge.includes("const overlap = card ? 8 : px >= 20 ? 6 : 5"));
+  for (const asset of ["/parties/tdp.png", "/parties/jsp.svg", "/parties/bjp.png"]) assert.ok(badge.includes(asset), asset);
+});
+check("chips and legends use the requested plate sizes", () => {
+  const dashboard = read("components/case-studies/tamil-nadu/tn-survey-dashboard.tsx");
+  assert.ok(dashboard.includes("<PartyBadge party={party} size={20} />\n          <span>{partyLabel(party)}</span>"));
+  assert.ok(dashboard.includes("inline-flex items-center gap-1.5\"><PartyBadge party={party} size={16} />"));
+});
+
 console.log(`\n${pass} passed`);

@@ -6,7 +6,9 @@ export type PartyBadgeSize = (typeof SIZES)[number];
 
 /**
  * A round white badge with a thin party-coloured ring. Line-art symbols are
- * tinted with a CSS mask so every party reads as one icon set.
+ * tinted with a CSS mask so every party reads as one icon set. The NDA badge
+ * is different: three separate white plates keep TDP, JSP and BJP in their
+ * original colours so the symbols stay readable at every size.
  */
 export function PartyBadge({
   party,
@@ -21,11 +23,61 @@ export function PartyBadge({
 }) {
   const brand = partyBrand(party);
   const px = Math.max(12, size);
-  const inner = Math.max(1, Math.round(px * (brand.mask ? 0.9 : 0.88)));
   const monogram = brand.monogram;
   const dot = party === "Others";
-  const nda = party === "NDA";
   const ink = monogram && !dot ? (partyNeedsWhiteInk(party) ? "#ffffff" : "#0B0B0C") : undefined;
+
+  if (party === "NDA") {
+    const card = px >= 28;
+    const plate = card ? 26 : px;
+    const overlap = card ? 8 : px >= 20 ? 6 : 5;
+    const image = Math.max(10, Math.round(plate * 0.76));
+    const stackWidth = plate * 3 - overlap * 2;
+    return (
+      <span
+        className={cn("relative inline-flex shrink-0 items-center align-middle", className)}
+        style={{ width: stackWidth, height: plate, marginRight: card ? 2 : 0 }}
+        data-party-badge="true"
+        data-nda-stack="true"
+        role="img"
+        aria-label="NDA (TDP, JSP, BJP)"
+        title={title ?? "NDA (TDP, JSP, BJP)"}
+      >
+        {["/parties/tdp.png", "/parties/jsp.svg", "/parties/bjp.png"].map((src, index) => (
+          <span
+            key={src}
+            aria-hidden
+            className="relative grid place-items-center rounded-full"
+            style={{
+              width: plate,
+              background: "#ffffff",
+              height: plate,
+              flex: "0 0 auto",
+              marginLeft: index === 0 ? 0 : -overlap,
+              zIndex: index + 1,
+              border: card ? "2px solid var(--theme-surface)" : "1px solid var(--nda-plate-ring)",
+              boxShadow: card ? "inset 0 0 0 1px var(--nda-plate-ring)" : undefined,
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={src}
+              alt=""
+              width={image}
+              height={image}
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+              className="object-contain"
+              style={{ width: image, height: image }}
+            />
+          </span>
+        ))}
+      </span>
+    );
+  }
+
+  const inner = Math.max(1, Math.round(px * (brand.mask ? 0.9 : 0.88)));
   return (
     <span
       className={cn(
@@ -37,39 +89,15 @@ export function PartyBadge({
         width: px,
         height: px,
         borderColor: brand.border ?? brand.color,
-        background: dot ? brand.color : nda || monogram ? (nda ? "var(--party-badge-surface)" : brand.color) : "var(--party-badge-surface)",
+        background: dot ? brand.color : monogram ? brand.color : "var(--party-badge-surface)",
         color: ink,
       }}
       data-party-badge="true"
-      data-nda-stack={nda ? "true" : undefined}
       role="img"
       aria-label={`${partyDisplayName(party)} symbol`}
       title={title ?? partyDisplayName(party)}
     >
-      {nda ? (
-        <span aria-hidden className="flex items-center justify-center" style={{ width: inner * 1.04, height: inner }}>
-          {["/parties/tdp.png", "/parties/jsp.svg", "/parties/bjp.png"].map((src, index) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={src}
-              src={src}
-              alt=""
-              width={Math.round(inner * 0.48)}
-              height={Math.round(inner * 0.48)}
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-              className="rounded-full bg-white object-contain ring-1 ring-black/10"
-              style={{
-                width: inner * 0.48,
-                height: inner * 0.48,
-                zIndex: index + 1,
-                marginLeft: index === 0 ? 0 : -inner * 0.18,
-              }}
-            />
-          ))}
-        </span>
-      ) : dot ? (
+      {dot ? (
         <span aria-hidden className="flex items-center" style={{ gap: Math.max(1, Math.round(px * 0.06)) }}>
           {[0, 1, 2].map((index) => <span key={index} className="block rounded-full bg-white" style={{ width: Math.max(3, Math.round(px * 0.13)), height: Math.max(3, Math.round(px * 0.13)) }} />)}
         </span>

@@ -803,14 +803,14 @@ export default function SurveyMap({ acs, districts, acGeo, districtGeo, partyOrd
         return (
           <div data-testid="map-tooltip" className="tn-tooltip pointer-events-none fixed z-[var(--z-dropdown)] rounded-2xl border border-[#E4E4E7] bg-[color:var(--theme-surface)] p-3 shadow-[0_18px_46px_-18px_rgba(0,0,0,0.35)]" style={{ left, top, width, borderLeft: `4px solid ${ACTIVE_PARTY_COLORS[tip.card.leader ?? ""] ?? noDataColor}` }}>
             <div className="flex items-center gap-2 border-b border-[#F0F0F0] pb-2">
-              {tip.card.leader && <PartyBadge party={tip.card.leader} size={20} />}
+              {tip.card.leader && <PartyBadge party={tip.card.leader} size={16} />}
               <span className="min-w-0 truncate text-[14px] font-semibold text-[color:var(--theme-text)]">{tip.card.title}</span>
             </div>
             {tip.card.rows.length ? (
               <ul className="mt-1.5 space-y-0.5">
                 {tip.card.rows.map((row) => (
                   <li key={row.party} className={row.party === tip.card.leader ? "flex items-center gap-1.5 text-[13px] font-bold text-[color:var(--theme-text)]" : "flex items-center gap-1.5 text-[13px] text-[color:var(--theme-text-2)]"}>
-                    <PartyBadge party={row.party} size={20} />
+                    <PartyBadge party={row.party} size={16} />
                     <span className="size-2 rounded-[2px]" style={{ background: ACTIVE_PARTY_COLORS[row.party] ?? noDataColor }} aria-hidden />
                     <span className="flex-1 truncate">{row.party}</span>
                     <span className="tabular-nums">{row.value.toFixed(1)}%</span>
@@ -836,7 +836,7 @@ export default function SurveyMap({ acs, districts, acGeo, districtGeo, partyOrd
             <ul className="mt-2 space-y-1">
               {sheet.card.rows.map((row) => (
                 <li key={row.party} className={row.party === sheet.card.leader ? "flex items-center gap-2 text-[12px] font-bold text-[color:var(--theme-text)]" : "flex items-center gap-2 text-[12px] text-[color:var(--theme-text-2)]"}>
-                  <PartyBadge party={row.party} size={20} />
+                  <PartyBadge party={row.party} size={16} />
                   <span className="size-2 rounded-[2px]" style={{ background: ACTIVE_PARTY_COLORS[row.party] ?? noDataColor }} aria-hidden />
                   <span className="flex-1">{row.party}</span>
                   <span className="tabular-nums">{row.value.toFixed(1)}%</span>

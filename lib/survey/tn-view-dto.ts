@@ -7,6 +7,7 @@ import { accuracyAgainst } from "./tn-shared";
 import { canonicalDistrictName } from "@/lib/tamil-nadu/aliases";
 import { buildSurveyMap, resolveSurveySlot, type SurveyMapRow, type SurveyMapSlot } from "@/lib/tamil-nadu/survey-map";
 import { surveySlots } from "./tn-shared";
+import { stripMoney } from "./money";
 import type { TnAc, TnDistrict } from "@/lib/tamil-nadu/model";
 import type { TnCardModel, TnClientModel, TnSerializedMap, TnSlotModel, TnSwingPayload, TnSwingSource } from "./tn-view-model";
 export type { TnSerializedMap, TnSwingSource, TnSwingPayload, TnSlotModel, TnCardModel, TnClientModel } from "./tn-view-model";
@@ -173,7 +174,7 @@ export async function tnSocialOverview(data: SurveyData, owner = false): Promise
       ...(item.responses != null ? { responses: number(item.responses) } : {}),
     };
   });
-  return {
+  const result: TnSocialOverview = {
     label: text(ads.label) || "Meta ads",
     range: text(ads.range),
     asOf: text(ads.asOf) || undefined,
@@ -191,6 +192,7 @@ export async function tnSocialOverview(data: SurveyData, owner = false): Promise
     periods,
     monthly: tnSocialMonthly(data),
   };
+  return owner ? result : stripMoney(result, { words: true });
 }
 
 export async function tnSocialAccount(data: SurveyData, accountKey: string, owner = false): Promise<TnSocialFiltered | null> {
@@ -199,7 +201,7 @@ export async function tnSocialAccount(data: SurveyData, accountKey: string, owne
   const account = accounts.find((item) => item.key === accountKey || (owner && item.id === accountKey));
   if (!account) return null;
   const campaigns = campaignsByKey.get(account.key) ?? [];
-  return {
+  const result: TnSocialFiltered = {
     title: account.name,
     note: `${account.campaignCount} campaigns in ${account.name}.`,
     how: "Campaigns in this ad account.",
@@ -207,6 +209,7 @@ export async function tnSocialAccount(data: SurveyData, accountKey: string, owne
     campaigns,
     totalMatching: campaigns.length,
   };
+  return owner ? result : stripMoney(result, { words: true });
 }
 
 type FilterOptions = SocialFilter;
@@ -295,7 +298,7 @@ export async function tnSocialFiltered(data: SurveyData, options: FilterOptions,
     : mode === "group"
       ? `${options.label ?? group} campaigns`
       : `${options.label ?? place} campaigns`;
-  return {
+  const result: TnSocialFiltered = {
     title,
     place: options.place ?? options.label ?? group,
     note: `${matched.length} matching Tamil Nadu campaigns across ${used.length} ad accounts.`,
@@ -305,6 +308,7 @@ export async function tnSocialFiltered(data: SurveyData, options: FilterOptions,
     campaignsByAccount: Object.fromEntries([...campaignsByAccount].map(([key, list]) => [key, [...list].sort((a, b) => b.reach - a.reach || b.clicks - a.clicks).slice(0, 60)])),
     totalMatching: matched.length,
   };
+  return owner ? result : stripMoney(result, { words: true });
 }
 
 /** Key names that must never appear in a social payload. */
