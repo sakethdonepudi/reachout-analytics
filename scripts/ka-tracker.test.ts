@@ -8,6 +8,9 @@ import { parseSurveyHtml, parseSurveyUpload } from "@/lib/survey/parse";
 import { kaClientModel } from "@/lib/survey/ka-view-dto";
 import { trackerTabData } from "@/lib/survey/ka-tracker-view";
 import type { SurveyData } from "@/lib/survey/types";
+import { gzipSync } from "node:zlib";
+import { gunzipSurveyUpload, uploadWarning } from "@/lib/survey/upload-body";
+import { isKaDpCode } from "@/lib/ka/dp-code";
 
 let pass = 0;
 function check(name: string, fn: () => void) {
@@ -72,7 +75,8 @@ const tracker = {
 const cmSection = `<section class="card" id="kacm"><h2>CM</h2><table><thead><tr><th>Candidate</th><th>All 10 answers</th><th>Dec 2026 5 answers</th></tr></thead><tbody><tr><td>H. D. Kumaraswamy</td><td><b>33.9%</b><br><small>sample 43.9%</small></td><td><b>35.0%</b><br><small>sample 44.2%</small></td></tr></tbody></table><div class="xs cmp" data-f="v28"><table><thead><tr><th>Group</th><th>Answers</th><th>HDK</th><th>BYV</th></tr></thead><tbody><tr><td>All respondents</td><td>10</td><td>33.9%</td><td>22.1%</td></tr></tbody></table></div><button class="tab cmf" data-f="v28">2028 vote</button></section>`;
 
 const srcdoc = `<script>const DATA=${JSON.stringify(tracker)};</script>`.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const html = `<!doctype html><html><head><title>Karnataka</title></head><body>${cmSection}<section id="livesec"><iframe id="liveframe" srcdoc="${srcdoc}" style="width:100%"></iframe></section><script>window.KA=(()=>{})("Karnataka", ${JSON.stringify(main)});</script></body></html>`;
+const html = `<!doctype html><html><head><title>Karnataka</title></head><body>${cmSection}<section id="livesec"><iframe id="liveframe" srcdoc="${srcdoc}"></iframe></section><script>window.KA=(()=>{})("Karnataka", ${JSON.stringify(main)});</script></body></html>`;
+const htmlWithStyle = html.replace('srcdoc="', 'srcdoc="').replace('></iframe>', '" style="width:100%"></iframe>');
 
 const data = parseSurveyHtml(html, "karnataka") as SurveyData;
 
@@ -87,9 +91,28 @@ check("parses the main KA payload, CM tables and escaped tracker DATA", () => {
   assert.ok((cm.periods as Record<string, unknown>).rows);
   assert.ok((cm.factors as Record<string, unknown>).v28);
 });
+check("srcdoc parsing also works when the iframe has a style attribute", () => {
+  const upload = parseSurveyUpload(htmlWithStyle, "karnataka");
+  assert.ok(upload.tracker);
+  assert.equal(upload.tracker?.rounds.length, 1);
+});
 check("owner upload accepts the synthetic fixture", () => {
   const upload = parseSurveyUpload(html, "karnataka");
   assert.ok(upload.tracker);
+});
+check("gzip upload round-trips the original HTML", () => {
+  const original = Buffer.from(html, "utf8");
+  assert.deepEqual(gunzipSurveyUpload(gzipSync(original)), original);
+});
+check("the 15 MB cap applies after gunzip", () => {
+  const bomb = gzipSync(Buffer.alloc(15 * 1024 * 1024 + 1, 32));
+  assert.throws(() => gunzipSurveyUpload(bomb), /15 MB|larger|Cannot create/i);
+});
+check("an upload without tracker data returns the warning", () => {
+  const plain = parseSurveyHtml(html.replace(/<section id="livesec">[\s\S]*?<\/section>/, ""), "karnataka");
+  assert.equal(plain.tracker, undefined);
+  assert.equal(uploadWarning("karnataka", plain), "Uploaded, but the Live Tracker data was not found.");
+  assert.equal(uploadWarning("telangana", plain), undefined);
 });
 check("Nov has six cleaned round chips", () => {
   const model = kaClientModel(data, "rd", "2026-12");
@@ -111,12 +134,21 @@ check("live chunk is limited to the live tab", () => {
   assert.ok(!text.includes('"strat"'));
   assert.ok(!text.includes('"cm_w"'));
 });
-check("tracker ads keep reach, impressions and clicks only", () => {
+check("tracker ads keep funnel totals but no money or business names", () => {
   const payload = trackerTabData(data, "summary", false) as Record<string, unknown>;
-  assert.deepEqual(payload.ads, { reach: 915940, impressions: 2318176, clicks: 138850 });
+  const ads = payload.ads as Record<string, unknown>;
+  assert.equal(ads.reach, 915940);
+  assert.equal(ads.impressions, 2318176);
+  assert.equal(ads.link_clicks, 138850);
+  assert.equal(ads.business, undefined);
   const text = JSON.stringify(payload);
   assert.ok(!/WPForms|Ads Manager|Secret Business|ceo|12345|spend|cost/i.test(text));
   assert.ok(!text.includes("₹"));
+});
+check("the DP code check is server-side and exact", () => {
+  assert.equal(isKaDpCode("262828"), true);
+  assert.equal(isKaDpCode("262827"), false);
+  assert.equal(isKaDpCode(262828), false);
 });
 check("summary and strat keep their own aggregates", () => {
   const summary = trackerTabData(data, "summary", false) as Record<string, unknown>;
@@ -125,10 +157,14 @@ check("summary and strat keep their own aggregates", () => {
   assert.ok(strat.strat);
   assert.ok(!JSON.stringify(summary).includes('"rs"'));
 });
-check("the tracker x axis joins 2023 and R1", () => {
-  const source = readFileSync("components/case-studies/karnataka/ka-tracker.tsx", "utf8");
-  assert.ok(source.includes('const labels = ["2013", "2018", "2023"'));
-  assert.ok(source.includes("index < 3 ? historyX[index] : roundStart + (index - 3) * roundGap"));
+check("the tracker uses the reference rendering core without an iframe or CDN", () => {
+  const wrapper = readFileSync("components/case-studies/karnataka/ka-tracker.tsx", "utf8");
+  const runtime = readFileSync("components/case-studies/karnataka/ka-tracker/ka-tracker-mount.ts", "utf8");
+  const shell = readFileSync("components/case-studies/karnataka/ka-tracker/ka-tracker-shell.ts", "utf8");
+  assert.ok(runtime.includes("2013"));
+  assert.ok(runtime.includes("2028"));
+  assert.ok(!/iframe|srcdoc|cdnjs|cdn\.jsdelivr|@font-face|Anthropic Sans/i.test(wrapper + runtime + shell));
+  assert.ok(!wrapper.includes("new Function"));
 });
 
 console.log("\n3. Copy and safety");
@@ -137,11 +173,13 @@ check("removed KA copy is absent", () => {
     "components/case-studies/karnataka/ka-tracker.tsx",
     "components/case-studies/karnataka/ka-cm-preference.tsx",
     "components/case-studies/karnataka/ka-dp-gate.tsx",
+    "components/case-studies/karnataka/ka-tracker/ka-tracker-shell.ts",
     "components/case-studies/tamil-nadu/tn-survey-dashboard.tsx",
     "lib/survey/ka-view-dto.ts",
   ];
   const text = files.map((file) => readFileSync(file, "utf8")).join("\n");
   for (const banned of ["Showing Dissemination Plan", "13,128 unique respondents", "Majority 113 of 224", "Method & caveats", "AP method", "Present", "Toggle dark", "Meta campaigns run to collect", "Karnataka ad campaigns", "Reachout Ads Desk"]) assert.ok(!text.includes(banned), banned);
+  assert.ok(!text.includes("Ads Manager"));
 });
 check("there is no admin or user password hash literal", () => {
   const files = ["app", "components", "lib", "scripts"];

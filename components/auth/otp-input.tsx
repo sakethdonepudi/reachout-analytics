@@ -17,6 +17,7 @@ export function OtpInput({
   resetKey = 0,
   success = false,
   autoFocus = false,
+  masked = false,
   className,
 }: {
   value: string;
@@ -28,6 +29,7 @@ export function OtpInput({
   resetKey?: number;
   success?: boolean;
   autoFocus?: boolean;
+  masked?: boolean;
   className?: string;
 }) {
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
@@ -140,6 +142,7 @@ export function OtpInput({
               onPaste={handlePaste}
               onFocus={(event) => event.currentTarget.select()}
               disabled={disabled || busy || success}
+              type={masked ? "password" : "text"}
               inputMode="numeric"
               pattern="[0-9]*"
               maxLength={OTP_LENGTH}

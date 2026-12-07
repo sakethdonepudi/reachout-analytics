@@ -22,6 +22,17 @@ type Preview = {
 const stamp = (value: string) => new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(value));
 const MAX = 15 * 1024 * 1024;
 
+async function gzipFile(file: File): Promise<File | null> {
+  if (typeof CompressionStream === "undefined" || typeof File === "undefined") return null;
+  try {
+    const stream = file.stream().pipeThrough(new CompressionStream("gzip"));
+    const buffer = await new Response(stream).arrayBuffer();
+    return new File([buffer], file.name, { type: "application/gzip", lastModified: file.lastModified });
+  } catch {
+    return null;
+  }
+}
+
 function Metric({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div className="rounded-xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface-2)] px-3 py-2">
@@ -40,6 +51,7 @@ export default function SurveyUploadCard({ state, stateName, versions }: { state
   const [preview, setPreview] = useState<Preview | null>(null);
   const [busy, setBusy] = useState<"" | "parse" | "publish" | "rollback">("");
   const [error, setError] = useState("");
+  const [warning, setWarning] = useState("");
   const [published, setPublished] = useState<number | null>(null);
   const [restored, setRestored] = useState<number | null>(null);
   const current = versions.find((version) => version.active) ?? versions[0] ?? null;
@@ -48,14 +60,21 @@ export default function SurveyUploadCard({ state, stateName, versions }: { state
     if (!next) return;
     setFile(next);
     setError("");
+    setWarning("");
     setPublished(null);
     setRestored(null);
     if (!/\.html$/i.test(next.name)) { setError("Choose the state dashboard .html file."); return; }
     if (next.size > MAX) { setError("That file is larger than 15 MB."); return; }
     setBusy(confirm ? "publish" : "parse");
     if (!confirm) setPreview(null);
+    const compressed = await gzipFile(next);
     const form = new FormData();
-    form.append("file", next);
+    if (compressed) {
+      form.append("file", compressed);
+      form.append("encoding", "gzip");
+    } else {
+      form.append("file", next);
+    }
     form.append("state", state);
     if (confirm) form.append("confirm", "1");
     try {
@@ -69,6 +88,7 @@ export default function SurveyUploadCard({ state, stateName, versions }: { state
       }
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || !payload.ok) throw new Error(typeof payload.error === "string" ? payload.error : "That dashboard could not be read.");
+      if (typeof payload.warning === "string" && payload.warning) setWarning(payload.warning);
       if (confirm) {
         setPublished(Number(payload.version ?? 0));
         setPreview(null);
@@ -139,6 +159,7 @@ export default function SurveyUploadCard({ state, stateName, versions }: { state
 
       {busy === "parse" && <p role="status" className="mt-3 flex items-center gap-2 text-[12px] text-[color:var(--theme-text-3)]"><Loader2 className="size-3.5 animate-spin" /> Reading the dashboard...</p>}
       {error && <p role="alert" className="mt-3 rounded-xl border border-[color:var(--theme-negative)]/30 bg-[color:var(--theme-negative-soft)] px-3 py-2 text-[12px] text-[color:var(--theme-negative)]">{error}</p>}
+      {warning && <p role="status" className="mt-3 flex items-start gap-2 rounded-xl border border-[color:var(--theme-warning)]/30 bg-[color:var(--theme-warning-soft)] px-3 py-2 text-[12.5px] font-semibold text-[color:var(--theme-warning)]">{warning}</p>}
       {published != null && <p role="status" className="mt-3 flex items-center gap-2 rounded-xl border border-[color:var(--theme-positive)]/30 bg-[color:var(--theme-positive-soft)] px-3 py-2 text-[12.5px] font-semibold text-[color:var(--theme-positive)]"><CheckCircle2 className="size-4" aria-hidden />Published version {published} for {stateName}.</p>}
       {restored != null && <p role="status" className="mt-3 flex items-center gap-2 rounded-xl border border-[color:var(--theme-positive)]/30 bg-[color:var(--theme-positive-soft)] px-3 py-2 text-[12.5px] font-semibold text-[color:var(--theme-positive)]"><CheckCircle2 className="size-4" aria-hidden />Restored version {restored} for {stateName}.</p>}
 

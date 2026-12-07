@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { clearSessionCookie, getSession } from "@/lib/auth";
-import { getSurveyCached } from "@/lib/survey/store";
+import { getSurveyCached, getSurveyTracker } from "@/lib/survey/store";
 import { trackerTabData, type TrackerTab } from "@/lib/survey/ka-tracker-view";
 
 export const runtime = "nodejs";
@@ -19,7 +19,9 @@ export async function GET(req: NextRequest) {
   const tab: TrackerTab = tabParam === "live" || tabParam === "strat" ? tabParam : "summary";
   const record = await getSurveyCached("karnataka");
   if (!record) return Response.json({ ok: false, error: "Survey dashboard not uploaded." }, { status: 404, headers });
-  const payload = trackerTabData(record.data, tab, session.role === "owner");
+  const tracker = record.data.tracker ?? await getSurveyTracker("karnataka", record.version);
+  const data = tracker === record.data.tracker ? record.data : { ...record.data, tracker: tracker ?? undefined };
+  const payload = trackerTabData(data, tab, session.role === "owner");
   if (!payload) return Response.json({ ok: false, error: "This Karnataka upload does not include the Live Tracker data." }, { status: 404, headers });
   return Response.json({ ok: true, tab, tracker: payload }, { headers });
 }

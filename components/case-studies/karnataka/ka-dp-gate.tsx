@@ -6,7 +6,6 @@ import { OtpInput } from "@/components/auth/otp-input";
 import { usePrefersReducedMotion } from "@/components/case-studies/telangana/chart-motion";
 import { cn } from "@/lib/utils";
 
-const CODE = "262828";
 export const KA_DP_STORAGE_KEY = "ka-dp-ok";
 
 export default function KaDpGate({ onUnlock }: { onUnlock: () => void }) {
@@ -17,27 +16,42 @@ export default function KaDpGate({ onUnlock }: { onUnlock: () => void }) {
   const [unlocking, setUnlocking] = useState(false);
   const [splash, setSplash] = useState(false);
 
-  function verify(nextCode = code) {
+  async function verify(nextCode = code) {
     if (unlocking) return;
     if (nextCode.length < 6) {
       setError("Enter all 6 digits");
       setResetKey((value) => value + 1);
       return;
     }
-    if (nextCode !== CODE) {
-      setError("Incorrect password");
+    setUnlocking(true);
+    setError("");
+    try {
+      const response = await fetch("/api/ka/dp-check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: nextCode }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error("check failed");
+      if (!payload.ok) {
+        setError("Incorrect password");
+        setCode("");
+        setResetKey((value) => value + 1);
+        return;
+      }
+      setSplash(true);
+      try { window.sessionStorage.setItem(KA_DP_STORAGE_KEY, "1"); } catch { /* storage can be blocked */ }
+      window.setTimeout(() => {
+        setSplash(false);
+        onUnlock();
+      }, reduced ? 150 : 950);
+    } catch {
+      setError("That code could not be checked. Try again.");
       setCode("");
       setResetKey((value) => value + 1);
-      return;
+    } finally {
+      setUnlocking(false);
     }
-    setError("");
-    setUnlocking(true);
-    setSplash(true);
-    try { window.sessionStorage.setItem(KA_DP_STORAGE_KEY, "1"); } catch { /* storage can be blocked */ }
-    window.setTimeout(() => {
-      setSplash(false);
-      onUnlock();
-    }, reduced ? 150 : 950);
   }
 
   return (
@@ -57,16 +71,17 @@ export default function KaDpGate({ onUnlock }: { onUnlock: () => void }) {
           className="mt-4"
           value={code}
           onChange={(next) => { setCode(next); setError(""); }}
-          onComplete={(next) => verify(next)}
+          onComplete={(next) => { void verify(next); }}
           disabled={unlocking}
           busy={unlocking}
+          masked
           error={error}
           resetKey={resetKey}
           autoFocus
         />
         <button
           type="button"
-          onClick={() => verify()}
+          onClick={() => { void verify(); }}
           disabled={unlocking}
           className="ka-dp-go mt-3 flex min-h-11 w-full items-center justify-center rounded-xl text-[14px] font-semibold text-white disabled:opacity-70"
         >

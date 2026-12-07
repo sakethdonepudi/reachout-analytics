@@ -34,12 +34,14 @@
     "test:ap-map": "tsx --conditions react-server scripts/ap-map.test.ts",
     "test:ap-target": "tsx --conditions react-server scripts/ap-target.test.ts",
     "test:ka-tg": "tsx --conditions react-server scripts/ka-tg.test.ts",
-    "test:projects": "tsx --conditions react-server scripts/projects.test.ts && tsx --conditions react-server scripts/otp-input.test.ts && tsx --conditions react-server scripts/ka-tracker.test.ts"
+    "test:projects": "tsx --conditions react-server scripts/projects.test.ts && tsx --conditions react-server scripts/otp-input.test.ts && tsx --conditions react-server scripts/ka-tracker.test.ts",
+    "test:bundle": "tsx scripts/client-bundle.test.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",
     "acorn": "^8.19.0",
     "clsx": "^2.1.1",
+    "d3": "^7.9.2",
     "d3-geo": "^3.1.1",
     "echarts": "^6.1.0",
     "lucide-react": "^1.47.0",
@@ -59,6 +61,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@types/d3": "^7.4.3",
     "@types/d3-geo": "^3.1.1",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^24",

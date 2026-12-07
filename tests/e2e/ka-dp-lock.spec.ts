@@ -21,12 +21,16 @@ async function run() {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
     await context.addCookies([{ name: "ro_session", value: cookie(file), url: BASE, httpOnly: true, sameSite: "Strict" }]);
     const page = await context.newPage();
+    const good = await context.request.post(`${BASE}/api/ka/dp-check`, { data: { code: "262828" } });
+    const bad = await context.request.post(`${BASE}/api/ka/dp-check`, { data: { code: "000000" } });
+    ok(`${role}: the DP check route accepts only the real code`, (await good.json()).ok === true && (await bad.json()).ok === false);
     const gate = page.locator('[role="dialog"][aria-labelledby="ka-dp-title"]');
     const months = page.locator("[data-month-card]");
 
     await page.goto(`${BASE}/case-studies/karnataka?view=rd&slot=2026-12`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(1400);
     ok(`${role}: DP starts locked`, await gate.isVisible());
+    ok(`${role}: digit boxes are masked`, (await page.locator('[aria-label="Digit 1 of 6"]').first().getAttribute("type")) === "password");
     ok(`${role}: month cards are disabled`, (await page.locator("[data-month-card][disabled]").count()) === 3);
     await page.locator('[aria-label="Digit 1 of 6"]').first().fill("000000");
     await page.getByText("Incorrect password").waitFor({ state: "visible", timeout: 15000 });

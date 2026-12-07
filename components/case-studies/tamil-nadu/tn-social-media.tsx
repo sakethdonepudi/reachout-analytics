@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, BarChart3, Check, Chevro
 import type { SocialFilter, TnSocialAccount, TnSocialCampaign, TnSocialFiltered, TnSocialMonth, TnSocialOverview, TnSocialPeriod } from "@/lib/survey/social-types";
 import { usePrefersReducedMotion } from "@/components/case-studies/telangana/chart-motion";
 import { cn } from "@/lib/utils";
+import KaSocialMedia from "../karnataka/ka-social";
 import { PartyBadge } from "./party-badge";
 import { SocialCluster } from "./social-icons";
 import { TrendChart } from "./trend-chart";
@@ -399,6 +400,10 @@ export default function TnSocialMedia({ stateSlug, config, initialFilter, initia
   }
   if (error) {
     return <div role="alert" className="rounded-xl border border-[#B42318]/30 bg-[color:var(--theme-negative-soft)] px-4 py-3 text-[14px] text-[color:var(--theme-negative)]">{error}</div>;
+  }
+
+  if (stateSlug === "karnataka" && overview && !filtered) {
+    return <KaSocialMedia overview={overview} />;
   }
 
   const active = filtered ?? overview;

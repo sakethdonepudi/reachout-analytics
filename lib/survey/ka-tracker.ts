@@ -62,7 +62,7 @@ function balancedJsonAt(source: string, start: number): unknown {
 
 /** Read the aggregate tracker DATA from the escaped liveframe srcdoc. */
 export function extractKaTracker(source: string): KaTrackerData | undefined {
-  const attr = /id=["']liveframe["'][^>]*srcdoc=["']([\s\S]*?)["']\s+style=/i.exec(source)?.[1];
+  const attr = /id=["']liveframe["'][^>]*?srcdoc=["']([\s\S]*?)["'](?=\s|\/?>)/i.exec(source)?.[1];
   if (!attr) return undefined;
   const html = unescapeHtml(attr);
   const marker = /const\s+DATA\s*=\s*/.exec(html);

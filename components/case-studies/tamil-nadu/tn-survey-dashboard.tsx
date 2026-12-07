@@ -5,7 +5,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ArrowDownToLine, ArrowLeft, ChevronDown, Megaphone } from "lucide-react";
 import TnSocialMedia, { prefetchSocialFilter } from "./tn-social-media";
-import KaLiveTracker from "../karnataka/ka-tracker";
+const KaLiveTracker = dynamic(() => import("../karnataka/ka-tracker"), { ssr: false, loading: () => <div className="mt-4 h-24 animate-pulse rounded-2xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)]" aria-label="Loading KA Live Tracker" /> });
 import KaDpGate, { KA_DP_STORAGE_KEY } from "../karnataka/ka-dp-gate";
 import KaCmPreference from "../karnataka/ka-cm-preference";
 import type { SocialFilter, TnSocialOverview } from "@/lib/survey/social-types";
@@ -144,12 +144,12 @@ function Section({ title, note, children, className }: { title: string; note?: s
   );
 }
 
-function LazyMount({ children, minHeight = 420 }: { children: React.ReactNode; minHeight?: number }) {
+function LazyMount({ children, minHeight = 420, eager = false }: { children: React.ReactNode; minHeight?: number; eager?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(false);
+  const [shown, setShown] = useState(eager);
   useEffect(() => {
     const node = ref.current;
-    if (!node) return;
+    if (!node || eager) return;
     if (typeof IntersectionObserver === "undefined") { setShown(true); return; }
     const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setShown(true); observer.disconnect(); } }, { rootMargin: "320px 0px" });
     observer.observe(node);
@@ -535,7 +535,7 @@ export default function TnSurveyDashboard({
     <main className={cn("tn-dashboard relative min-h-0 bg-[color:var(--theme-surface)] text-[16px] text-[var(--p-ink)]", config.slug === "karnataka" ? "ka-theme" : config.slug === "telangana" ? "tg-theme" : undefined)}>
       {pageTitle && <h1 className="sr-only">{pageTitle}</h1>}
       <div className={cn("fixed left-0 top-0 z-50 h-0.5 bg-[color:var(--theme-text)] transition-all duration-200", slowLoad ? "w-full opacity-100" : "w-0 opacity-0")} aria-hidden />
-      <div className="mx-auto w-full max-w-[1680px] px-4 pb-20 pt-20 sm:px-6 sm:pt-20 xl:px-8">
+      <div className={cn("mx-auto w-full px-4 pb-20 pt-20 sm:pt-20", config.slug === "karnataka" ? "max-w-[1184px] sm:px-8" : "max-w-[1680px] sm:px-6 xl:px-8")}>
         <header className="flex w-full flex-wrap items-center gap-3">
           <div className="order-2 flex w-full min-w-0 flex-wrap items-center gap-2 min-[900px]:order-1 min-[900px]:w-auto min-[900px]:gap-3">
             {config.neutralHeader ? (
@@ -715,7 +715,7 @@ export default function TnSurveyDashboard({
         )}
         {view === "live" && config.slug === "karnataka" && <KaLiveTracker owner={owner} />}
         <div className={view === "social" || view === "live" ? "hidden" : "relative"}>
-          <div className={cn("transition-[filter,opacity] duration-[400ms]", kaDpLocked && "pointer-events-none select-none blur-[14px] opacity-75")} aria-hidden={kaDpLocked || undefined} inert={kaDpLocked ? true : undefined}>
+          <div className={cn("ka-dp-reference transition-[filter,opacity] duration-[400ms]", kaDpLocked && "pointer-events-none select-none blur-[14px] opacity-75")} aria-hidden={kaDpLocked || undefined} inert={kaDpLocked ? true : undefined}>
 
           <>
             <div tabIndex={0} role="region" aria-label="Party cards" className={cn("edge-fade-right no-scrollbar mt-4 grid grid-cols-2 gap-3 min-[640px]:flex min-[640px]:snap-x min-[640px]:overflow-x-auto min-[640px]:pb-1 min-[1100px]:grid", parties.length === 4 ? "min-[1100px]:grid-cols-4" : "min-[1100px]:grid-cols-5")}>
@@ -779,7 +779,7 @@ export default function TnSurveyDashboard({
                   })()}
                 </PillRow>
                 <div className="mt-3">
-                  <LazyMount minHeight={540}>
+                  <LazyMount minHeight={540} eager={config.slug === "karnataka"}>
                     {!demo && activeProfile === "ac" ? <div className="rounded-xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface-3)] p-6 text-[14px] text-[color:var(--theme-text-3)]">Loading assembly table...</div> :
                       demo ? <div key={`${slot.key}:${activeProfile}`} className="tn-fade-slide"><TnProfileTable demo={demo} parties={parties} profileKey={activeProfile} periodKey={view} slotLabel={slot.label} average={average} slotLeader={leadParty ?? parties[0] ?? ""} targetParty={activeTargetParty} targetMode={targetMode} targetPillParty={config.target?.pillParty ?? config.parties[0]} targetTooltip={config.target ? (targetMode === "gap" ? config.target.tooltipGap ?? config.target.tooltipGeo : ["zone", "area", "dist", "ac"].includes(activeProfile) ? config.target.tooltipGeo : config.target.tooltipOther) : ""} allowTarget={Boolean(config.target?.periods.includes(view))} showCampaignsLink={config.showCampaignLinks ?? config.cardStyle !== "ap"} threshold={activeThreshold} countBelowThreshold={Boolean(config.countBelowThreshold)} partyLabels={config.partyLabels}
                         onTarget={(payload) => openSocial(targetFilter(payload))}
@@ -794,7 +794,7 @@ export default function TnSurveyDashboard({
             {locks.swing ? (
               <LockedSection title={`${config.cardStyle === "ap" ? "Region swing" : "Zone swing"} · ${slot.label}`} detail={lockDetail("swing")} height={380} rows={5} className="mt-3" />
             ) : (
-              <LazyMount minHeight={380}><SwingSection data={model} swing={model.swing} parties={parties} period={view} slot={slot.key} config={config} /></LazyMount>
+              <LazyMount minHeight={380} eager={config.slug === "karnataka"}><SwingSection data={model} swing={model.swing} parties={parties} period={view} slot={slot.key} config={config} /></LazyMount>
             )}
             {!config.hideMap && (locks.map ? (
               <LockedSection title={config.map.heading} detail={lockDetail("map")} heightClass="min-h-[380px] md:min-h-[680px] xl:min-h-[700px]" rows={6} className="mt-3" />
@@ -874,7 +874,7 @@ export default function TnSurveyDashboard({
             {locks.seats ? (
               <LockedSection title={`${config.seatsHeading ?? "Seats by zone"} · ${slot.label}`} detail={lockDetail("seats")} height={460} rows={5} className="mt-3" />
             ) : (
-              <LazyMount minHeight={520}><SeatsByZone data={model} parties={parties} seats={seats} periodKey={view} slotLabel={slot.label} config={config} /></LazyMount>
+              <LazyMount minHeight={520} eager={config.slug === "karnataka"}><SeatsByZone data={model} parties={parties} seats={seats} periodKey={view} slotLabel={slot.label} config={config} /></LazyMount>
             )}
             {config.summaryCard ? <KarnatakaSummary model={model} parties={parties} expected={expected} slot={slot} /> : null}
           </>

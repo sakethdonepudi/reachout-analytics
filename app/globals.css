@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "../components/case-studies/karnataka/ka-tracker/ka-tracker.css";
+@import "../components/case-studies/karnataka/ka-site.css";
 
 /* shadcn-style class-based theming. `<html class="dark">` = dark theme. */
 

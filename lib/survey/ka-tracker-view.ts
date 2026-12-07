@@ -8,11 +8,11 @@ export type TrackerTab = "summary" | "live" | "strat";
 
 const SUMMARY_KEYS = [
   "profile", "overall", "overall_w", "balanced", "caste_comp", "segments",
-  "strat", "cm", "cm_w", "issues", "trans", "points", "boxstats", "strip",
-  "ads", "ages", "castes",
+  "cm", "cm_w", "cms", "issues", "issue_list", "trans", "points", "boxstats",
+  "strip", "ads", "ages", "castes", "history", "rounds", "series",
 ] as const;
 const LIVE_KEYS = ["rounds", "series", "strip", "history", "overall", "overall_w", "ads"] as const;
-const STRAT_KEYS = ["strat", "balanced", "rs", "caste_comp", "cm_w", "cm", "profile", "ages", "castes"] as const;
+const STRAT_KEYS = ["strat", "rs", "caste_comp", "cm", "cm_w", "profile", "segments"] as const;
 
 function clean(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(clean);
@@ -24,13 +24,22 @@ function clean(value: unknown): unknown {
   return typeof value === "string" ? clientText(value) : value;
 }
 
-function trackerAds(tracker: KaTrackerData): Record<string, number> {
+function trackerAds(tracker: KaTrackerData): Record<string, unknown> {
   const ads = (tracker.ads ?? {}) as Record<string, unknown>;
   const number = (value: unknown) => Number(value) || 0;
+  const safe = clean(ads) as Record<string, unknown>;
   return {
+    campaign: safe.campaign,
+    objective: safe.objective,
+    status: safe.status,
+    as_of: safe.as_of,
+    start: safe.start,
     reach: number(ads.reach),
     impressions: number(ads.impressions),
+    link_clicks: number(ads.link_clicks),
     clicks: number(ads.link_clicks),
+    age: safe.age,
+    age_note: safe.age_note,
   };
 }
 
