@@ -106,8 +106,8 @@ export function LockedSection({
     <section
       ref={ref}
       className={cn(
-        "tn-reveal scroll-mt-28 rounded-2xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] p-5 shadow-[0_10px_30px_rgba(0,0,0,0.035)] sm:p-6",
-        seen && "tn-reveal-in",
+        "lock-section-reveal scroll-mt-28 rounded-2xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] p-5 shadow-[0_10px_30px_rgba(0,0,0,0.035)] sm:p-6",
+        seen && "lock-section-in",
         className,
       )}
       aria-label={title}
@@ -118,7 +118,7 @@ export function LockedSection({
         {note && <p className="text-[13px] text-[color:var(--theme-text-3)]">{note}</p>}
       </div>
       <div className={cn("relative mt-3 overflow-hidden rounded-xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface-2)]", heightClass)} style={heightClass ? undefined : { minHeight: height }}>
-        <div aria-hidden className={cn("absolute inset-0 select-none blur-[5px] saturate-[0.55]", !visible && "lock-paused")} style={heightClass ? undefined : { minHeight: height }}>
+        <div aria-hidden className={cn("absolute inset-0 select-none blur-[14px] saturate-[0.55]", !visible && "lock-paused")} style={heightClass ? undefined : { minHeight: height }}>
           <Skeleton rows={rows} />
         </div>
         <div className={cn("lock-sweep absolute inset-0 bg-[color:var(--theme-surface)]/35 backdrop-blur-[2px]", !visible && "lock-paused")}>

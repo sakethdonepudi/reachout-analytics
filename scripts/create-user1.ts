@@ -8,12 +8,14 @@
  * password: the account is created with an unusable hash and must be given a
  * temporary password by an owner before first sign-in.
  */
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
+import { hash } from "@node-rs/argon2";
 import { MongoClient } from "mongodb";
 
 const USERNAME = "user1";
 const DISPLAY_NAME = "Karnataka Client";
 const POLICY = "ka-client";
+const ARGON = { memoryCost: 19_456, timeCost: 2, parallelism: 1 } as const;
 
 type UserRow = { _id: string; [key: string]: unknown };
 
@@ -36,13 +38,16 @@ async function main() {
       return;
     }
     const now = new Date();
+    // The generated secret is hashed immediately and never printed or stored.
+    const discarded = randomBytes(32).toString("base64url");
+    const passwordHash = await hash(discarded, ARGON);
     await users.insertOne({
       _id: randomUUID(),
       username: USERNAME,
       displayName: DISPLAY_NAME,
       organisation: null,
       role: "client",
-      passwordHash: "!",
+      passwordHash,
       totpSecret: null,
       totpEnabled: false,
       totpRequired: false,

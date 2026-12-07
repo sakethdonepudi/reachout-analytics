@@ -53,19 +53,19 @@ export function sectionLocksFor(slug: string, view: string, policy: ViewPolicy):
 export function lockDetail(section: "profile" | "swing" | "map" | "seats" | "social" | "social-card" | "campaigns"): string {
   switch (section) {
     case "profile":
-      return "Voter profile is not included in this account.";
+      return "Voter profile is available on request.";
     case "swing":
-      return "Swing analysis is not included in this account.";
+      return "Swing analysis is available on request.";
     case "map":
-      return "The constituency map is not included in this account.";
+      return "The constituency map is available on request.";
     case "seats":
-      return "The seat projection is not included in this account.";
+      return "The seat projection is available on request.";
     case "campaigns":
-      return "Campaign detail is not included in this account.";
+      return "Campaign detail is available on request.";
     case "social-card":
-      return "Social media is not included in this account.";
+      return "Social media is available on request.";
     default:
-      return "Social media is not included in this account.";
+      return "Social media is available on request.";
   }
 }
 

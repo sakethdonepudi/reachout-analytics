@@ -2876,6 +2876,9 @@ html[data-tab-hidden="true"] .live-bar {
 }
 
 /* ---------------------------------------------------------------- locked views */
+.lock-section-reveal { opacity: 0; transform: translateY(8px); transition: opacity 400ms ease-out, transform 400ms ease-out; }
+.lock-section-in { opacity: 1; transform: none; }
+
 .lock-rise { animation: lock-rise 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes lock-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
@@ -2900,7 +2903,12 @@ html[data-tab-hidden="true"] .live-bar {
 .lock-paused .lock-sweep::after,
 .lock-paused.lock-sweep::after { animation-play-state: paused !important; }
 
+html[data-tab-hidden="true"] .lock-rise,
+html[data-tab-hidden="true"] .lock-ring,
+html[data-tab-hidden="true"] .lock-sweep::after { animation-play-state: paused !important; }
+
 @media (prefers-reduced-motion: reduce) {
+  .lock-section-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
   .lock-rise, .lock-ring, .lock-sweep::after { animation: none !important; }
   .lock-sweep::after { display: none; }
 }

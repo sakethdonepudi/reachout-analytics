@@ -170,6 +170,19 @@ check("the NDA badge stacks TDP, JSP and BJP", () => {
   assert.ok(badge.includes('data-nda-stack'));
   for (const asset of ["public/parties/tdp.png", "public/parties/jsp.svg", "public/parties/bjp.png"]) assert.ok(existsSync(asset), asset);
 });
+check("the lock overlay meets the motion and accessibility contract", () => {
+  const locked = readFileSync("components/case-studies/shared/locked-section.tsx", "utf8");
+  assert.ok(locked.includes('role="note"'));
+  assert.ok(locked.includes('aria-hidden'));
+  assert.ok(locked.includes("blur-[14px]"));
+  assert.ok(locked.includes("data-locked-section"));
+  const css = readFileSync("app/globals.css", "utf8");
+  assert.ok(/lock-sweep 4s/.test(css));
+  assert.ok(/lock-breathe 3s/.test(css));
+  assert.ok(/lock-section-reveal/.test(css));
+  assert.ok(/data-tab-hidden/.test(css));
+  assert.ok(/prefers-reduced-motion: reduce/.test(css));
+});
 check("the Pramanya lockup is Tamil Nadu only", () => {
   const dashboard = readFileSync("components/case-studies/tamil-nadu/tn-survey-dashboard.tsx", "utf8");
   assert.ok(dashboard.includes('/partners/pramanya.png'));
@@ -186,6 +199,9 @@ check("the user1 script has no password literal and refuses an existing user", (
   assert.ok(/ka-client/.test(script));
   assert.ok(/Karnataka Client/.test(script));
   assert.ok(/already exists|existing/i.test(script));
+  assert.ok(/randomBytes\(32\)/.test(script));
+  assert.ok(/hash\(discarded/.test(script));
+  assert.ok(!/passwordHash:\s*"!"/.test(script));
   assert.ok(!/password\s*[:=]\s*["'][^"']{8,}["']/i.test(script));
   assert.ok(!/["'][A-Za-z0-9!@#$%^&*._-]{16,}["']\s*;?\s*\/\/\s*password/i.test(script));
 });
