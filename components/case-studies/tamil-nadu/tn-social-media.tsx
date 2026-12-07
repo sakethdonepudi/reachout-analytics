@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 import { PartyBadge } from "./party-badge";
 import { SocialCluster } from "./social-icons";
 import { TrendChart } from "./trend-chart";
+import { LockedSection } from "@/components/case-studies/shared/locked-section";
+import { lockDetail, type SocialScope } from "@/lib/view-policy";
 import { TN_CONFIG, type CaseStudyConfig } from "@/lib/case-study/config";
 
 const number = (value: number | null | undefined) => (value == null || !Number.isFinite(value) ? "—" : new Intl.NumberFormat("en-IN").format(Math.round(value)));
@@ -249,7 +251,7 @@ function SortHead({
 
 type SortKey = "name" | "campaignCount" | "reach" | "impressions" | "views" | "clicks" | "engagements";
 
-export default function TnSocialMedia({ stateSlug, config, initialFilter, initialOverview, onClose, owner = false }: { stateSlug: string; config?: CaseStudyConfig; initialFilter?: SocialFilter | null; initialOverview?: TnSocialOverview | null; onClose?: () => void; owner?: boolean }) {
+export default function TnSocialMedia({ stateSlug, config, initialFilter, initialOverview, onClose, owner = false, socialScope = "full" }: { stateSlug: string; config?: CaseStudyConfig; initialFilter?: SocialFilter | null; initialOverview?: TnSocialOverview | null; onClose?: () => void; owner?: boolean; socialScope?: SocialScope }) {
   const activeConfig = config ?? TN_CONFIG;
   const hidden = new Set(activeConfig.hiddenMetrics ?? []);
   const showMetric = (key: string) => !hidden.has(key as "views" | "engagements");
@@ -463,6 +465,10 @@ export default function TnSocialMedia({ stateSlug, config, initialFilter, initia
         </div>
       )}
 
+      {socialScope === "partial" ? (
+        <LockedSection title="Campaign performance" detail={lockDetail("campaigns")} height={420} rows={5} />
+      ) : (
+        <>
       {totals && (
         <div className={cn("grid grid-cols-2 gap-2", kpis.length === 2 ? "lg:grid-cols-2" : kpis.length === 3 ? "lg:grid-cols-3" : kpis.length === 5 ? "lg:grid-cols-5" : kpis.length === 6 ? "lg:grid-cols-6" : "lg:grid-cols-4")}>
           {kpis.map((kpi) => (
@@ -661,6 +667,8 @@ export default function TnSocialMedia({ stateSlug, config, initialFilter, initia
       )}
 
       {filtered && <CampaignTable title={explorerSelected ? `Campaigns · ${explorerSelected.name}` : `Top ${Math.min(100, filtered.campaigns.length)} campaigns`} campaigns={tableCampaigns} total={explorerSelected ? tableCampaigns.length : filtered.totalMatching} hidden={hidden} />}
+        </>
+      )}
     </section>
   );
 }

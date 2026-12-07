@@ -15,6 +15,7 @@ const Patch = z.object({
   role: z.enum(["owner", "client"]).optional(),
   status: z.enum(["active", "disabled"]).optional(),
   totpRequired: z.boolean().optional(),
+  viewPolicy: z.enum(["full", "ka-client"]).optional(),
   password: z.string().min(12).max(256).optional(),
 });
 
@@ -77,6 +78,7 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
     role: parsed.data.role,
     status: parsed.data.status,
     totpRequired: parsed.data.totpRequired,
+    viewPolicy: parsed.data.role === "owner" ? "full" : parsed.data.viewPolicy,
   });
   if (!updated) return Response.json({ ok: false, error: "Nothing to update." }, { status: 400, headers });
   if (disabling) await revokeAllSessionsForUser(id);

@@ -5,9 +5,10 @@ import { ArrowLeft } from "lucide-react";
 import TnSurveyDashboard from "@/components/case-studies/tamil-nadu/tn-survey-dashboard";
 import NotUploaded from "@/components/case-studies/shared/not-uploaded";
 import { requirePageSession } from "@/lib/require-session";
-import { caseAllowed } from "@/lib/session-scope";
+import { caseAllowed, viewPolicyFor } from "@/lib/session-scope";
 import { getSurveyCached } from "@/lib/survey/store";
 import { apClientModel } from "@/lib/survey/ap-view-dto";
+import { sanitizeClientModel } from "@/lib/survey/client-policy";
 import { latestMonthFromData } from "@/lib/survey/post-poll";
 import { AP_CONFIG } from "@/lib/case-study/config";
 import type { SocialFilter } from "@/lib/survey/social-types";
@@ -39,6 +40,7 @@ export default async function AndhraPradeshCaseStudyPage({
   const session = await requirePageSession("/case-studies/andhra-pradesh-2024");
   if (!(await caseAllowed(session, "andhra-pradesh-2024"))) redirect("/no-access");
   const owner = session.role === "owner";
+  const policy = await viewPolicyFor(session);
   const record = await getSurveyCached("andhra-pradesh-2024");
   const initialView = resolveView(params.view, params.period);
   if (record && initialView === "rd" && !params.slot) {
@@ -55,7 +57,7 @@ export default async function AndhraPradeshCaseStudyPage({
     }
   }
   const initialSlot = params.slot ?? (record && initialView === "rd" ? latestMonthFromData(record.data, "rd") : "all");
-  const model = record ? apClientModel(record.data, initialView, initialSlot) : null;
+  const model = record ? sanitizeClientModel("andhra-pradesh-2024", apClientModel(record.data, initialView, initialSlot), initialView, policy) : null;
   const socialFilter: SocialFilter | null = params.match
     ? { match: params.match as SocialFilter["match"], kind: params.kind, place: params.place, label: params.label, value: params.value, average: params.average, group: params.group }
     : null;
@@ -72,9 +74,6 @@ export default async function AndhraPradeshCaseStudyPage({
   }
 
   return (
-    <>
-      <h1 className="sr-only">TDP · Andhra Pradesh</h1>
-      <TnSurveyDashboard model={model} owner={owner} config={AP_CONFIG} initialView={initialView} initialSlot={initialSlot} initialProfile={params.profile ?? ""} initialSocialFilter={socialFilter} />
-    </>
+    <TnSurveyDashboard model={model} owner={owner} policy={policy} pageTitle="TDP · Andhra Pradesh" config={AP_CONFIG} initialView={initialView} initialSlot={initialSlot} initialProfile={params.profile ?? ""} initialSocialFilter={socialFilter} />
   );
 }

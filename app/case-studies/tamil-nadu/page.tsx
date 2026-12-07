@@ -5,9 +5,10 @@ import { ArrowLeft } from "lucide-react";
 import TnSurveyDashboard from "@/components/case-studies/tamil-nadu/tn-survey-dashboard";
 import NotUploaded from "@/components/case-studies/shared/not-uploaded";
 import { requirePageSession } from "@/lib/require-session";
-import { caseAllowed } from "@/lib/session-scope";
+import { caseAllowed, viewPolicyFor } from "@/lib/session-scope";
 import { getSurveyCached } from "@/lib/survey/store";
 import { tnClientModel } from "@/lib/survey/tn-view-dto";
+import { sanitizeClientModel } from "@/lib/survey/client-policy";
 import type { SocialFilter } from "@/lib/survey/social-types";
 
 export const metadata: Metadata = {
@@ -40,9 +41,10 @@ export default async function TamilNaduCaseStudyPage({
   const session = await requirePageSession("/case-studies/tamil-nadu");
   if (!(await caseAllowed(session, "tamil-nadu"))) redirect("/no-access");
   const owner = session.role === "owner";
+  const policy = await viewPolicyFor(session);
   const record = await getSurveyCached("tamil-nadu");
   const initialView = resolveView(params.view);
-  const model = record ? tnClientModel(record.data, initialView, params.slot ?? "all") : null;
+  const model = record ? sanitizeClientModel("tamil-nadu", tnClientModel(record.data, initialView, params.slot ?? "all"), initialView, policy) : null;
   const socialFilter: SocialFilter | null = params.match
     ? {
       match: params.match as SocialFilter["match"],
@@ -67,16 +69,15 @@ export default async function TamilNaduCaseStudyPage({
   }
 
   return (
-    <>
-      <h1 className="sr-only">AIADMK · Tamil Nadu</h1>
-      <TnSurveyDashboard
-        model={model}
-        owner={owner}
-        initialView={initialView}
-        initialSlot={params.slot ?? "all"}
-        initialProfile={params.profile ?? ""}
-        initialSocialFilter={socialFilter}
-      />
-    </>
+    <TnSurveyDashboard
+      model={model}
+      owner={owner}
+      policy={policy}
+      pageTitle="AIADMK · Tamil Nadu"
+      initialView={initialView}
+      initialSlot={params.slot ?? "all"}
+      initialProfile={params.profile ?? ""}
+      initialSocialFilter={socialFilter}
+    />
   );
 }

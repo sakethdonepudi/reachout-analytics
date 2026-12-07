@@ -5,9 +5,10 @@ import { ArrowLeft } from "lucide-react";
 import TnSurveyDashboard from "@/components/case-studies/tamil-nadu/tn-survey-dashboard";
 import NotUploaded from "@/components/case-studies/shared/not-uploaded";
 import { requirePageSession } from "@/lib/require-session";
-import { caseAllowed } from "@/lib/session-scope";
+import { caseAllowed, viewPolicyFor } from "@/lib/session-scope";
 import { getSurveyCached } from "@/lib/survey/store";
 import { kaClientModel, kaSocialOverview } from "@/lib/survey/ka-view-dto";
+import { sanitizeClientModel } from "@/lib/survey/client-policy";
 import { latestMonthFromData } from "@/lib/survey/post-poll";
 import { KA_CONFIG } from "@/lib/case-study/config";
 import type { SocialFilter } from "@/lib/survey/social-types";
@@ -36,6 +37,7 @@ export default async function KarnatakaCaseStudyPage({
   const session = await requirePageSession("/case-studies/karnataka");
   if (!(await caseAllowed(session, "karnataka"))) redirect("/no-access");
   const owner = session.role === "owner";
+  const policy = await viewPolicyFor(session);
   const record = await getSurveyCached("karnataka");
   const initialView = params.view === "social" ? "social" : "rd";
   if (record && !params.slot) {
@@ -52,7 +54,7 @@ export default async function KarnatakaCaseStudyPage({
     }
   }
   const initialSlot = params.slot ?? (record ? latestMonthFromData(record.data, "rd", false) : "all");
-  const model = record ? kaClientModel(record.data, initialView, initialSlot) : null;
+  const model = record ? sanitizeClientModel("karnataka", kaClientModel(record.data, initialView, initialSlot), initialView, policy) : null;
   const socialOverview = record ? await kaSocialOverview(record.data, owner) : null;
   const socialFilter: SocialFilter | null = params.match && params.match !== "target"
     ? { match: params.match as SocialFilter["match"], kind: params.kind, place: params.place, label: params.label, value: params.value, average: params.average, group: params.group }
@@ -70,9 +72,6 @@ export default async function KarnatakaCaseStudyPage({
   }
 
   return (
-    <>
-      <h1 className="sr-only">Karnataka 2028 · Live Tracking Survey</h1>
-      <TnSurveyDashboard model={model} owner={owner} config={KA_CONFIG} initialView={initialView} initialSlot={initialSlot} initialProfile={params.profile ?? ""} initialSocialFilter={socialFilter} initialSocialOverview={socialOverview} />
-    </>
+    <TnSurveyDashboard model={model} owner={owner} policy={policy} pageTitle="Karnataka 2028 · Live Tracking Survey" config={KA_CONFIG} initialView={initialView} initialSlot={initialSlot} initialProfile={params.profile ?? ""} initialSocialFilter={socialFilter} initialSocialOverview={socialOverview} />
   );
 }

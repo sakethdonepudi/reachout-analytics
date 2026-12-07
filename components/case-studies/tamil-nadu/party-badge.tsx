@@ -24,6 +24,7 @@ export function PartyBadge({
   const inner = Math.max(1, Math.round(px * (brand.mask ? 0.9 : 0.88)));
   const monogram = brand.monogram;
   const dot = party === "Others";
+  const nda = party === "NDA";
   const ink = monogram && !dot ? (partyNeedsWhiteInk(party) ? "#ffffff" : "#0B0B0C") : undefined;
   return (
     <span
@@ -36,15 +37,39 @@ export function PartyBadge({
         width: px,
         height: px,
         borderColor: brand.border ?? brand.color,
-        background: dot ? brand.color : monogram ? brand.color : "var(--party-badge-surface)",
+        background: dot ? brand.color : nda || monogram ? (nda ? "var(--party-badge-surface)" : brand.color) : "var(--party-badge-surface)",
         color: ink,
       }}
       data-party-badge="true"
+      data-nda-stack={nda ? "true" : undefined}
       role="img"
       aria-label={`${partyDisplayName(party)} symbol`}
       title={title ?? partyDisplayName(party)}
     >
-      {dot ? (
+      {nda ? (
+        <span aria-hidden className="flex items-center justify-center" style={{ width: inner * 1.04, height: inner }}>
+          {["/parties/tdp.png", "/parties/jsp.svg", "/parties/bjp.png"].map((src, index) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={src}
+              src={src}
+              alt=""
+              width={Math.round(inner * 0.48)}
+              height={Math.round(inner * 0.48)}
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+              className="rounded-full bg-white object-contain ring-1 ring-black/10"
+              style={{
+                width: inner * 0.48,
+                height: inner * 0.48,
+                zIndex: index + 1,
+                marginLeft: index === 0 ? 0 : -inner * 0.18,
+              }}
+            />
+          ))}
+        </span>
+      ) : dot ? (
         <span aria-hidden className="flex items-center" style={{ gap: Math.max(1, Math.round(px * 0.06)) }}>
           {[0, 1, 2].map((index) => <span key={index} className="block rounded-full bg-white" style={{ width: Math.max(3, Math.round(px * 0.13)), height: Math.max(3, Math.round(px * 0.13)) }} />)}
         </span>

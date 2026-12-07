@@ -2874,3 +2874,33 @@ html[data-tab-hidden="true"] .live-bar {
   border-color: #f4f4f5;
   color: #18181b;
 }
+
+/* ---------------------------------------------------------------- locked views */
+.lock-rise { animation: lock-rise 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes lock-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.lock-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.42) 50%, transparent 62%);
+  transform: translateX(-130%);
+  animation: lock-sweep 4s ease-in-out infinite;
+}
+@keyframes lock-sweep { 0% { transform: translateX(-130%); } 35%, 100% { transform: translateX(130%); } }
+
+.lock-ring { animation: lock-breathe 3s ease-in-out infinite; }
+@keyframes lock-breathe { 0%, 100% { transform: scale(1); opacity: 0.55; } 50% { transform: scale(1.16); opacity: 0.18; } }
+
+.lock-paused .lock-rise,
+.lock-paused.lock-rise,
+.lock-paused .lock-ring,
+.lock-paused.lock-ring,
+.lock-paused .lock-sweep::after,
+.lock-paused.lock-sweep::after { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lock-rise, .lock-ring, .lock-sweep::after { animation: none !important; }
+  .lock-sweep::after { display: none; }
+}

@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { clearSessionCookie, getSession } from "@/lib/auth";
 import { getSurveyCached } from "@/lib/survey/store";
+import { locksForSession, forbidden } from "@/lib/session-scope";
 import { serializeMap } from "@/lib/survey/tn-view-dto";
 import { buildSurveyMap } from "@/lib/tamil-nadu/survey-map";
 
@@ -21,6 +22,8 @@ export async function GET(req: NextRequest) {
   if (state !== "tamil-nadu") return Response.json({ ok: false, error: "Only Tamil Nadu is available." }, { status: 400, headers });
   const period = params.get("period") === "ex" ? "ex" : "op";
   const slot = params.get("slot") ?? "all";
+  const { locks } = await locksForSession(session, "tamil-nadu", period);
+  if (locks.map) return forbidden("The map is not available for this account.");
   const record = await getSurveyCached("tamil-nadu");
   if (!record) return Response.json({ ok: false, error: "Survey dashboard not uploaded." }, { status: 404, headers });
   try {

@@ -7,6 +7,7 @@ import { getMongo } from "@/lib/mongodb";
 import { checkPassword } from "@/lib/password-policy.server";
 import type { SealedSecret } from "@/lib/secure-box";
 import type { Role } from "@/lib/access";
+import type { ViewPolicy } from "@/lib/view-policy";
 
 const DB = process.env.MONGODB_DB || "reachout";
 const ARGON = { memoryCost: 19_456, timeCost: 2, parallelism: 1 } as const;
@@ -29,6 +30,8 @@ export type UserDoc = {
   lastTotpStep: number | null;
   status: UserStatus;
   mustChangePassword: boolean;
+  /** Server-enforced dashboard policy. Missing means "full". */
+  viewPolicy?: ViewPolicy;
   failedLogins: number;
   lockedUntil: Date | null;
   createdBy: string | null;
@@ -114,6 +117,7 @@ export async function createUser(input: {
   role: Role;
   password: string;
   totpRequired?: boolean;
+  viewPolicy?: ViewPolicy;
   createdBy: string | null;
 }): Promise<{ ok: true; user: UserDoc } | { ok: false; error: string }> {
   const username = normaliseUsername(input.username);
@@ -141,6 +145,7 @@ export async function createUser(input: {
     lastTotpStep: null,
     status: "active",
     mustChangePassword: true,
+    viewPolicy: input.role === "client" && input.viewPolicy === "ka-client" ? "ka-client" : "full",
     failedLogins: 0,
     lockedUntil: null,
     createdBy: input.createdBy,
@@ -154,14 +159,17 @@ export async function createUser(input: {
 }
 
 export async function updateUser(id: string, patch: Partial<Pick<UserDoc,
-  "displayName" | "organisation" | "role" | "status" | "totpRequired">>): Promise<PublicUser | null> {
+  "displayName" | "organisation" | "role" | "status" | "totpRequired" | "viewPolicy">>): Promise<PublicUser | null> {
   const col = await collection();
   if (!col) return null;
   const set: Record<string, unknown> = {};
-  for (const key of ["displayName", "organisation", "role", "status", "totpRequired"] as const) {
+  for (const key of ["displayName", "organisation", "role", "status", "totpRequired", "viewPolicy"] as const) {
     if (patch[key] !== undefined) set[key] = patch[key];
   }
-  if (patch.role === "owner") set.totpRequired = true;
+  if (patch.role === "owner") {
+    set.totpRequired = true;
+    set.viewPolicy = "full";
+  }
   if (!Object.keys(set).length) return null;
   const result = await col.findOneAndUpdate({ _id: id }, { $set: set }, { returnDocument: "after" });
   return result ? sanitizeUser(result) : null;

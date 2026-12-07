@@ -15,6 +15,7 @@ const Create = z.object({
   role: z.enum(["owner", "client"], { message: "Choose owner or client." }),
   password: z.string().min(12, "Temporary password must be at least 12 characters.").max(256, "Temporary password must be 256 characters or fewer."),
   totpRequired: z.boolean().optional(),
+  viewPolicy: z.enum(["full", "ka-client"]).optional(),
 });
 
 function fieldErrors(issues: { path: PropertyKey[]; message: string }[]): Record<string, string> {

@@ -20,6 +20,8 @@ import { latestMonthFromSlots } from "@/lib/survey/post-poll";
 import { cn } from "@/lib/utils";
 import { SocialCluster } from "./social-icons";
 import LiveHeader from "./live-header";
+import { LockedCard, LockedSection } from "../shared/locked-section";
+import { sectionLocksFor, lockDetail, type ViewPolicy } from "@/lib/view-policy";
 import { TrendChart } from "./trend-chart";
 import { Pill, PillRow } from "@/components/case-studies/shared/pill-row";
 import { useTheme } from "@/components/site/theme";
@@ -156,6 +158,8 @@ function LazyMount({ children, minHeight = 420 }: { children: React.ReactNode; m
 export default function TnSurveyDashboard({
   model,
   owner,
+  policy = "full",
+  pageTitle,
   initialView,
   initialSlot,
   initialProfile,
@@ -165,6 +169,8 @@ export default function TnSurveyDashboard({
 }: {
   model: TnClientModel;
   owner: boolean;
+  policy?: ViewPolicy;
+  pageTitle?: string;
   config?: CaseStudyConfig;
   initialView: string;
   initialSlot?: string | null;
@@ -201,6 +207,7 @@ export default function TnSurveyDashboard({
   const pendingRestore = useRef<number | null>(null);
 
   const periodKey = view === "social" ? config.defaultView : view;
+  const locks = sectionLocksFor(config.slug, view, policy);
   const targetMode = config.target ? (view === "rd" && config.target.postPollMode ? config.target.postPollMode : config.target.mode) : "below-average";
   const activeTargetParty = targetMode === "gap" ? config.target?.pillParty ?? config.parties[0] : config.target?.party ?? config.parties[0];
   const slots = model.slots[periodKey] ?? [];
@@ -283,8 +290,14 @@ export default function TnSurveyDashboard({
     };
     const filter = next.filter === undefined ? socialFilter : next.filter;
     try { sessionStorage.setItem("ro:tn-survey-scroll", JSON.stringify({ ...state, y: window.scrollY })); } catch { /* storage can be blocked */ }
+    if (policy === "ka-client" && config.slug === "andhra-pradesh-2024" && next.view !== undefined && next.view !== view) {
+      // The post-poll payload never contains the other views' profiles or swing,
+      // so a view change fetches a freshly scoped page from the server.
+      window.location.assign(`${window.location.pathname}?${searchFrom(state, filter)}`);
+      return;
+    }
     setState(state, filter, replace);
-  }, [profileKey, setState, slotKey, socialFilter, view]);
+  }, [config.slug, policy, profileKey, setState, slotKey, socialFilter, view]);
 
   useEffect(() => {
     const onPop = () => {
@@ -489,10 +502,11 @@ export default function TnSurveyDashboard({
 
   return (
     <main className={cn("tn-dashboard relative min-h-0 bg-[color:var(--theme-surface)] text-[16px] text-[var(--p-ink)]", config.slug === "karnataka" ? "ka-theme" : config.slug === "telangana" ? "tg-theme" : undefined)}>
+      {pageTitle && <h1 className="sr-only">{pageTitle}</h1>}
       <div className={cn("fixed left-0 top-0 z-50 h-0.5 bg-[color:var(--theme-text)] transition-all duration-200", slowLoad ? "w-full opacity-100" : "w-0 opacity-0")} aria-hidden />
       <div className="mx-auto w-full max-w-[1680px] px-4 pb-20 pt-20 sm:px-6 sm:pt-20 xl:px-8">
         <header className="flex w-full flex-wrap items-center gap-3">
-          <div className="order-2 min-w-0 min-[900px]:order-1">
+          <div className="order-2 flex min-w-0 flex-wrap items-center gap-2 min-[900px]:order-1 min-[900px]:gap-3">
             {config.neutralHeader ? (
               <LiveHeader stateShort={config.stateShort} title={config.neutralHeader} />
             ) : (
@@ -504,6 +518,29 @@ export default function TnSurveyDashboard({
                 <span className="leading-tight">
                   <span className="block text-[17px] font-bold text-[color:var(--theme-text)]">{config.identity.name}</span>
                   <span className="block text-[14px] text-[color:var(--theme-text-3)]">{config.identity.state}</span>
+                </span>
+              </div>
+            )}
+            {config.slug === "tamil-nadu" && (
+              <div
+                role="img"
+                aria-label="ReachOut Analytics in association with Pramanya Group"
+                data-tn-cobrand
+                className="flex min-h-14 flex-wrap items-center gap-1.5 rounded-2xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] px-2.5 py-1.5 sm:gap-3 sm:px-4"
+              >
+                <span className="logo-light contents">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/reachout-logo-light.svg" alt="" width={1290} height={285} className="h-6 w-auto max-w-[96px] object-contain sm:max-w-[112px]" decoding="async" />
+                </span>
+                <span className="logo-dark contents">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/reachout-logo-dark.svg" alt="" width={1290} height={285} className="h-6 w-auto max-w-[96px] object-contain sm:max-w-[112px]" decoding="async" />
+                </span>
+                <span aria-hidden className="h-7 w-px shrink-0 bg-[color:var(--theme-border)]" />
+                <span className="text-[11px] font-medium leading-tight text-[color:var(--theme-text-3)]">in association with</span>
+                <span className="rounded-md bg-white px-1 py-0.5">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/partners/pramanya.png" alt="" width={312} height={66} className="h-5 w-auto max-w-[84px] object-contain sm:max-w-[100px]" decoding="async" />
                 </span>
               </div>
             )}
@@ -561,11 +598,20 @@ export default function TnSurveyDashboard({
               </button>
             );
           })}
-          <button type="button" aria-pressed={view === "social"} data-social-card className={cn("tn-period-card group relative flex min-h-[88px] min-w-[260px] shrink-0 snap-start flex-col px-4 py-[14px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--theme-surface)] min-[640px]:min-w-0", !config.singleTabBar && cardCount === 3 && "min-[640px]:col-span-2 min-[1280px]:col-span-1")} onMouseEnter={() => prefetchSocial()} onPointerDown={() => prefetchSocial()} onFocus={() => prefetchSocial()} onClick={() => openSocial()}>
-            <p data-social-title className="flex min-w-0 items-center text-[14px] font-semibold leading-tight text-[color:var(--theme-text)]">{config.socialCardTitle ?? "Social Media Dissemination"}</p>
-            <span data-social-icons className="mt-1.5 flex items-center"><SocialCluster iconSize={18} tileSize={20} columns={2} /></span>
-            <p data-social-subtitle className="mt-1 text-[12.5px] font-medium text-[color:var(--theme-text-3)]">Ad campaigns · reach & engagement</p>
-          </button>
+          {locks.social === "locked" ? (
+            <LockedCard
+              title={config.socialCardTitle ?? "Social Media Dissemination"}
+              subtitle="Ad campaigns · reach & engagement"
+              detail={lockDetail("social-card")}
+              className={cn(!config.singleTabBar && cardCount === 3 && "min-[640px]:col-span-2 min-[1280px]:col-span-1")}
+            />
+          ) : (
+            <button type="button" aria-pressed={view === "social"} data-social-card className={cn("tn-period-card group relative flex min-h-[88px] min-w-[260px] shrink-0 snap-start flex-col px-4 py-[14px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--theme-surface)] min-[640px]:min-w-0", !config.singleTabBar && cardCount === 3 && "min-[640px]:col-span-2 min-[1280px]:col-span-1")} onMouseEnter={() => prefetchSocial()} onPointerDown={() => prefetchSocial()} onFocus={() => prefetchSocial()} onClick={() => openSocial()}>
+              <p data-social-title className="flex min-w-0 items-center text-[14px] font-semibold leading-tight text-[color:var(--theme-text)]">{config.socialCardTitle ?? "Social Media Dissemination"}</p>
+              <span data-social-icons className="mt-1.5 flex items-center"><SocialCluster iconSize={18} tileSize={20} columns={2} /></span>
+              <p data-social-subtitle className="mt-1 text-[12.5px] font-medium text-[color:var(--theme-text-3)]">Ad campaigns · reach & engagement</p>
+            </button>
+          )}
         </div>
 
         {!config.singleTabBar && view !== "social" && (
@@ -608,7 +654,13 @@ export default function TnSurveyDashboard({
         )}
 
         {socialMounted && (
-          <div className={cn("mt-4", view === "social" ? "tn-crossfade" : "hidden")}><TnSocialMedia stateSlug={config.slug} config={config} initialFilter={socialFilter} initialOverview={socialOverviewRef.current} onClose={closeSocial} owner={owner} /></div>
+          <div className={cn("mt-4", view === "social" ? "tn-crossfade" : "hidden")}>
+            {view === "social" && locks.social === "locked" ? (
+              <LockedSection title={config.socialCardTitle ?? "Social Media Dissemination"} detail={lockDetail("social")} height={460} rows={5} />
+            ) : (
+              <TnSocialMedia stateSlug={config.slug} config={config} initialFilter={socialFilter} initialOverview={socialOverviewRef.current} onClose={closeSocial} owner={owner} socialScope={locks.social} />
+            )}
+          </div>
         )}
         <div className={view === "social" ? "hidden" : undefined}>
           <>
@@ -627,7 +679,9 @@ export default function TnSurveyDashboard({
               })}
             </div>
 
-            {profiles.length > 0 && (
+            {locks.profile ? (
+              <LockedSection title={`${config.profileHeading ?? "Voter profile"} · ${slot.buttonLabel}`} detail={lockDetail("profile")} height={520} rows={5} className="mt-3" />
+            ) : profiles.length > 0 && (
               <Section title={`${config.profileHeading ?? "Voter profile"} · ${slot.buttonLabel}`} className="mt-3">
                 <PillRow label="PROFILE" ariaLabel="Voter profile" className="mt-3" wrap={config.singleTabBar}>
                   {(() => {
@@ -682,8 +736,14 @@ export default function TnSurveyDashboard({
                 </div>
               </Section>
             )}
-            <LazyMount minHeight={380}><SwingSection data={model} swing={model.swing} parties={parties} period={view} slot={slot.key} config={config} /></LazyMount>
-            {!config.hideMap && (
+            {locks.swing ? (
+              <LockedSection title={`${config.cardStyle === "ap" ? "Region swing" : "Zone swing"} · ${slot.label}`} detail={lockDetail("swing")} height={380} rows={5} className="mt-3" />
+            ) : (
+              <LazyMount minHeight={380}><SwingSection data={model} swing={model.swing} parties={parties} period={view} slot={slot.key} config={config} /></LazyMount>
+            )}
+            {!config.hideMap && (locks.map ? (
+              <LockedSection title={config.map.heading} detail={lockDetail("map")} heightClass="min-h-[380px] md:min-h-[680px] xl:min-h-[700px]" rows={6} className="mt-3" />
+            ) : (
             <section ref={mapHostRef} className="relative mt-3 scroll-mt-28 rounded-2xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] p-3 shadow-[0_10px_30px_rgba(0,0,0,0.035)] sm:p-4" aria-label={`${config.stateName} map`}>
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-display text-[23px] font-semibold leading-tight tracking-[-0.02em] text-[color:var(--theme-text)]">{district ?? (acNo != null ? `Assembly constituency ${acNo}` : config.map.heading)}</h2>
@@ -754,8 +814,12 @@ export default function TnSurveyDashboard({
                 </table>
                 </div>
               </section>
-              )}
-            <LazyMount minHeight={520}><SeatsByZone data={model} parties={parties} seats={seats} periodKey={view} slotLabel={slot.label} config={config} /></LazyMount>
+              ))}
+            {locks.seats ? (
+              <LockedSection title={`${config.seatsHeading ?? "Seats by zone"} · ${slot.label}`} detail={lockDetail("seats")} height={460} rows={5} className="mt-3" />
+            ) : (
+              <LazyMount minHeight={520}><SeatsByZone data={model} parties={parties} seats={seats} periodKey={view} slotLabel={slot.label} config={config} /></LazyMount>
+            )}
             {config.summaryCard ? <KarnatakaSummary model={model} parties={parties} expected={expected} slot={slot} /> : null}
           </>
         </div>

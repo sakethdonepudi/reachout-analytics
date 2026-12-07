@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { clearSessionCookie, getSession } from "@/lib/auth";
 import { getSurveyCached } from "@/lib/survey/store";
+import { locksForSession, forbidden } from "@/lib/session-scope";
 import { buildApSurveyMap } from "@/lib/andhra-pradesh/survey-map";
 
 export const runtime = "nodejs";
@@ -19,6 +20,8 @@ export async function GET(req: NextRequest) {
   const period = params.get("period") === "ex" ? "ex" : params.get("period") === "rd" ? "rd" : "op";
   const slot = params.get("slot") ?? "all";
   const profileKey = params.get("profile") ?? "ac";
+  const { locks } = await locksForSession(session, "andhra-pradesh-2024", period);
+  if (locks.profile) return forbidden("Voter profiles are not available for this account.");
   const record = await getSurveyCached("andhra-pradesh-2024");
   if (!record) return Response.json({ ok: false, error: "Survey dashboard not uploaded." }, { status: 404, headers });
   try {

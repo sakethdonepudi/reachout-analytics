@@ -10,11 +10,12 @@ import { cn } from "@/lib/utils";
 type User = {
   _id: string; username: string; displayName: string; organisation: string | null; role: "owner" | "client";
   status: "active" | "disabled"; totpEnabled: boolean; totpRequired: boolean; mustChangePassword: boolean;
+  viewPolicy?: "full" | "ka-client";
   lastLoginAt: string | null; lastLoginDevice: string | null;
 };
 type Meta = { users: User[]; currentUserId: string };
 
-const EMPTY_FORM = { username: "", displayName: "", organisation: "", role: "client" as "owner" | "client", password: "", totpRequired: false };
+const EMPTY_FORM = { username: "", displayName: "", organisation: "", role: "client" as "owner" | "client", password: "", totpRequired: false, viewPolicy: "full" as "full" | "ka-client" };
 
 export default function UsersClient() {
   const { requestReauth } = useReauth();
@@ -80,6 +81,12 @@ export default function UsersClient() {
     if (await call(user._id, { action: "update", status }, "PATCH")) setMessage(status === "disabled" ? "Account disabled." : "Account enabled.");
   }
 
+  async function setPolicy(user: User, viewPolicy: "full" | "ka-client") {
+    if (await call(user._id, { action: "update", viewPolicy }, "PATCH")) {
+      setMessage(viewPolicy === "ka-client" ? "Karnataka client policy saved." : "Full dashboard policy saved.");
+    }
+  }
+
   async function resetTotp(user: User) {
     if (!window.confirm(`Reset 2FA for ${user.username}? They will enroll again at next sign-in.`)) return;
     if (await call(user._id, { action: "reset-2fa" }, "PATCH")) setMessage("2FA reset.");
@@ -131,8 +138,13 @@ export default function UsersClient() {
           <Field label="Display name" value={form.displayName} onChange={(value) => setForm({ ...form, displayName: value })} error={fieldErrors.displayName} />
           <Field label="Organisation" value={form.organisation} onChange={(value) => setForm({ ...form, organisation: value })} />
           <label className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-[var(--text-muted)]">Role
-            <select value={form.role} onChange={(event) => setForm({ ...form, role: event.target.value as "owner" | "client" })} className="mt-1 min-h-10 w-full rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-panel)] px-2 text-[12px]">
+            <select value={form.role} onChange={(event) => { const role = event.target.value as "owner" | "client"; setForm({ ...form, role, viewPolicy: role === "owner" ? "full" : form.viewPolicy }); }} className="mt-1 min-h-10 w-full rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-panel)] px-2 text-[12px]">
               <option value="client">Client</option><option value="owner">Owner</option>
+            </select>
+          </label>
+          <label className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-[var(--text-muted)]">View policy
+            <select value={form.role === "owner" ? "full" : form.viewPolicy} disabled={form.role === "owner"} onChange={(event) => setForm({ ...form, viewPolicy: event.target.value as "full" | "ka-client" })} className="mt-1 min-h-10 w-full rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-panel)] px-2 text-[12px] disabled:opacity-60">
+              <option value="full">Full dashboard</option><option value="ka-client">Karnataka client</option>
             </select>
           </label>
           <Field label="Temporary password" type="password" value={form.password} onChange={(value) => setForm({ ...form, password: value })} error={fieldErrors.password} hint="At least 12 characters." />
@@ -149,13 +161,29 @@ export default function UsersClient() {
         <div className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-brass)]/40" role="region" aria-label="Users" tabIndex={0}>
           <table className="w-full min-w-[760px] border-collapse text-left text-[12px]">
             <thead>
-              <tr><th className="px-4 py-2">User</th><th className="px-4 py-2">Role</th><th className="px-4 py-2">Status</th><th className="px-4 py-2">2FA</th><th className="px-4 py-2">Last sign-in</th><th className="px-4 py-2 text-right">Actions</th></tr>
+              <tr><th className="px-4 py-2">User</th><th className="px-4 py-2">Role</th><th className="px-4 py-2">View policy</th><th className="px-4 py-2">Status</th><th className="px-4 py-2">2FA</th><th className="px-4 py-2">Last sign-in</th><th className="px-4 py-2 text-right">Actions</th></tr>
             </thead>
             <tbody>
               {(data?.users ?? []).map((user) => (
                 <tr key={user._id} className={cn("border-t border-[var(--border-hairline)]/70", rowPulse === user.username && "row-enter")}>
                   <td className="px-4 py-3"><p className="font-semibold">{user.displayName}</p><p className="text-[10.5px] text-[var(--text-muted)]">@{user.username}{user.organisation ? ` · ${user.organisation}` : ""}</p></td>
                   <td className="px-4 py-3"><Badge tone={user.role === "owner" ? "accent" : "neutral"}>{user.role}</Badge></td>
+                  <td className="px-4 py-3">
+                    {user.role === "owner" ? (
+                      <span className="text-[11.5px] text-[var(--text-muted)]">Full dashboard</span>
+                    ) : (
+                      <select
+                        value={user.viewPolicy ?? "full"}
+                        disabled={busy === user._id}
+                        onChange={(event) => void setPolicy(user, event.target.value as "full" | "ka-client")}
+                        aria-label={`View policy for ${user.username}`}
+                        className="min-h-8 rounded border border-[var(--border-hairline)] bg-[var(--surface-panel)] px-1.5 text-[11px] disabled:opacity-40"
+                      >
+                        <option value="full">Full dashboard</option>
+                        <option value="ka-client">Karnataka client</option>
+                      </select>
+                    )}
+                  </td>
                   <td className="px-4 py-3"><Badge tone={user.status === "active" ? "success" : "danger"}>{user.status}</Badge></td>
                   <td className="px-4 py-3 text-[11.5px]">{user.totpEnabled ? "Enrolled" : user.totpRequired ? "Required, not enrolled" : "Optional"}</td>
                   <td className="px-4 py-3 text-[10.5px] text-[var(--text-muted)]">{user.lastLoginAt ? `${new Date(user.lastLoginAt).toLocaleString()} · ${user.lastLoginDevice ?? "device"}` : "—"}</td>
