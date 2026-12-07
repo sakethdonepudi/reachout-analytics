@@ -183,11 +183,11 @@ check("the lock overlay meets the motion and accessibility contract", () => {
   assert.ok(/data-tab-hidden/.test(css));
   assert.ok(/prefers-reduced-motion: reduce/.test(css));
 });
-check("the Pramanya lockup is Tamil Nadu only", () => {
+check("the Pramanya lockup shows on TN, KA and TG only", () => {
   const dashboard = readFileSync("components/case-studies/tamil-nadu/tn-survey-dashboard.tsx", "utf8");
   assert.ok(dashboard.includes('/partners/pramanya.png'));
-  assert.ok(dashboard.includes('config.slug === "tamil-nadu"'));
-  assert.ok(dashboard.includes('aria-label="ReachOut Analytics in association with Pramanya Group"'));
+  assert.ok(dashboard.includes('config.slug !== "andhra-pradesh-2024"'));
+  assert.ok(dashboard.includes('aria-label="ReachOut Analytics & Pramanya Strategy"'));
   assert.ok(existsSync("public/partners/pramanya.png"));
   assert.ok(readFileSync("public/partners/SOURCES.md", "utf8").includes("Pramanya"));
 });

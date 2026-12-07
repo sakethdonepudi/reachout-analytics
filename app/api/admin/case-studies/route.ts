@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
   return Response.json({ ok: true, cases });
 }
 
-/** Update a case study's title / description / publication status. */
+/** Update a project's title / description / publication status. */
 export async function PATCH(req: NextRequest) {
   const csrf = requireCsrf(req);
   if (csrf) return csrf;
@@ -29,6 +29,6 @@ export async function PATCH(req: NextRequest) {
   const patch: Record<string, unknown> = {};
   for (const k of allowed) if (k in parsed.data.patch) patch[k] = parsed.data.patch[k];
   const updated = await updateCase(id, patch as never);
-  if (!updated) return Response.json({ ok: false, error: "Case study not found" }, { status: 404 });
+  if (!updated) return Response.json({ ok: false, error: "Project not found" }, { status: 404 });
   return Response.json({ ok: true, case: updated });
 }

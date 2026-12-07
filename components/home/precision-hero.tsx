@@ -28,7 +28,7 @@ export default function PrecisionHero({ cases }: { cases: OrbitCase[] }) {
             href="#work"
             className="motion-cta group mt-9 flex min-h-14 w-full items-center justify-center gap-3 rounded-[14px] border-[1.5px] border-[color:var(--theme-text)] px-7 text-[15px] font-semibold text-[color:var(--theme-text)] transition-colors hover:bg-[color:var(--theme-text)] hover:text-[color:var(--theme-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--theme-link)] focus-visible:ring-offset-2 sm:inline-flex sm:w-auto"
           >
-            Explore case studies
+            Explore projects
             <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-1" />
           </a>
         </div>

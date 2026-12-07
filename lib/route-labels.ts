@@ -10,7 +10,7 @@ const CASE_LABELS: Record<string, string> = {
 
 const ROUTE_LABELS: [string, string][] = [
   ["/", "Opening Home"],
-  ["/case-studies", "Opening Case Studies"],
+  ["/case-studies", "Opening Projects & Predictions"],
   ["/dashboard", "Opening Dashboard"],
   ["/account/users", "Opening Users"],
   ["/account/sessions", "Opening Sessions"],
@@ -26,9 +26,9 @@ export function routeLabel(pathname: string, explicit?: string | null): string |
   const path = pathname.split("?")[0].split("#")[0] || "/";
   if (path.startsWith("/case-studies/")) {
     const slug = path.slice("/case-studies/".length).split("/")[0];
-    return CASE_LABELS[slug] ?? "Opening Case Study";
+    return CASE_LABELS[slug] ?? "Opening Project";
   }
-  if (path === "/case-studies" || path === "/case-studies/") return "Opening Case Studies";
+  if (path === "/case-studies" || path === "/case-studies/") return "Opening Projects & Predictions";
   for (const [route, label] of ROUTE_LABELS) {
     if (path === route || (route !== "/" && path.startsWith(`${route}/`))) return label;
   }

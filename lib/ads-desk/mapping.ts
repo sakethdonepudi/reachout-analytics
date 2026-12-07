@@ -36,7 +36,7 @@ export async function getRegionMap(): Promise<Record<string, string>> {
 export async function setRegionMapping(regionKey: string, caseSlug: string | null, updatedBy: string): Promise<{ ok: boolean; error?: string }> {
   const col = await collection();
   if (!col) return { ok: false, error: "Database not configured" };
-  if (caseSlug && !caseBySlug(caseSlug)) return { ok: false, error: "Unknown case study" };
+  if (caseSlug && !caseBySlug(caseSlug)) return { ok: false, error: "Unknown project" };
   if (caseSlug) await col.updateOne({ _id: regionKey }, { $set: { caseSlug, updatedAt: new Date().toISOString(), updatedBy } }, { upsert: true });
   else await col.deleteOne({ _id: regionKey });
   return { ok: true };

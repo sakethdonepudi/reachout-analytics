@@ -12,7 +12,7 @@ const SETTLE_MS = 80; // let the destination commit under the cover
 const REVEAL_MS = 240; // fade the cover away
 
 /**
- * Full-screen cover used when moving from the map into a case study.
+ * Full-screen cover used when moving from the map into a project.
  * Mounted in the root layout so it survives client navigation and can
  * reveal the destination once the route has changed.
  */

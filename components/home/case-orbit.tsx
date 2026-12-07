@@ -149,7 +149,7 @@ export default function CaseOrbit({ cases }: { cases: OrbitCase[] }) {
               href={`/case-studies/${item.slug}`}
               prefetch={false}
               ref={(node) => { anchorRefs.current[index] = node; }}
-              aria-label={`Open ${item.projectedLead?.label ?? item.party ?? item.stateName} case study`}
+              aria-label={`Open ${item.projectedLead?.label ?? item.party ?? item.stateName} project`}
               data-featured={position.featured || undefined}
               onKeyDown={(event) => {
                 if (event.key === "ArrowRight" || event.key === "ArrowDown") { event.preventDefault(); moveFocus(active + 1); }

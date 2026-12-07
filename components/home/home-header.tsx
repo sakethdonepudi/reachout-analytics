@@ -97,7 +97,7 @@ export default function HomeHeader({
                       onClick={() => setCasesOpen((value) => !value)}
                       className={linkClass}
                     >
-                      <NavIcon name="casesOpen" /> Case Studies <ChevronDown className={casesOpen ? "size-3 rotate-180 transition-transform duration-150" : "size-3 transition-transform duration-150"} aria-hidden />
+                      <NavIcon name="casesOpen" /> Projects & Predictions <ChevronDown className={casesOpen ? "size-3 rotate-180 transition-transform duration-150" : "size-3 transition-transform duration-150"} aria-hidden />
                     </button>
                     <div role="menu" data-open={casesOpen} aria-hidden={!casesOpen} className="home-menu absolute left-0 top-[calc(100%+8px)] z-[var(--z-dropdown)] max-h-[70vh] w-72 overflow-y-auto rounded-xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] p-2 shadow-[0_10px_30px_rgba(0,0,0,.08)]">
                       {Object.entries(grouped).map(([state, rows]) => (
@@ -171,7 +171,7 @@ export default function HomeHeader({
           {role === "client" ? (
             <>
               <MobileLink item={CLIENT_NAV[0]} />
-              <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--theme-text-3)]">Case Studies</p>
+              <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--theme-text-3)]">Projects & Predictions</p>
               {cases.map((row) => (
                 <Link key={row.slug} href={`/case-studies/${row.slug}`} prefetch={false} className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-[14px] font-medium text-[color:var(--theme-text)]">
                   {row.party ? <NavPartyMark party={row.party} /> : <NavCaseMarks parties={row.projectedLead?.parties ?? []} />}
@@ -190,7 +190,7 @@ export default function HomeHeader({
           ) : (
             <>
               <MobileLink item={PUBLIC_NAV[0]} />
-              <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--theme-text-3)]">Case Studies</p>
+              <p className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:var(--theme-text-3)]">Projects & Predictions</p>
               {cases.map((row) => (
                 <Link key={row.slug} href={`/case-studies/${row.slug}`} prefetch={false} className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-[14px] font-medium text-[color:var(--theme-text)]">
                   {row.party ? <NavPartyMark party={row.party} /> : <NavCaseMarks parties={row.projectedLead?.parties ?? []} />}

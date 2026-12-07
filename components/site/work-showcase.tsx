@@ -16,7 +16,7 @@ function CaseCard({ item, featured }: { item: CaseStudy; featured: boolean }) {
   return (
     <PrecisionCardLink
       href={caseUrl(item.slug)}
-      label={live ? `Open ${caseTitle(item)} case study` : `Open ${caseTitle(item)} coming soon page`}
+      label={live ? `Open ${caseTitle(item)} project` : `Open ${caseTitle(item)} coming soon page`}
       className={cn("h-full", featured ? "p-6" : "border-dashed p-4")}
     >
       {featured ? (
@@ -48,7 +48,7 @@ function CaseCard({ item, featured }: { item: CaseStudy; featured: boolean }) {
       )}
       <p className={cn("mt-4 leading-relaxed text-[var(--p-ink-2)]", featured ? "text-[14px]" : "line-clamp-2 text-[12px]")}>{item.summary}</p>
       <span className={cn("mt-5 flex items-center justify-between border-t border-[var(--p-line)] pt-3 font-bold uppercase tracking-[0.14em] text-[var(--p-ink)]", featured ? "text-[11px]" : "text-[10px]")}>
-        {live ? "View case study" : "Coming soon"} <span aria-hidden>↗</span>
+        {live ? "View project" : "Coming soon"} <span aria-hidden>↗</span>
       </span>
     </PrecisionCardLink>
   );

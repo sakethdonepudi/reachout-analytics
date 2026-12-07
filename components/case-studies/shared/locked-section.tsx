@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LockKeyhole } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -142,25 +142,27 @@ export function LockedCard({
   subtitle,
   className,
   detail,
+  icons,
 }: {
   title: string;
   subtitle?: string;
   className?: string;
   detail?: string;
+  icons?: ReactNode;
 }) {
   const visible = useDocumentVisible();
   return (
     <div
       className={cn(
-        "tn-period-card relative flex min-h-[88px] min-w-[260px] shrink-0 snap-start flex-col overflow-hidden px-4 py-[14px] text-left",
+        "tn-period-card relative flex min-h-[104px] w-[300px] max-w-[calc(100vw-2rem)] min-w-[260px] shrink-0 min-[640px]:w-auto min-[640px]:max-w-none snap-start flex-col overflow-hidden px-4 py-[14px] text-left",
         className,
       )}
       aria-disabled="true"
       data-locked-card
     >
-      <p className="relative z-10 min-w-0 text-[14px] font-semibold leading-tight text-[color:var(--theme-text)]">{title}</p>
+      <p className="relative z-10 min-w-0 text-[17px] font-bold leading-tight text-[color:var(--theme-text)]">{title}</p>
       <div aria-hidden className={cn("mt-1.5 flex items-center gap-1.5 opacity-45 blur-[2px]", !visible && "lock-paused")}>
-        {Array.from({ length: 4 }, (_value, index) => (
+        {icons ?? Array.from({ length: 4 }, (_value, index) => (
           <span key={index} className="size-5 rounded-md bg-[color:var(--theme-text)]/15" />
         ))}
       </div>

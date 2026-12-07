@@ -89,7 +89,7 @@ async function cols() {
       rows: db.collection("tg_responses"),
     };
   } catch {
-    // A missing/unreachable database must never take the public case study
+    // A missing/unreachable database must never take the public project
     // down: reads fall back to the bundled baseline, writes report failure.
     return null;
   }

@@ -225,10 +225,10 @@ export default function TnSurveyDashboard({
   const shareLine = (share: SurveyShare) => (
     <p className="mt-1.5 flex min-w-0 flex-wrap items-center gap-1">
       {parties.slice(0, 3).map((party) => (
-        <span key={party} className="inline-flex items-center gap-1 rounded-full bg-[color:var(--theme-surface-2)] px-2 py-0.5 text-[12.5px] tabular-nums text-[color:var(--theme-text-2)]">
-          <PartyBadge party={party} size={16} />
+        <span key={party} className="inline-flex items-center gap-1 rounded-full bg-[color:var(--theme-surface-2)] px-2 py-0.5 text-[14.5px] tabular-nums text-[color:var(--theme-text-2)]">
+          <PartyBadge party={party} size={18} />
           <span>{partyLabel(party)}</span>
-          <span className="text-[color:var(--theme-text-3)]">{(share[party] ?? 0).toFixed(1)}%</span>
+          <span className="font-semibold text-[color:var(--theme-text-3)]">{(share[party] ?? 0).toFixed(1)}%</span>
         </span>
       ))}
     </p>
@@ -238,13 +238,13 @@ export default function TnSurveyDashboard({
     const leader = order[0];
     const leaderSeats = Number(seatMap[leader] ?? 0);
     return (
-      <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] tabular-nums text-[color:var(--theme-text-3)] sm:text-[12.5px]">
+      <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13.5px] tabular-nums text-[color:var(--theme-text-3)]">
         <span className="font-semibold text-[color:var(--theme-text-2)]">Seats</span>
         {leaderSeats >= config.map.majority ? (
-          <span className="inline-flex items-center gap-1 whitespace-nowrap"><PartyBadge party={leader} size={16} />{partyLabel(leader)} {int(leaderSeats)} of {config.map.totalSeats}</span>
+          <span className="inline-flex items-center gap-1 whitespace-nowrap"><PartyBadge party={leader} size={18} />{partyLabel(leader)} {int(leaderSeats)} of {config.map.totalSeats}</span>
         ) : (
           <>
-            {order.slice(0, 3).map((party, index) => <span key={party} className="inline-flex items-center gap-1 whitespace-nowrap">{index > 0 && <span aria-hidden>·</span>}<PartyBadge party={party} size={16} />{partyLabel(party)} {int(Number(seatMap[party] ?? 0))}</span>)}
+            {order.slice(0, 3).map((party, index) => <span key={party} className="inline-flex items-center gap-1 whitespace-nowrap">{index > 0 && <span aria-hidden>·</span>}<PartyBadge party={party} size={18} />{partyLabel(party)} {int(Number(seatMap[party] ?? 0))}</span>)}
             <span className="whitespace-nowrap">· No majority</span>
           </>
         )}
@@ -521,12 +521,12 @@ export default function TnSurveyDashboard({
                 </span>
               </div>
             )}
-            {config.slug === "tamil-nadu" && (
+            {config.slug !== "andhra-pradesh-2024" && (
               <div
                 role="img"
-                aria-label="ReachOut Analytics in association with Pramanya Group"
-                data-tn-cobrand
-                className="flex min-h-14 flex-wrap items-center gap-1.5 rounded-2xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] px-2.5 py-1.5 sm:gap-3 sm:px-4"
+                aria-label="ReachOut Analytics & Pramanya Strategy"
+                data-partner-lockup
+                className="flex min-h-14 flex-wrap items-center gap-2 rounded-2xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] px-2.5 py-1.5 sm:px-4"
               >
                 <span className="logo-light contents">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -536,8 +536,7 @@ export default function TnSurveyDashboard({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/brand/reachout-logo-dark.svg" alt="" width={1290} height={285} className="h-6 w-auto max-w-[96px] object-contain sm:max-w-[112px]" decoding="async" />
                 </span>
-                <span aria-hidden className="h-7 w-px shrink-0 bg-[color:var(--theme-border)]" />
-                <span className="text-[11px] font-medium leading-tight text-[color:var(--theme-text-3)]">in association with</span>
+                <span aria-hidden className="text-[17px] font-medium leading-none text-[color:var(--theme-text-3)]">&amp;</span>
                 <span className="rounded-md bg-white px-1 py-0.5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/partners/pramanya.png" alt="" width={312} height={66} className="h-5 w-auto max-w-[84px] object-contain sm:max-w-[100px]" decoding="async" />
@@ -548,7 +547,7 @@ export default function TnSurveyDashboard({
           <div className="order-1 flex w-full flex-wrap items-center gap-2 min-[900px]:order-2 min-[900px]:ml-auto min-[900px]:w-auto">
             <Link href="/case-studies" className="tap-44 inline-flex min-h-11 shrink-0 items-center">
               <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] px-3 text-[12.5px] text-[color:var(--theme-text-3)] transition-colors hover:border-[color:var(--theme-text)] hover:text-[color:var(--theme-text)]">
-                <ArrowLeft className="size-3.5" /><span className="hidden sm:inline">Back to Case Studies</span><span className="sm:hidden">Back</span>
+                <ArrowLeft className="size-3.5" /><span className="hidden sm:inline">Back to Projects & Predictions</span><span className="sm:hidden">Back</span>
               </span>
             </Link>
             {!config.neutralHeader && <p className="text-[15px] font-medium tabular-nums text-[color:var(--theme-text-2)]">{int(model.n_total)} responses</p>}
@@ -566,16 +565,16 @@ export default function TnSurveyDashboard({
             const label = config.singleTabBar && card.key === "rd" ? "Opinion poll" : card.label.replace(" (Live tracking)", "");
             return (
               <button key={card.key} type="button" data-period-card={card.key} data-slot-active={selected ? "true" : undefined} aria-pressed={selected} onMouseEnter={() => prefetch(card.key, card.key === "rd" ? postPollDefault : "all")} onClick={() => { setDistrict(null); setAcNo(null); navigate({ view: card.key, slot: card.key === "rd" ? postPollDefault : "all", profile: "", filter: null }); if (config.singleTabBar && card.key === "rd") revealActive(); }}
-                className="tn-period-card group relative flex min-h-[88px] min-w-[260px] shrink-0 snap-start flex-col px-4 py-[14px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--theme-surface)] min-[640px]:min-w-0">
+                className="tn-period-card group relative flex min-h-[104px] w-[300px] max-w-[calc(100vw-2rem)] min-w-[260px] shrink-0 min-[640px]:w-auto min-[640px]:max-w-none snap-start flex-col px-4 py-[14px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--theme-surface)] min-[640px]:min-w-0">
                 <div className="flex w-full items-center justify-between gap-2">
-                  <p className="min-w-0 text-[14px] font-semibold leading-tight text-[color:var(--theme-text)]">{label}</p>
+                  <p className="min-w-0 text-[17px] font-bold leading-tight text-[color:var(--theme-text)]">{label}</p>
                   {config.singleTabBar ? (
                     <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[color:var(--theme-positive)]">
                       <span className="relative grid size-2 place-items-center"><span aria-hidden className="live-ping live-anim absolute inset-0 rounded-full border border-[color:var(--live-green)]" /><span aria-hidden className="size-1.5 rounded-full bg-[color:var(--live-green)]" /></span>
                       Live
                     </span>
                   ) : (
-                    <span className="shrink-0 text-[11px] font-medium tabular-nums text-[color:var(--theme-text-3)]">{int(card.n)} responses</span>
+                    <span className="shrink-0 text-[13px] font-medium tabular-nums text-[color:var(--theme-text-3)]">{int(card.n)} responses</span>
                   )}
                 </div>
                 {shareLine(card.expected)}
@@ -590,9 +589,9 @@ export default function TnSurveyDashboard({
             const hint = `${int(item.n)} answers${item.from ? ` · ${item.from} to ${item.to}` : ""}${subs.length ? ` · ${subs.map((sub) => weekLabel(sub.from, sub.to, sub.n)).join(", ")}` : ""}`;
             return (
               <button key={`month-${item.key}`} type="button" data-month-card data-slot-active={selected ? "true" : undefined} aria-pressed={selected} title={hint} onMouseEnter={() => prefetch(periodKey, item.key)} onClick={() => { setDistrict(null); setAcNo(null); navigate({ slot: item.key, profile: "" }); }}
-                className="tn-period-card group relative flex min-h-[88px] min-w-[260px] shrink-0 snap-start flex-col px-4 py-[14px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--theme-surface)] min-[640px]:min-w-0">
+                className="tn-period-card group relative flex min-h-[104px] w-[300px] max-w-[calc(100vw-2rem)] min-w-[260px] shrink-0 min-[640px]:w-auto min-[640px]:max-w-none snap-start flex-col px-4 py-[14px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--theme-surface)] min-[640px]:min-w-0">
                 <div className="flex w-full items-center justify-between gap-2">
-                  <p className="min-w-0 text-[14px] font-semibold leading-tight text-[color:var(--theme-text)]">{item.buttonLabel}</p>
+                  <p className="min-w-0 text-[17px] font-bold leading-tight text-[color:var(--theme-text)]">{item.buttonLabel}</p>
                 </div>
                 {shareLine(itemExpected)}
               </button>
@@ -601,15 +600,16 @@ export default function TnSurveyDashboard({
           {locks.social === "locked" ? (
             <LockedCard
               title={config.socialCardTitle ?? "Social Media Dissemination"}
-              subtitle="Ad campaigns · reach & engagement"
+              subtitle="Reach & engagement"
               detail={lockDetail("social-card")}
+              icons={<SocialCluster iconSize={22} tileSize={24} columns={2} />}
               className={cn(!config.singleTabBar && cardCount === 3 && "min-[640px]:col-span-2 min-[1280px]:col-span-1")}
             />
           ) : (
-            <button type="button" aria-pressed={view === "social"} data-social-card className={cn("tn-period-card group relative flex min-h-[88px] min-w-[260px] shrink-0 snap-start flex-col px-4 py-[14px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--theme-surface)] min-[640px]:min-w-0", !config.singleTabBar && cardCount === 3 && "min-[640px]:col-span-2 min-[1280px]:col-span-1")} onMouseEnter={() => prefetchSocial()} onPointerDown={() => prefetchSocial()} onFocus={() => prefetchSocial()} onClick={() => openSocial()}>
-              <p data-social-title className="flex min-w-0 items-center text-[14px] font-semibold leading-tight text-[color:var(--theme-text)]">{config.socialCardTitle ?? "Social Media Dissemination"}</p>
-              <span data-social-icons className="mt-1.5 flex items-center"><SocialCluster iconSize={18} tileSize={20} columns={2} /></span>
-              <p data-social-subtitle className="mt-1 text-[12.5px] font-medium text-[color:var(--theme-text-3)]">Ad campaigns · reach & engagement</p>
+            <button type="button" aria-pressed={view === "social"} data-social-card className={cn("tn-period-card group relative flex min-h-[104px] w-[300px] max-w-[calc(100vw-2rem)] min-w-[260px] shrink-0 min-[640px]:w-auto min-[640px]:max-w-none snap-start flex-col px-4 py-[14px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--theme-surface)] min-[640px]:min-w-0", !config.singleTabBar && cardCount === 3 && "min-[640px]:col-span-2 min-[1280px]:col-span-1")} onMouseEnter={() => prefetchSocial()} onPointerDown={() => prefetchSocial()} onFocus={() => prefetchSocial()} onClick={() => openSocial()}>
+              <p data-social-title className="flex min-w-0 items-center text-[17px] font-bold leading-tight text-[color:var(--theme-text)]">{config.socialCardTitle ?? "Social Media Dissemination"}</p>
+              <span data-social-icons className="mt-1.5 flex items-center"><SocialCluster iconSize={22} tileSize={24} columns={2} /></span>
+              <p data-social-subtitle className="mt-1 text-[12.5px] font-medium text-[color:var(--theme-text-3)]">Reach & engagement</p>
             </button>
           )}
         </div>

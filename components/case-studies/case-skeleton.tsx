@@ -1,8 +1,8 @@
 /**
- * Layout-matched skeleton for a case study route. It replaces the full-screen
+ * Layout-matched skeleton for a project route. It replaces the full-screen
  * spinner so the header, cards and chart frame are visible immediately.
  */
-export default function CaseSkeleton({ label = "Opening case study" }: { label?: string }) {
+export default function CaseSkeleton({ label = "Opening project" }: { label?: string }) {
   return (
     <main className="tn-dashboard relative min-h-0 bg-[color:var(--theme-surface)] text-[var(--p-ink)]" aria-busy="true" aria-label={label}>
       <div className="mx-auto w-full max-w-[1680px] px-4 pb-20 pt-20 sm:px-6 xl:px-8">

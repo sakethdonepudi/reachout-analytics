@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 /**
  * One circular party identity on the home hero. The parent only translates and
  * scales this square box; logos never rotate or spin. The active disc opens its
- * case study, while a supporting disc pulls itself forward.
+ * project, while a supporting disc pulls itself forward.
  */
 export default function PartyDisc({
   identity,
@@ -34,7 +34,7 @@ export default function PartyDisc({
       onClick={() => (active ? navigate.push(caseUrl(identity.caseSlug), { label: `Opening ${identity.state}` }) : onActivate?.())}
       onMouseEnter={() => { if (active) navigate.prefetch(caseUrl(identity.caseSlug)); }}
       onFocus={() => { if (active) navigate.prefetch(caseUrl(identity.caseSlug)); }}
-      aria-label={active ? `${label} — view case study` : `Bring ${label} forward`}
+      aria-label={active ? `${label} · view project` : `Bring ${label} forward`}
       aria-current={active ? "true" : undefined}
       data-disc-active={active}
       className={cn(

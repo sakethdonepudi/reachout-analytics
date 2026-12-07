@@ -498,7 +498,7 @@ export default function IndiaMap() {
               ))}
             </div>
             <div className="flex items-center justify-between border-t border-[var(--r-line)] pt-3 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--r-ink)]">
-              View case study
+              View project
               <span className="grid size-7 place-items-center rounded-full bg-[color:var(--theme-text)] text-[color:var(--theme-surface)]"><ArrowUpRight className="size-4" /></span>
             </div>
           </>

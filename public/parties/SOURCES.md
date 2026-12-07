@@ -1,7 +1,7 @@
 # Party symbol sources
 
 Retrieved 31 October 2026. These are party-level symbols used only to identify
-the public party/state association shown with a case study. They are not
+the public party/state association shown with a project. They are not
 politician portraits or endorsements.
 
 | File | Party | Source |

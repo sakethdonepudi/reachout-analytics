@@ -19,7 +19,7 @@ export const SPRING = { stiffness: 420, damping: 32 } as const;
 
 export type MotionTier = "a" | "b" | "c";
 
-/** A: marketing, B: case studies, C: dashboard, users and account. */
+/** A: marketing, B: projects, C: dashboard, users and account. */
 export function tierForPath(pathname: string): MotionTier {
   if (pathname.startsWith("/dashboard") || pathname.startsWith("/account")) return "c";
   if (pathname.startsWith("/case-studies") || pathname.startsWith("/campaigns")) return "b";

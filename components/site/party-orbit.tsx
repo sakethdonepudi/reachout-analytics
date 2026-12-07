@@ -255,7 +255,7 @@ export default function PartyOrbit({ compact = false, className }: { compact?: b
               <p className="font-display text-[14px] font-semibold leading-tight text-white [text-shadow:0_2px_14px_rgba(0,0,0,.75)]">
                 {identity.party} <span className="text-white/45">·</span> {identity.state}
               </p>
-              <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">View case study</p>
+              <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">View project</p>
             </Link>
           ))}
         </div>

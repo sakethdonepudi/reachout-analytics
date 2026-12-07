@@ -23,7 +23,7 @@ export default function SiteFooter() {
 
         <nav aria-label="Footer" className="flex flex-wrap items-start gap-x-6 gap-y-2 lg:flex-col lg:items-end">
           <Link href="/" className="inline-flex min-h-10 items-center text-[12.5px] font-medium text-[color:var(--theme-text-2)] transition-colors hover:text-[color:var(--theme-text)]">Home</Link>
-          <Link href="/case-studies" className="inline-flex min-h-10 items-center text-[12.5px] font-medium text-[color:var(--theme-text-2)] transition-colors hover:text-[color:var(--theme-text)]">Case Studies</Link>
+          <Link href="/case-studies" className="inline-flex min-h-10 items-center text-[12.5px] font-medium text-[color:var(--theme-text-2)] transition-colors hover:text-[color:var(--theme-text)]">Projects & Predictions</Link>
         </nav>
       </div>
       <div className="border-t border-[color:var(--theme-border)]">

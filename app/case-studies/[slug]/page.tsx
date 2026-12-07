@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const c = caseBySlug(slug);
   const u = UPCOMING.find((x) => x.slug === slug);
-  const title = c ? `${c.party ? `${c.party} · ` : ""}${c.stateName} | ReachOut Analytics` : `${u?.title ?? "Case study"} | ReachOut Analytics`;
+  const title = c ? `${c.party ? `${c.party} · ` : ""}${c.stateName} | ReachOut Analytics` : `${u?.title ?? "Project"} | ReachOut Analytics`;
   const description = c?.summary ?? "We're preparing for this election cycle. Get in touch to discuss how data can shape your campaign.";
   return {
     title,
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
                 url: `https://reachout-analytics.vercel.app/og/${c.slug}.png`,
                 width: 1200,
                 height: 630,
-                alt: `${c.stateName} case study`,
+                alt: `${c.stateName} project`,
               },
             ],
           }
@@ -80,7 +80,7 @@ export default async function CaseStudyPage({ params, searchParams }: { params: 
       <main className="app-chrome relative min-h-0 overflow-hidden bg-[color:var(--theme-bg)] text-[color:var(--theme-text)]">
         <div className="relative mx-auto max-w-6xl px-6 pb-16 pt-0 sm:px-10">
           <CaseBackLink className="tap inline-flex items-center gap-2 rounded-full border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] px-3 py-1.5 text-[12.5px] text-[color:var(--theme-text-2)] transition-colors hover:border-[color:var(--theme-text)] hover:text-[color:var(--theme-text)]">
-            <ArrowLeft className="size-4" /> Back to case studies
+            <ArrowLeft className="size-4" /> Back to Projects & Predictions
           </CaseBackLink>
 
           <div className={`mt-8 grid items-start gap-6 ${c ? "lg:grid-cols-[320px_minmax(0,1fr)]" : ""}`}>

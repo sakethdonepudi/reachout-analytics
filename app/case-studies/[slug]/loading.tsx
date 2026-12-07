@@ -1,5 +1,5 @@
 import CaseSkeleton from "@/components/case-studies/case-skeleton";
 
 export default function Loading() {
-  return <CaseSkeleton label="Opening Case Study" />;
+  return <CaseSkeleton label="Opening Project" />;
 }

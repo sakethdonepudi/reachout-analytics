@@ -1,5 +1,5 @@
 /* =====================================================================
-   Site content — edit everything about parties and case studies here.
+   Site content — edit everything about parties and projects here.
    ===================================================================== */
 
 import type { PartyId } from "@/lib/parties";

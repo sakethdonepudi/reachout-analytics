@@ -5,7 +5,7 @@ import type { Session } from "@/lib/auth";
 import { getUser } from "@/lib/users";
 import { sectionLocksFor, type SectionLocks, type ViewPolicy } from "@/lib/view-policy";
 
-/** Every named case study is visible to owners and clients. */
+/** Every named project is visible to owners and clients. */
 export async function caseAllowed(_session: Session, slug: string): Promise<boolean> {
   return CASES.some((record) => record.slug === slug);
 }

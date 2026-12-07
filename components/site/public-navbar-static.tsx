@@ -4,7 +4,7 @@ import { LOGIN } from "@/lib/nav";
 
 const links = [
   ["/", "Home"],
-  ["/case-studies", "Case Studies"],
+  ["/case-studies", "Projects & Predictions"],
 ] as const;
 
 export default function PublicNavbarStatic() {

@@ -322,7 +322,7 @@ export async function history(caseStudyId: string | null, limit = 25) {
 export type DistrictAgg = { district: string; total: number; valid: number; parties: Record<string, number> };
 
 /**
- * Per-district aggregates for the selected case study + poll type.
+ * Per-district aggregates for the selected project + poll type.
  * Recorded geography uses `District`; the estimated scenario groups valid
  * responses by `District for Scenario`. Party counts use valid responses only.
  */
@@ -373,7 +373,7 @@ export async function districtAggregates(caseStudyId: string, pollType: PollType
 }
 
 /* =====================================================================
-   PIN-code aggregates — scoped to case study + poll type + active
+   PIN-code aggregates — scoped to project + poll type + active
    (published) import + geography basis. Only six-digit-valid PINs become
    filter buckets; responses without a PIN stay in the totals.
    ===================================================================== */

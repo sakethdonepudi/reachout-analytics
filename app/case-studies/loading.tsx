@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <main className="min-h-screen bg-white pt-28 text-[var(--p-ink)] sm:pt-32" aria-busy="true" aria-label="Opening Case Studies">
+    <main className="min-h-screen bg-white pt-28 text-[var(--p-ink)] sm:pt-32" aria-busy="true" aria-label="Opening Projects & Predictions">
       <div className="mx-auto max-w-6xl px-6 pb-24 sm:px-10">
         <div className="h-4 w-40 animate-pulse rounded bg-[var(--p-line)]" />
         <div className="mt-8 h-10 w-72 animate-pulse rounded bg-[var(--p-line)]" />

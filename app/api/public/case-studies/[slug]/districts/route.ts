@@ -7,7 +7,7 @@ import { denyCase } from "@/lib/session-scope";
 export const runtime = "nodejs";
 
 /**
- * Public per-district survey aggregates for a PUBLISHED case study.
+ * Public per-district survey aggregates for a PUBLISHED project.
  * Recorded geography by default; estimated scenario on request; the combined
  * assumed-PIN scenario (`basis=assumed`) returns scenario counts per district
  * split into recorded vs allocated. Aggregates only.
@@ -19,7 +19,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
   const denied = await denyCase(auth.session, slug);
   if (denied) return denied;
   const rec = await getCase(slug);
-  if (!rec) return Response.json({ ok: false, error: "Unknown case study" }, { status: 404 });
+  if (!rec) return Response.json({ ok: false, error: "Unknown project" }, { status: 404 });
   if (!rec.published) return Response.json({ ok: true, published: false, districts: [] });
   if (!(await isConfigured())) return Response.json({ ok: false, error: "Database not configured" }, { status: 503 });
 

@@ -336,7 +336,7 @@ function buildEntries(): Entry[] {
       page: "/",
       expectedNext: `/case-studies/${item.slug}`,
       click: async (page) => {
-        await page.locator(`a[aria-label="Open ${item.party} · ${item.stateName} case study"]`).first().click();
+        await page.locator(`a[aria-label="Open ${item.party} · ${item.stateName} project"]`).first().click();
       },
     });
   }
@@ -469,7 +469,7 @@ async function landingMatrix(browser: Browser) {
       row.loader = "sign-in";
       row.cls = await page.evaluate(() => Number((window as unknown as { __cls?: number }).__cls ?? 0).toFixed(3));
       row.status = "200";
-      ok(`${persona.key}: lands on requested case study`, new URL(page.url()).pathname === next, page.url());
+      ok(`${persona.key}: lands on requested project`, new URL(page.url()).pathname === next, page.url());
       ok(`${persona.key}: CLS`, Number(row.cls) <= 0.05, row.cls);
       ok(`${persona.key}: no console errors`, errors.length === 0, errors.join(" | "));
       ok(`${persona.key}: no failed requests beyond 401`, badResponses.length === 0, badResponses.join(","));
@@ -555,7 +555,7 @@ function buildMoves(): Move[] {
       start: "/case-studies/tamil-nadu",
       target: "/case-studies",
       route: true,
-      click: async (page) => { await page.getByRole("link", { name: /Back to Case Studies/i }).first().click(); },
+      click: async (page) => { await page.getByRole("link", { name: /Back to Projects & Predictions/i }).first().click(); },
     },
     {
       id: "polls-to-social",
@@ -788,7 +788,7 @@ async function sessionTests(browser: Browser) {
     await signIn(page, client, "/case-studies");
     await page.goto(`${BASE}/case-studies/tamil-nadu`, { waitUntil: "domcontentloaded" });
     await context.clearCookies();
-    await page.getByRole("link", { name: /Back to Case Studies/i }).first().click().catch(async () => {
+    await page.getByRole("link", { name: /Back to Projects & Predictions/i }).first().click().catch(async () => {
       await page.mouse.click(40, 300);
     });
     await page.waitForURL((url) => url.pathname === "/login", { timeout: 15000 }).catch(() => {});
@@ -838,7 +838,7 @@ async function prodSmoke(browser: Browser) {
   const entries: Entry[] = [
     { id: "header-admin", page: "/", expectedNext: null, click: async (page) => { await page.locator('header a[href="/login"]').first().click(); } },
     { id: "hero-explore", page: "/", expectedNext: "/case-studies", click: async (page) => { await page.locator('main a[href="/case-studies"]').first().click(); } },
-    { id: "carousel-gujarat", page: "/", expectedNext: "/case-studies/gujarat", click: async (page) => { await page.locator('a[aria-label="Open BJP · Gujarat case study"]').first().click(); } },
+    { id: "carousel-gujarat", page: "/", expectedNext: "/case-studies/gujarat", click: async (page) => { await page.locator('a[aria-label="Open BJP · Gujarat project"]').first().click(); } },
   ];
   for (const entry of entries) {
     const row = newRow(entry.id, "anon", "prod");

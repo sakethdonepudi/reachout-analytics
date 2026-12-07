@@ -44,11 +44,11 @@ function wireErrors(page: Page, bag: string[]) {
 }
 
 async function tabTexts(page: Page): Promise<string[]> {
-  return page.locator('[aria-label="Case study views"] [role=tab]').allInnerTexts();
+  return page.locator('[aria-label="Project views"] [role=tab]').allInnerTexts();
 }
 
 async function selectedTab(page: Page): Promise<string> {
-  return page.locator('[aria-label="Case study views"] [role=tab][aria-selected=true]').innerText();
+  return page.locator('[aria-label="Project views"] [role=tab][aria-selected=true]').innerText();
 }
 
 async function clickTab(page: Page, name: RegExp) {
@@ -71,12 +71,12 @@ async function clickTab(page: Page, name: RegExp) {
     const body = await page.locator("body").innerText();
     record("/", "Admin Login", "signed out", "absent", /Admin Login/i.test(body) ? "present" : "absent", !/Admin Login/i.test(body));
 
-    await page.getByRole("button", { name: /Case Studies/ }).click();
+    await page.getByRole("button", { name: /Projects & Predictions/ }).click();
     await page.waitForTimeout(300);
     const caseLinks = page.locator("header [role=menu] a");
     const count = await caseLinks.count();
     const filters = await caseLinks.locator("img").evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).filter));
-    record("/", "Case Studies dropdown", "signed out", "7 state entries, colour logos", `${count} entries`, count >= 7 && filters.every((value) => value === "none"));
+    record("/", "Projects & Predictions dropdown", "signed out", "7 state entries, colour logos", `${count} entries`, count >= 7 && filters.every((value) => value === "none"));
     await page.keyboard.press("Escape");
 
     for (const item of CASES.filter((entry) => isLiveCase(entry.slug))) {
@@ -131,7 +131,7 @@ async function clickTab(page: Page, name: RegExp) {
     wireErrors(page, errors);
     await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(1200);
-    record("/", "Client navbar", "client", "Home, Case Studies, user chip", await page.locator("header nav a, header nav button").allInnerTexts().then((items) => items.filter(Boolean).join(", ")), await page.getByRole("button", { name: /Account menu/ }).isVisible());
+    record("/", "Client navbar", "client", "Home, Projects & Predictions, user chip", await page.locator("header nav a, header nav button").allInnerTexts().then((items) => items.filter(Boolean).join(", ")), await page.getByRole("button", { name: /Account menu/ }).isVisible());
 
     await page.goto(`${BASE}/case-studies`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(1000);
@@ -144,8 +144,8 @@ async function clickTab(page: Page, name: RegExp) {
       await page.goto(`${BASE}/case-studies/${item.slug}`, { waitUntil: "domcontentloaded" });
       await page.waitForTimeout(1000);
       const body = await page.locator("body").innerText();
-      record(`/case-studies/${item.slug}`, "Coming soon", "client", "title, project in progress and back button", `${item.party} · ${item.stateName}`, body.includes(`${item.party} · ${item.stateName}`) && /project in progress/i.test(body) && body.includes("This case study is being prepared. Please check back soon.") && (await page.getByRole("link", { name: /Back to case studies/i }).count()) >= 1);
-      record(`/case-studies/${item.slug}`, "No dashboard tabs", "client", "no case study tabs", String(await tabTexts(page).then((tabs) => tabs.length)), (await tabTexts(page)).length === 0);
+      record(`/case-studies/${item.slug}`, "Coming soon", "client", "title, project in progress and back button", `${item.party} · ${item.stateName}`, body.includes(`${item.party} · ${item.stateName}`) && /project in progress/i.test(body) && body.includes("This project is being prepared. Please check back soon.") && (await page.getByRole("link", { name: /Back to Projects & Predictions/i }).count()) >= 1);
+      record(`/case-studies/${item.slug}`, "No dashboard tabs", "client", "no project tabs", String(await tabTexts(page).then((tabs) => tabs.length)), (await tabTexts(page)).length === 0);
     }
 
     await page.goto(`${BASE}/case-studies/andhra-pradesh-2024?view=op`, { waitUntil: "domcontentloaded" });
@@ -620,7 +620,7 @@ async function clickTab(page: Page, name: RegExp) {
     await page.waitForTimeout(900);
     record("/", "Owner home", "owner", "/dashboard", new URL(page.url()).pathname, new URL(page.url()).pathname === "/dashboard");
     record("/dashboard", "Sidebar", "owner", "visible", `${await page.locator('[aria-label="Owner navigation"]').isVisible()}`, await page.locator('[aria-label="Owner navigation"]').isVisible());
-    for (const label of ["Dashboard", "Case Studies", "Users", "Security"]) {
+    for (const label of ["Dashboard", "Projects & Predictions", "Users", "Security"]) {
       record("/dashboard", `Sidebar ${label}`, "owner", "link exists", `${await page.getByRole("link", { name: label }).count()}`, await page.getByRole("link", { name: label }).count() > 0);
     }
     const uploadCards = await page.getByRole("heading", { name: /upload dashboard HTML$/ }).count();
@@ -629,13 +629,13 @@ async function clickTab(page: Page, name: RegExp) {
     record("/dashboard", "No Excel upload", "owner", "no workbook input or copy", /Excel \/ CSV|xlsx|\.xls|Drop a workbook|Download template/i.test(dashboardBody) ? "found" : "clean", !/Excel \/ CSV|xlsx|\.xls|Drop a workbook|Download template/i.test(dashboardBody));
     record("/dashboard", "No Meta upload", "owner", "no separate Ads Manager card", /Drop the HTML report|HTML report|Meta report above/i.test(dashboardBody) ? "found" : "clean", !/Drop the HTML report|HTML report|Meta report above/i.test(dashboardBody));
     record("/dashboard", "Live versions", "owner", "current file, time and owner shown", /current live version/i.test(dashboardBody) ? "shown" : "missing", /current live version/i.test(dashboardBody));
-    await page.getByRole("link", { name: "Case Studies" }).click();
+    await page.getByRole("link", { name: "Projects & Predictions" }).click();
     await page.waitForTimeout(900);
     record("/case-studies", "Owner shell", "owner", "sidebar visible", `${new URL(page.url()).pathname}`, new URL(page.url()).pathname === "/case-studies" && await page.locator('[aria-label="Owner navigation"]').isVisible());
     await page.goto(`${BASE}/case-studies/gujarat`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(900);
     const ownerComing = await page.locator("body").innerText();
-    record("/case-studies/gujarat", "Owner coming soon", "owner", "same holding page for owners", ownerComing.includes("This case study is being prepared. Please check back soon.") ? "coming soon" : "dashboard", ownerComing.includes("This case study is being prepared. Please check back soon.") && !/Voter profile/i.test(ownerComing));
+    record("/case-studies/gujarat", "Owner coming soon", "owner", "same holding page for owners", ownerComing.includes("This project is being prepared. Please check back soon.") ? "coming soon" : "dashboard", ownerComing.includes("This project is being prepared. Please check back soon.") && !/Voter profile/i.test(ownerComing));
     await page.goto(`${BASE}/case-studies/tamil-nadu`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(1000);
     record("/case-studies/tamil-nadu", "Owner cards", "owner", "Opinion, Exit, Social", (await Promise.all([/Opinion poll/, /Exit poll/, /Social Media/].map((name) => page.getByRole("button", { name }).first().isVisible().catch(() => false)))).join(", "), (await Promise.all([/Opinion poll/, /Exit poll/, /Social Media/].map((name) => page.getByRole("button", { name }).first().isVisible().catch(() => false)))).every(Boolean));

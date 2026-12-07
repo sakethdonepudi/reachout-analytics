@@ -454,7 +454,7 @@ html[data-motion-tier="c"] .hero-party { animation: none !important; }
 }
 
 .case-disc::after { content: ""; position: absolute; inset: -7px; border-radius: 999px; }
-.case-disc-view::after { content: "View case study"; }
+.case-disc-view::after { content: "View project"; }
 .case-disc-face { box-shadow: 0 10px 30px rgba(0, 0, 0, .08); transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
 .case-disc:hover .case-disc-face { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(0, 0, 0, .12); }
 .case-disc:focus-visible .case-disc-face { outline: 2px solid var(--theme-link); outline-offset: 3px; }
@@ -2180,7 +2180,7 @@ html { scroll-padding-top: 96px; }
 .tn-fade-slide { animation: tn-fade-slide 220ms ease-out backwards; }
 .tn-crossfade { animation: tn-fade-slide 240ms ease-out backwards; }
 .tn-period-card {
-  min-height: 88px;
+  min-height: 104px;
   border: 1px solid var(--theme-border);
   border-radius: 14px;
   background: var(--theme-surface);

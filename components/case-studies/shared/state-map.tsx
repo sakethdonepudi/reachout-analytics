@@ -29,7 +29,7 @@ export default function StateMap({
       <div className="flex items-start gap-3">
         <svg viewBox={mainViewBox} role="img" aria-labelledby={titleId} aria-describedby={descId} className="h-[220px] w-full max-w-[300px] flex-1">
           <title id={titleId}>{label} state outline</title>
-          <desc id={descId}>{`State outline for ${label}. District boundaries are not available for this case study.`}</desc>
+          <desc id={descId}>{`State outline for ${label}. District boundaries are not available for this project.`}</desc>
           {INDIA_STATES.map((state) => (
             <path
               key={state.id}
@@ -52,7 +52,7 @@ export default function StateMap({
         </div>
       </div>
       <p className="mt-2 text-[12px] font-semibold text-[color:var(--theme-link)]">{label} · {year}</p>
-      <p className="mt-1 text-[11px] text-[color:var(--theme-text-2)]">State outline. District boundaries are not available for this case study.</p>
+      <p className="mt-1 text-[11px] text-[color:var(--theme-text-2)]">State outline. District boundaries are not available for this project.</p>
     </section>
   );
 }

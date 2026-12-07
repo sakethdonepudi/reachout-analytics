@@ -1,6 +1,6 @@
 /**
  * One place for the political colours and symbols used across the Tamil Nadu
- * case study. The colours match the map, the vote bars and the party cards.
+ * project. The colours match the map, the vote bars and the party cards.
  * Logos are local static assets, never fetched from another origin at runtime.
  */
 export type TnPartyBrand = {

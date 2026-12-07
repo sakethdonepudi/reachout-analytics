@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     title: "Telangana 2028 · Live Tracking Survey | ReachOut Analytics",
     description: "Telangana 2028 live tracking survey with weighted vote share, voter profiles, region swing and seats by region.",
     url: "https://reachout-analytics.vercel.app/case-studies/telangana",
-    images: [{ url: "https://reachout-analytics.vercel.app/og/telangana.png", width: 1200, height: 630, alt: "Telangana 2028 live tracking survey case study" }],
+    images: [{ url: "https://reachout-analytics.vercel.app/og/telangana.png", width: 1200, height: 630, alt: "Telangana 2028 live tracking survey project" }],
   },
   twitter: { card: "summary_large_image", title: "Telangana 2028 · Live Tracking Survey", description: "Telangana 2028 live tracking survey with weighted vote share, voter profiles, region swing and seats by region.", images: ["https://reachout-analytics.vercel.app/og/telangana.png"] },
 };
@@ -65,7 +65,7 @@ export default async function TelanganaCaseStudyPage({
     return (
       <main className="min-h-0 bg-white">
         <div className="mx-auto max-w-[1240px] px-4 pt-4 sm:px-6">
-          <Link href="/case-studies" className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[#CFCFCF] bg-white px-3 py-1.5 text-[12px] text-[#6B6B6B] hover:border-[#0B0B0C] hover:text-[#0B0B0C]"><ArrowLeft className="size-3.5" /> Back to Case Studies</Link>
+          <Link href="/case-studies" className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[#CFCFCF] bg-white px-3 py-1.5 text-[12px] text-[#6B6B6B] hover:border-[#0B0B0C] hover:text-[#0B0B0C]"><ArrowLeft className="size-3.5" /> Back to Projects & Predictions</Link>
         </div>
         <NotUploaded label="Telangana survey dashboard" owner={owner} />
       </main>

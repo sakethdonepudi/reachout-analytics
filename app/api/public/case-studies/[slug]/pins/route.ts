@@ -9,8 +9,8 @@ import { denyCase } from "@/lib/session-scope";
 export const runtime = "nodejs";
 
 /**
- * Public per-PIN survey aggregates for a PUBLISHED case study.
- * Scoped to case study + poll type + the active published dataset + geography
+ * Public per-PIN survey aggregates for a PUBLISHED project.
+ * Scoped to project + poll type + the active published dataset + geography
  * basis. Returns aggregates only (never raw records). A marker is only plotted
  * when a reliable postal-location reference exists, so `locationAvailable` is
  * reported per PIN and is false when there are no reliable coordinates.
@@ -22,7 +22,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
   const denied = await denyCase(auth.session, slug);
   if (denied) return denied;
   const rec = await getCase(slug);
-  if (!rec) return Response.json({ ok: false, error: "Unknown case study" }, { status: 404 });
+  if (!rec) return Response.json({ ok: false, error: "Unknown project" }, { status: 404 });
   if (!rec.published) return Response.json({ ok: true, published: false, pins: [], usablePins: 0 });
   if (!(await isConfigured())) return Response.json({ ok: false, error: "Database not configured" }, { status: 503 });
 

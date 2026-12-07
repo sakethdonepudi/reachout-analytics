@@ -5,7 +5,7 @@ import { INDIA_STATES, PARTY_FILL, viewBoxFor } from "@/lib/india-states";
 import type { PartyId } from "@/lib/parties";
 
 /**
- * A single polished holding page for case studies that are being prepared.
+ * A single polished holding page for projects that are being prepared.
  * All data and older dashboard code stays in the repository.
  */
 export default function ComingSoon({
@@ -26,7 +26,7 @@ export default function ComingSoon({
       <div className="pointer-events-none absolute inset-0" aria-hidden style={{ backgroundImage: "radial-gradient(circle, var(--theme-border) 0.6px, transparent 0.8px)", backgroundSize: "26px 26px", maskImage: "linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent)", WebkitMaskImage: "linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent)", opacity: 0.55 }} />
       <div className="relative mx-auto w-full max-w-3xl">
         <Link href="/case-studies" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] px-4 text-[12.5px] font-semibold text-[color:var(--theme-text-2)] transition-colors hover:border-[color:var(--theme-text)] hover:text-[color:var(--theme-text)]">
-          <ArrowLeft className="size-4" /> Back to case studies
+          <ArrowLeft className="size-4" /> Back to Projects & Predictions
         </Link>
 
         <section className="mt-8 overflow-hidden rounded-3xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] p-6 shadow-[0_24px_70px_-48px_rgba(0,0,0,0.5)] sm:p-10">
@@ -51,9 +51,9 @@ export default function ComingSoon({
               ) : null}
             </div>
             <div>
-              <p className="text-[15px] leading-relaxed text-[color:var(--theme-text-2)]">This case study is being prepared. Please check back soon.</p>
+              <p className="text-[15px] leading-relaxed text-[color:var(--theme-text-2)]">This project is being prepared. Please check back soon.</p>
               <Link href="/case-studies" className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full border border-[color:var(--theme-text)] px-5 text-[13px] font-semibold text-[color:var(--theme-text)] transition-colors hover:bg-[color:var(--theme-text)] hover:text-[color:var(--theme-surface)]">
-                <ArrowLeft className="size-4" /> Back to case studies
+                <ArrowLeft className="size-4" /> Back to Projects & Predictions
               </Link>
             </div>
           </div>

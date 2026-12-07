@@ -92,7 +92,7 @@ export default function CaseStudyTabs({
           <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-center px-4 sm:px-6 lg:px-10">
             <div
               role="tablist"
-              aria-label="Case study views"
+              aria-label="Project views"
               onKeyDown={onKeyDown}
               className={cn("relative flex h-10 w-full items-center rounded-full bg-[color:var(--theme-surface-2)] p-1", count === 3 ? "lg:w-[420px]" : "lg:w-[300px]")}
             >

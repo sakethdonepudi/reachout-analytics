@@ -165,7 +165,7 @@ export default function Hero() {
 
             <div className="hero-cta mt-8 flex flex-wrap items-center gap-3">
               <a href="/case-studies" className="group motion-cta inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3.5 text-[15px] font-medium text-white/90 backdrop-blur-xl transition-colors hover:bg-white/10">
-                Explore Case Studies
+                Explore Projects & Predictions
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
               </a>
             </div>

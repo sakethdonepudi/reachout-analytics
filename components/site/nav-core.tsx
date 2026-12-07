@@ -166,11 +166,11 @@ export default function NavCore({ variant, displayName, username, organisation, 
           <ThemeLogo href={home} className="h-[26px] min-h-11! w-[116px] sm:h-[28px] sm:w-[126px]" />
           <nav ref={navRef} className="relative ml-2 hidden items-center gap-0.5 min-[900px]:flex" aria-label="Primary">
             {variant === "public" && PUBLIC_NAV.map((item) => item.key === "cases" && caseItems.length > 1
-              ? <Dropdown key="cases" label={<><NavIcon name="casesOpen" /> Case Studies</>} items={caseItems} active={Boolean(pathname?.startsWith("/case-studies"))} />
+              ? <Dropdown key="cases" label={<><NavIcon name="casesOpen" /> Projects & Predictions</>} items={caseItems} active={Boolean(pathname?.startsWith("/case-studies"))} />
               : <NavLink key={item.key} item={item} active={isActive(item.href)} />)}
             {variant === "client" && CLIENT_NAV.map((item) => {
               if (item.key === "cases" && caseItems.length !== 1) {
-                return <Dropdown key="cases" label={<><NavIcon name="casesOpen" /> Case Studies</>} items={caseItems} active={Boolean(pathname?.startsWith("/case-studies"))} />;
+                return <Dropdown key="cases" label={<><NavIcon name="casesOpen" /> Projects & Predictions</>} items={caseItems} active={Boolean(pathname?.startsWith("/case-studies"))} />;
               }
               if (item.key === "cases" && caseItems.length === 1) {
                 return <NavLink key="cases" item={{ ...item, href: caseItems[0].href }} active={Boolean(pathname?.startsWith("/case-studies"))} />;
@@ -178,7 +178,7 @@ export default function NavCore({ variant, displayName, username, organisation, 
               return <NavLink key={item.key} item={item} active={isActive(item.href)} />;
             })}
             {variant === "owner" && OWNER_NAV.map((item) => item.key === "cases"
-              ? <Dropdown key="cases" label={<><NavIcon name="casesOpen" /> Case Studies</>} items={caseItems}  active={Boolean(pathname?.startsWith("/case-studies"))} />
+              ? <Dropdown key="cases" label={<><NavIcon name="casesOpen" /> Projects & Predictions</>} items={caseItems}  active={Boolean(pathname?.startsWith("/case-studies"))} />
               : <NavLink key={item.key} item={item} active={isActive(item.href)} />)}
             {underline && <span className="nav-underline" style={{ transform: `translateX(${underline.left}px)`, width: underline.width }} aria-hidden />}
           </nav>
@@ -242,7 +242,7 @@ export default function NavCore({ variant, displayName, username, organisation, 
             <>
               <MobileLink item={PUBLIC_NAV[0]} />
               <details className="rounded-xl">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-[14px] font-semibold"><span className="flex items-center gap-2"><NavIcon name="casesOpen" /> Case Studies</span><ChevronDown className="size-4" /></summary>
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-[14px] font-semibold"><span className="flex items-center gap-2"><NavIcon name="casesOpen" /> Projects & Predictions</span><ChevronDown className="size-4" /></summary>
                 <div className="pl-3">{caseItems.map((item) => <MobileCaseLink key={item.href} item={item} />)}</div>
               </details>
               <a href={LOGIN.href} className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-[14px] font-semibold text-[var(--h-muted)]"><NavIcon name="login" /> {LOGIN.label}</a>
@@ -252,7 +252,7 @@ export default function NavCore({ variant, displayName, username, organisation, 
             <>
               <MobileLink item={CLIENT_NAV[0]} />
               <details className="rounded-xl">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-[14px] font-semibold"><span className="flex items-center gap-2"><NavIcon name="casesOpen" /> Case Studies</span><ChevronDown className="size-4" /></summary>
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-[14px] font-semibold"><span className="flex items-center gap-2"><NavIcon name="casesOpen" /> Projects & Predictions</span><ChevronDown className="size-4" /></summary>
                 <div className="pl-3">{caseItems.map((item) => <MobileCaseLink key={item.href} item={item} />)}</div>
               </details>
               {CLIENT_NAV.slice(2).map((item) => <MobileLink key={item.key} item={item} />)}
@@ -264,7 +264,7 @@ export default function NavCore({ variant, displayName, username, organisation, 
             <>
               <MobileLink item={OWNER_NAV[0]} />
               <details className="rounded-xl">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-[14px] font-semibold"><span className="flex items-center gap-2"><NavIcon name="casesOpen" /> Case Studies</span><ChevronDown className="size-4" /></summary>
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-[14px] font-semibold"><span className="flex items-center gap-2"><NavIcon name="casesOpen" /> Projects & Predictions</span><ChevronDown className="size-4" /></summary>
                 <div className="pl-3">{caseItems.map((item) => <MobileCaseLink key={item.href} item={item} />)}</div>
               </details>
               <MobileLink item={ACCOUNT_ITEMS.users} />

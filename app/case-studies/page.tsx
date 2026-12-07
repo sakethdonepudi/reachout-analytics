@@ -10,8 +10,8 @@ import TickRule from "@/components/precision/tick-rule";
 import { PrecisionCardLink } from "@/components/precision/precision-card";
 
 export const metadata: Metadata = {
-  title: "Case Studies — ReachOut Analytics",
-  description: "Protected state selector for ReachOut election case studies.",
+  title: "Projects & Predictions | ReachOut Analytics",
+  description: "Protected state selector for ReachOut election projects.",
 };
 
 export const dynamic = "force-dynamic";
@@ -31,7 +31,7 @@ export default async function CaseStudiesIndex() {
           <TickRule />
           <SectionHeader
             eyebrow="Protected workspace"
-            title="Case Studies"
+            title="Projects & Predictions"
             lead="Select a state to open its protected election intelligence dashboard."
             headingLevel={1}
             className="mt-10"

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "AIADMK · Tamil Nadu | ReachOut Analytics",
     description: "Tamil Nadu opinion, exit and result survey analysis.",
-    images: [{ url: "https://reachout-analytics.vercel.app/og/tamil-nadu.png", width: 1200, height: 630, alt: "AIADMK · Tamil Nadu case study" }],
+    images: [{ url: "https://reachout-analytics.vercel.app/og/tamil-nadu.png", width: 1200, height: 630, alt: "AIADMK · Tamil Nadu project" }],
   },
   twitter: { card: "summary_large_image", images: ["https://reachout-analytics.vercel.app/og/tamil-nadu.png"] },
 };
@@ -61,7 +61,7 @@ export default async function TamilNaduCaseStudyPage({
     return (
       <main className="min-h-0 bg-white">
         <div className="mx-auto max-w-[1240px] px-4 pt-4 sm:px-6">
-          <Link href="/case-studies" className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[#CFCFCF] bg-white px-3 py-1.5 text-[12px] text-[#6B6B6B] hover:border-[#0B0B0C] hover:text-[#0B0B0C]"><ArrowLeft className="size-3.5" /> Back to Case Studies</Link>
+          <Link href="/case-studies" className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[#CFCFCF] bg-white px-3 py-1.5 text-[12px] text-[#6B6B6B] hover:border-[#0B0B0C] hover:text-[#0B0B0C]"><ArrowLeft className="size-3.5" /> Back to Projects & Predictions</Link>
         </div>
         <NotUploaded label="Tamil Nadu survey dashboard" owner={owner} />
       </main>

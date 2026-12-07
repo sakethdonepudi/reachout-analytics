@@ -7,7 +7,7 @@ import { denyCase } from "@/lib/session-scope";
 export const runtime = "nodejs";
 
 /**
- * Public aggregate statistics for a PUBLISHED case study.
+ * Public aggregate statistics for a PUBLISHED project.
  * Returns counts + party shares only — never raw records or downloads.
  */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
@@ -18,7 +18,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
   if (denied) return denied;
   try {
     const record = await getCase(slug);
-    if (!record) return Response.json({ ok: false, error: "Unknown case study" }, { status: 404 });
+    if (!record) return Response.json({ ok: false, error: "Unknown project" }, { status: 404 });
     if (!record.published) return Response.json({ ok: true, published: false, caseStudyId: record.id });
     if (!(await isConfigured())) return Response.json({ ok: false, error: "Database not configured" }, { status: 503 });
 

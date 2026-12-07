@@ -16,7 +16,7 @@ import type { SocialFilter } from "@/lib/survey/social-types";
 export const metadata: Metadata = {
   title: "TDP · Andhra Pradesh | ReachOut Analytics",
   description: "Andhra Pradesh opinion, exit and post-poll survey analysis with vote share, voter profiles, region swing, a 3D constituency map and seats by zone.",
-  openGraph: { title: "TDP · Andhra Pradesh | ReachOut Analytics", description: "Andhra Pradesh survey analysis.", images: [{ url: "https://reachout-analytics.vercel.app/og/andhra-pradesh-2024.png", width: 1200, height: 630, alt: "TDP · Andhra Pradesh case study" }] },
+  openGraph: { title: "TDP · Andhra Pradesh | ReachOut Analytics", description: "Andhra Pradesh survey analysis.", images: [{ url: "https://reachout-analytics.vercel.app/og/andhra-pradesh-2024.png", width: 1200, height: 630, alt: "TDP · Andhra Pradesh project" }] },
   twitter: { card: "summary_large_image", images: ["https://reachout-analytics.vercel.app/og/andhra-pradesh-2024.png"] },
 };
 
@@ -66,7 +66,7 @@ export default async function AndhraPradeshCaseStudyPage({
     return (
       <main className="min-h-0 bg-white">
         <div className="mx-auto max-w-[1240px] px-4 pt-4 sm:px-6">
-          <Link href="/case-studies" className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[#CFCFCF] bg-white px-3 py-1.5 text-[12px] text-[#6B6B6B] hover:border-[#0B0B0C] hover:text-[#0B0B0C]"><ArrowLeft className="size-3.5" /> Back to Case Studies</Link>
+          <Link href="/case-studies" className="inline-flex min-h-9 items-center gap-2 rounded-full border border-[#CFCFCF] bg-white px-3 py-1.5 text-[12px] text-[#6B6B6B] hover:border-[#0B0B0C] hover:text-[#0B0B0C]"><ArrowLeft className="size-3.5" /> Back to Projects & Predictions</Link>
         </div>
         <NotUploaded label="Andhra Pradesh survey dashboard" owner={owner} />
       </main>

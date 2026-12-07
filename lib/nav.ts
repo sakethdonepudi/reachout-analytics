@@ -21,18 +21,18 @@ export type NavItem = { key: string; label: string; href: string; icon: NavIconN
 /** Signed-out and static navigation. The workspace is login first. */
 export const PUBLIC_NAV: NavItem[] = [
   { key: "home", label: "Home", href: "/", icon: "home" },
-  { key: "cases", label: "Case Studies", href: "/case-studies", icon: "casesOpen" },
+  { key: "cases", label: "Projects & Predictions", href: "/case-studies", icon: "casesOpen" },
 ];
 
 /** Signed-in clients see the case dropdown second. */
 export const CLIENT_NAV: NavItem[] = [
   { key: "home", label: "Home", href: "/", icon: "home" },
-  { key: "cases", label: "Case Studies", href: "/case-studies", icon: "casesOpen" },
+  { key: "cases", label: "Projects & Predictions", href: "/case-studies", icon: "casesOpen" },
 ];
 
 export const OWNER_NAV: NavItem[] = [
   { key: "dashboard", label: "Dashboard", href: "/dashboard", icon: "dashboard" },
-  { key: "cases", label: "Case Studies", href: "/case-studies", icon: "casesOpen" },
+  { key: "cases", label: "Projects & Predictions", href: "/case-studies", icon: "casesOpen" },
 ];
 
 export const LOGIN: NavItem = { key: "login", label: "Login", href: "/login", icon: "login" };
