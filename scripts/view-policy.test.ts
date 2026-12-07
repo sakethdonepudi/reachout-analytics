@@ -91,7 +91,7 @@ check("Telangana locks everything below the party cards", () => {
 });
 
 console.log("\n2. Locked payloads");
-check("AP post poll keeps party shares but drops profiles, swing, map and seats", () => {
+check("AP post poll keeps party shares but drops post-poll profiles, swing, map and seats", () => {
   const next = sanitizeClientModel("andhra-pradesh-2024", model(), "rd", "ka-client");
   const rd = next.slots.rd[0];
   assert.equal(rd.expected["Andhra Pradesh"].NDA, 55.3);
@@ -99,22 +99,17 @@ check("AP post poll keeps party shares but drops profiles, swing, map and seats"
   assert.deepEqual(rd.demoCatalog, {});
   assert.deepEqual(rd.seats, {});
   assert.deepEqual(rd.lazyProfiles, []);
-  assert.deepEqual(next.swing.sources, {});
-  assert.deepEqual(next.regions, []);
-  assert.equal(next.base, undefined);
-  assert.deepEqual(Object.keys(next.actual), ["Andhra Pradesh"]);
-  assert.deepEqual(next.actualSeats, {});
-  assert.deepEqual(next.actualZones, {});
-  assert.deepEqual(next.meta, {});
+  assert.deepEqual(next.swing.sources.rd, []);
   assert.equal(next.initialMap.acs.length, 0);
-  assert.equal(next.slots.op[0].profiles.zone, undefined);
-  assert.equal(next.slots.op[0].expected["Andhra Pradesh"].NDA, 55.3);
   assert.equal(next.cards[0].seats, undefined);
+  assert.equal(next.slots.op[0].profiles.zone.rows.length, 1);
+  assert.equal(next.slots.op[0].expected["Andhra Pradesh"].NDA, 55.3);
 });
-check("AP opinion keeps its profiles", () => {
+check("AP opinion keeps its profiles while the post-poll slots stay sanitized", () => {
   const next = sanitizeClientModel("andhra-pradesh-2024", model(), "op", "ka-client");
   assert.equal(next.slots.op[0].profiles.zone.rows.length, 1);
-  assert.equal(next.slots.rd[0].profiles.zone.rows.length, 1);
+  assert.deepEqual(next.slots.rd[0].profiles, {});
+  assert.deepEqual(next.swing.sources.rd, []);
   assert.equal(next.swing.sources.op.length, 1);
 });
 check("Telangana keeps only the party-card shares", () => {

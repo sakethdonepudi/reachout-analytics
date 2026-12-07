@@ -4,7 +4,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ArrowDownToLine, ArrowLeft, ChevronDown, Megaphone } from "lucide-react";
-import TnSocialMedia from "./tn-social-media";
+import TnSocialMedia, { prefetchSocialFilter } from "./tn-social-media";
 import type { SocialFilter, TnSocialOverview } from "@/lib/survey/social-types";
 import TnProfileTable, { weightedPartyAverage } from "./tn-profile-table";
 import { PartyBadge } from "./party-badge";
@@ -290,14 +290,8 @@ export default function TnSurveyDashboard({
     };
     const filter = next.filter === undefined ? socialFilter : next.filter;
     try { sessionStorage.setItem("ro:tn-survey-scroll", JSON.stringify({ ...state, y: window.scrollY })); } catch { /* storage can be blocked */ }
-    if (policy === "ka-client" && config.slug === "andhra-pradesh-2024" && next.view !== undefined && next.view !== view) {
-      // The post-poll payload never contains the other views' profiles or swing,
-      // so a view change fetches a freshly scoped page from the server.
-      window.location.assign(`${window.location.pathname}?${searchFrom(state, filter)}`);
-      return;
-    }
     setState(state, filter, replace);
-  }, [config.slug, policy, profileKey, setState, slotKey, socialFilter, view]);
+  }, [profileKey, setState, slotKey, socialFilter, view]);
 
   useEffect(() => {
     const onPop = () => {
@@ -405,6 +399,19 @@ export default function TnSurveyDashboard({
   }, [fetchMap]);
 
   useEffect(() => {
+    const timer = window.setTimeout(() => {
+      for (const key of config.cardKeys) {
+        if (key === view) continue;
+        if (sectionLocksFor(config.slug, key, policy).map) continue;
+        const viewSlots = model.slots[key] ?? [];
+        const targetSlot = latestMonthFromSlots(viewSlots, config.latestSlot !== "month");
+        prefetch(key, targetSlot || "all");
+      }
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [config.cardKeys, config.latestSlot, config.slug, model.slots, policy, prefetch, view]);
+
+  useEffect(() => {
     if (view === "social" || !profiles.includes("ac")) return;
     const cacheKey = `${mapKey}:ac`;
     if (profileCache.current.has(cacheKey)) { setLazyProfiles((current) => ({ ...current, [cacheKey]: profileCache.current.get(cacheKey)! })); return; }
@@ -451,6 +458,21 @@ export default function TnSurveyDashboard({
     window.addEventListener("scroll", onScroll, { once: true, passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [prefetchSocial]);
+
+  const targetFilter = useCallback((payload: { kind: string; place: string; label: string; value: number; average: number }): SocialFilter => ({
+    match: "target",
+    kind: payload.kind,
+    place: payload.place,
+    label: `${payload.label} \u00b7 ${payload.place} \u00b7 ${activeTargetParty} ${targetMode === "leads" ? "leads" : `${payload.value.toFixed(1)}% (average ${payload.average.toFixed(1)})`}`,
+    value: String(payload.value),
+    average: String(payload.average),
+    party: activeTargetParty,
+    period: periodKey,
+  }), [activeTargetParty, periodKey, targetMode]);
+
+  const prefetchTarget = useCallback((filter: SocialFilter) => {
+    void prefetchSocialFilter(config.slug, filter);
+  }, [config.slug]);
 
   const openSocial = useCallback((filter?: SocialFilter) => {
     navigate({ view: "social", filter: filter ?? null });
@@ -506,7 +528,7 @@ export default function TnSurveyDashboard({
       <div className={cn("fixed left-0 top-0 z-50 h-0.5 bg-[color:var(--theme-text)] transition-all duration-200", slowLoad ? "w-full opacity-100" : "w-0 opacity-0")} aria-hidden />
       <div className="mx-auto w-full max-w-[1680px] px-4 pb-20 pt-20 sm:px-6 sm:pt-20 xl:px-8">
         <header className="flex w-full flex-wrap items-center gap-3">
-          <div className="order-2 flex min-w-0 flex-wrap items-center gap-2 min-[900px]:order-1 min-[900px]:gap-3">
+          <div className="order-2 flex w-full min-w-0 flex-wrap items-center gap-2 min-[900px]:order-1 min-[900px]:w-auto min-[900px]:gap-3">
             {config.neutralHeader ? (
               <LiveHeader stateShort={config.stateShort} title={config.neutralHeader} />
             ) : (
@@ -526,20 +548,20 @@ export default function TnSurveyDashboard({
                 role="img"
                 aria-label="ReachOut Analytics & Pramanya Strategy"
                 data-partner-lockup
-                className="flex min-h-14 flex-wrap items-center gap-2 rounded-2xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] px-2.5 py-1.5 sm:px-4"
+                className="flex w-full min-h-[60px] flex-wrap items-center gap-2 rounded-2xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] px-3 py-2 sm:w-auto sm:gap-3 sm:px-4 min-[900px]:min-h-[72px] min-[900px]:gap-[14px] min-[900px]:px-[18px]"
               >
                 <span className="logo-light contents">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/brand/reachout-logo-light.svg" alt="" width={1290} height={285} className="h-6 w-auto max-w-[96px] object-contain sm:max-w-[112px]" decoding="async" />
+                  <img src="/brand/reachout-logo-light.svg" alt="" width={1290} height={285} className="h-7 w-auto max-w-[132px] object-contain sm:h-[30px] sm:max-w-[142px] min-[900px]:h-[34px] min-[900px]:max-w-[154px]" decoding="async" />
                 </span>
                 <span className="logo-dark contents">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/brand/reachout-logo-dark.svg" alt="" width={1290} height={285} className="h-6 w-auto max-w-[96px] object-contain sm:max-w-[112px]" decoding="async" />
+                  <img src="/brand/reachout-logo-dark.svg" alt="" width={1290} height={285} className="h-7 w-auto max-w-[132px] object-contain sm:h-[30px] sm:max-w-[142px] min-[900px]:h-[34px] min-[900px]:max-w-[154px]" decoding="async" />
                 </span>
-                <span aria-hidden className="text-[17px] font-medium leading-none text-[color:var(--theme-text-3)]">&amp;</span>
+                <span aria-hidden className="text-[18px] font-medium leading-none text-[color:var(--theme-text-3)] sm:text-[20px] min-[900px]:text-[22px]">&amp;</span>
                 <span className="rounded-md bg-white px-1 py-0.5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/partners/pramanya.png" alt="" width={312} height={66} className="h-5 w-auto max-w-[84px] object-contain sm:max-w-[100px]" decoding="async" />
+                  <img src="/partners/pramanya.png" alt="" width={312} height={66} className="h-7 w-auto max-w-[132px] object-contain sm:h-[30px] sm:max-w-[142px] min-[900px]:h-[34px] min-[900px]:max-w-[160px]" decoding="async" />
                 </span>
               </div>
             )}
@@ -728,7 +750,8 @@ export default function TnSurveyDashboard({
                   <LazyMount minHeight={540}>
                     {!demo && activeProfile === "ac" ? <div className="rounded-xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface-3)] p-6 text-[14px] text-[color:var(--theme-text-3)]">Loading assembly table...</div> :
                       demo ? <div key={`${slot.key}:${activeProfile}`} className="tn-fade-slide"><TnProfileTable demo={demo} parties={parties} profileKey={activeProfile} periodKey={view} slotLabel={slot.label} average={average} slotLeader={leadParty ?? parties[0] ?? ""} targetParty={activeTargetParty} targetMode={targetMode} targetPillParty={config.target?.pillParty ?? config.parties[0]} targetTooltip={config.target ? (targetMode === "gap" ? config.target.tooltipGap ?? config.target.tooltipGeo : ["zone", "area", "dist", "ac"].includes(activeProfile) ? config.target.tooltipGeo : config.target.tooltipOther) : ""} allowTarget={Boolean(config.target?.periods.includes(view))} showCampaignsLink={config.showCampaignLinks ?? config.cardStyle !== "ap"} threshold={activeThreshold} countBelowThreshold={Boolean(config.countBelowThreshold)} partyLabels={config.partyLabels}
-                        onTarget={(payload) => openSocial({ match: "target", kind: payload.kind, place: payload.place, label: `${payload.label} · ${payload.place} · ${activeTargetParty} ${targetMode === "leads" ? "leads" : `${payload.value.toFixed(1)}% (average ${payload.average.toFixed(1)})`}`, value: String(payload.value), average: String(payload.average) })}
+                        onTarget={(payload) => openSocial(targetFilter(payload))}
+                        onPrefetchTarget={(payload) => prefetchTarget(targetFilter(payload))}
                         onCampaigns={(payload) => openSocial({ match: "campaigns", kind: payload.kind, place: payload.place, label: payload.place })}
                         onGroup={(group) => openSocial({ match: "group", group, label: group })}
                       /></div> : null}

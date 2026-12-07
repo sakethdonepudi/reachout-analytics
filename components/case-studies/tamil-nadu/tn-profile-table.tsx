@@ -33,13 +33,14 @@ type Props = {
   countBelowThreshold?: boolean;
   partyLabels?: Record<string, string>;
   onTarget: (payload: { kind: string; place: string; label: string; value: number; average: number }) => void;
+  onPrefetchTarget?: (payload: { kind: string; place: string; label: string; value: number; average: number }) => void;
   onCampaigns: (payload: { kind: string; place: string }) => void;
   onGroup: (group: string) => void;
 };
 
 const LEADING_KEY = "__leading";
 
-function TargetCampaign({ tooltip, delay, onClick }: { tooltip: string; delay: number; onClick: () => void }) {
+function TargetCampaign({ tooltip, delay, onClick, onPrefetch }: { tooltip: string; delay: number; onClick: () => void; onPrefetch?: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   return (
@@ -48,9 +49,10 @@ function TargetCampaign({ tooltip, delay, onClick }: { tooltip: string; delay: n
         ref={ref}
         type="button"
         onClick={onClick}
-        onMouseEnter={() => setOpen(true)}
+        onMouseEnter={() => { setOpen(true); onPrefetch?.(); }}
         onMouseLeave={() => setOpen(false)}
-        onFocus={() => setOpen(true)}
+        onFocus={() => { setOpen(true); onPrefetch?.(); }}
+        onTouchStart={() => onPrefetch?.()}
         onBlur={() => setOpen(false)}
         className="tn-target"
         style={{ "--tn-target-delay": `${delay}ms` } as React.CSSProperties}
@@ -69,8 +71,9 @@ function SortIcon({ active, asc }: { active: boolean; asc: boolean }) {
   return asc ? <ArrowUp className="size-2.5" aria-hidden /> : <ArrowDown className="size-2.5" aria-hidden />;
 }
 
-function TnProfileTable({ demo, parties, profileKey, periodKey, slotLabel, average, slotLeader, targetParty, targetMode, targetPillParty, targetTooltip, allowTarget, showCampaignsLink, threshold = 30, countBelowThreshold = false, partyLabels, onTarget, onCampaigns, onGroup }: Props) {
+function TnProfileTable({ demo, parties, profileKey, periodKey, slotLabel, average, slotLeader, targetParty, targetMode, targetPillParty, targetTooltip, allowTarget, showCampaignsLink, threshold = 30, countBelowThreshold = false, partyLabels, onTarget, onPrefetchTarget, onCampaigns, onGroup }: Props) {
   const partyLabel = (party: string) => partyLabels?.[party] ?? party;
+  const prefetchTargetFor = (place: string, value: number) => onPrefetchTarget?.({ kind: profileKey, place, label: demo.label, value, average });
   const { theme } = useTheme();
   const dark = theme === "dark";
   const [sort, setSort] = useState<{ key: string; asc: boolean } | null>(null);
@@ -240,7 +243,7 @@ function TnProfileTable({ demo, parties, profileKey, periodKey, slotLabel, avera
                   onMouseLeave={() => setHover((current) => ({ ...current, row: null }))}
                 >
                   <th scope="row" className="sticky left-0 z-10 h-12 bg-[color:var(--theme-surface)] px-3 py-1 text-left font-semibold text-[color:var(--theme-text-2)]">
-                    {rowTarget && <button type="button" onClick={() => onTarget({ kind: profileKey, place: row.g, label: demo.label, value: row.v[parties.indexOf(targetParty)] ?? 0, average })} className="target-ring mr-1.5 inline-block size-2.5 rounded-full border border-white bg-[#e52020] align-middle" title={targetTooltip} aria-label={targetTooltip} />}
+                    {rowTarget && <button type="button" onClick={() => onTarget({ kind: profileKey, place: row.g, label: demo.label, value: row.v[parties.indexOf(targetParty)] ?? 0, average })} onMouseEnter={() => prefetchTargetFor(row.g, row.v[parties.indexOf(targetParty)] ?? 0)} onFocus={() => prefetchTargetFor(row.g, row.v[parties.indexOf(targetParty)] ?? 0)} onTouchStart={() => prefetchTargetFor(row.g, row.v[parties.indexOf(targetParty)] ?? 0)} className="target-ring mr-1.5 inline-block size-2.5 rounded-full border border-white bg-[#e52020] align-middle" title={targetTooltip} aria-label={targetTooltip} />}
                     {clickableGroup ? (
                       <button type="button" onClick={() => onGroup(row.g)} className="group/link inline-flex min-h-11! items-center gap-0.5 text-left font-semibold text-[color:var(--theme-link)] underline decoration-[#B8B8B8] decoration-1 underline-offset-2 hover:decoration-[color:var(--theme-link)]" title={`Open campaigns for ${row.g}`}>
                         {row.g}
@@ -285,7 +288,7 @@ function TnProfileTable({ demo, parties, profileKey, periodKey, slotLabel, avera
                             {pct(value)}
                           </span>
                           {target && (
-                            <TargetCampaign tooltip={targetTooltip} delay={animationDelay} onClick={() => onTarget({ kind: profileKey, place: row.g, label: demo.label, value, average })} />
+                            <TargetCampaign tooltip={targetTooltip} delay={animationDelay} onPrefetch={() => prefetchTargetFor(row.g, value)} onClick={() => onTarget({ kind: profileKey, place: row.g, label: demo.label, value, average })} />
                           )}
                         </div>
                       </td>
@@ -335,7 +338,7 @@ function TnProfileTable({ demo, parties, profileKey, periodKey, slotLabel, avera
             <article key={row.g} className="rounded-2xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] p-3">
               <div className="flex items-start justify-between gap-2">
                 <span className="flex items-center gap-1.5">
-                  {rowTarget && <button type="button" onClick={() => onTarget({ kind: profileKey, place: row.g, label: demo.label, value: row.v[parties.indexOf(targetParty)] ?? 0, average })} className="target-ring inline-block size-2.5 rounded-full border border-white bg-[#e52020]" title={targetTooltip} aria-label={targetTooltip} />}
+                  {rowTarget && <button type="button" onClick={() => onTarget({ kind: profileKey, place: row.g, label: demo.label, value: row.v[parties.indexOf(targetParty)] ?? 0, average })} onMouseEnter={() => prefetchTargetFor(row.g, row.v[parties.indexOf(targetParty)] ?? 0)} onFocus={() => prefetchTargetFor(row.g, row.v[parties.indexOf(targetParty)] ?? 0)} onTouchStart={() => prefetchTargetFor(row.g, row.v[parties.indexOf(targetParty)] ?? 0)} className="target-ring inline-block size-2.5 rounded-full border border-white bg-[#e52020]" title={targetTooltip} aria-label={targetTooltip} />}
                   {clickableGroup ? (
                     <button type="button" onClick={() => onGroup(row.g)} className="inline-flex min-h-11! items-center gap-1 text-left text-[14px] font-semibold text-[color:var(--theme-link)] underline decoration-[#B8B8B8] underline-offset-2">
                       {row.g}<span aria-hidden>↗</span>
@@ -375,7 +378,7 @@ function TnProfileTable({ demo, parties, profileKey, periodKey, slotLabel, avera
                       </div>
                       {target && (
                         <div className="mt-1.5 flex justify-center">
-                          <TargetCampaign tooltip={targetTooltip} delay={(row.g.length * 17 + index * 43) % 400} onClick={() => onTarget({ kind: profileKey, place: row.g, label: demo.label, value, average })} />
+                          <TargetCampaign tooltip={targetTooltip} delay={(row.g.length * 17 + index * 43) % 400} onPrefetch={() => prefetchTargetFor(row.g, value)} onClick={() => onTarget({ kind: profileKey, place: row.g, label: demo.label, value, average })} />
                         </div>
                       )}
                     </div>

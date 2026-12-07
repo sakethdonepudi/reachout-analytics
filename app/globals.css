@@ -1973,7 +1973,7 @@ tr[data-highlight="true"] { background: var(--r-hl); }
   background: #ffffff;
   color: var(--p-ink);
 }
-.auth-shell input:focus,
+.auth-shell input:focus:not(.otp-input),
 .auth-shell textarea:focus {
   border-color: #0B0B0C !important;
   box-shadow: 0 0 0 3px rgba(11, 11, 12, .08);
@@ -2602,7 +2602,7 @@ body { transition: background-color 150ms ease, color 150ms ease; }
 [data-theme="dark"] .auth-card { background: var(--theme-surface); border-color: var(--theme-border); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); }
 [data-theme="dark"] .auth-shell input,
 [data-theme="dark"] .auth-shell textarea { background: var(--theme-surface-2); border-color: var(--theme-border) !important; color: var(--theme-text); }
-[data-theme="dark"] .auth-shell input:focus,
+[data-theme="dark"] .auth-shell input:focus:not(.otp-input),
 [data-theme="dark"] .auth-shell textarea:focus { border-color: var(--theme-accent) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-accent) 22%, transparent); }
 [data-theme="dark"] .auth-shell .report-btn { background: var(--theme-accent); border-color: var(--theme-accent); color: var(--theme-bg); }
 [data-theme="dark"] { --warning: #f4c56a; --warning-bg: #332912; --danger: #ff9a9a; --danger-bg: #331818; --success: #6ee7a8; --success-bg: #153222; }
@@ -2914,3 +2914,11 @@ html[data-tab-hidden="true"] .lock-sweep::after { animation-play-state: paused !
   .lock-rise, .lock-ring, .lock-sweep::after { animation: none !important; }
   .lock-sweep::after { display: none; }
 }
+
+
+/* Shared six-digit OTP boxes. */
+.otp-input { border-color: var(--border-hairline); }
+.otp-input:focus { outline: 2px solid var(--accent-brass); outline-offset: 1px; }
+.otp-input[aria-invalid="true"] { border-color: var(--danger) !important; color: var(--danger); }
+.otp-input[aria-invalid="true"]:focus { outline-color: var(--danger); }
+.otp-input[data-success="true"] { border-color: var(--success) !important; color: var(--success); }

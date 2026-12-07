@@ -37,21 +37,14 @@ function lockSlots(model: TnClientModel, state: string, periods: string[], allPe
 function sanitizeAp(model: TnClientModel, view: string): TnClientModel {
   const copy = structuredClone(model);
   copy.socialMonthly = [];
-  if (view === "rd") {
-    copy.cards = copy.cards.map((card) => card.key === "rd"
-      ? { ...card, seats: undefined, summaryLine: undefined, seatsLine: undefined }
-      : card);
-    copy.slots = lockSlots(copy, "Andhra Pradesh", ["op", "ex", "rd"], false);
-    copy.swing = { sources: {} };
-    copy.regions = [];
-    copy.zonelabels = {};
-    copy.actual = { "Andhra Pradesh": copy.actual["Andhra Pradesh"] };
-    copy.base = undefined;
-    copy.actualSeats = {};
-    copy.actualZones = {};
-    copy.meta = {};
-    copy.initialMap = emptyClientMap();
-  }
+  copy.cards = copy.cards.map((card) => card.key === "rd"
+    ? { ...card, seats: undefined, summaryLine: undefined, seatsLine: undefined }
+    : card);
+  // Only the post-poll slots are locked. Opinion and exit stay real so a
+  // ka-client can switch between all three views without a server round trip.
+  copy.slots = lockSlots(copy, "Andhra Pradesh", ["rd"], false);
+  copy.swing = { sources: { ...copy.swing.sources, rd: [] } };
+  if (view === "rd") copy.initialMap = emptyClientMap();
   return stripMoney(copy);
 }
 

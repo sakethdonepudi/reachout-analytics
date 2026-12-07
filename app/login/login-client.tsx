@@ -11,6 +11,7 @@ import { useNavigate } from "@/lib/use-navigate";
 import { useDelayedFlag } from "@/lib/use-delayed-flag";
 import { shakeElement } from "@/lib/shake";
 import ThemeToggle from "@/components/site/theme-toggle";
+import { OtpInput } from "@/components/auth/otp-input";
 import { useTheme } from "@/components/site/theme";
 
 function LoginClient({ turnstileEnabled, nonce, expired = false }: { turnstileEnabled: boolean; nonce?: string; expired?: boolean }) {
@@ -28,12 +29,12 @@ function LoginClient({ turnstileEnabled, nonce, expired = false }: { turnstileEn
   const [shake, setShake] = useState(0);
   const [success, setSuccess] = useState(false);
   const [resetNonce, setResetNonce] = useState(0);
-  const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
+  const [code, setCode] = useState("");
+  const [otpError, setOtpError] = useState("");
+  const [otpResetKey, setOtpResetKey] = useState(0);
   const [recovery, setRecovery] = useState(false);
   const [recoveryCode, setRecoveryCode] = useState("");
-  const inputs = useRef<Array<HTMLInputElement | null>>([]);
   const formRef = useRef<HTMLFormElement>(null);
-  const submittedCode = useRef("");
   const showSpinner = useDelayedFlag(loading);
   const onVerify = useCallback((value: string) => setToken(value), []);
   const next = search.get("next") ?? "";
@@ -60,7 +61,7 @@ function LoginClient({ turnstileEnabled, nonce, expired = false }: { turnstileEn
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && typeof data.redirect === "string") { startOpening(data.redirect); return; }
-      if (res.ok && data.step === "totp") { setStep("totp"); setToken(""); setResetNonce((value) => value + 1); return; }
+      if (res.ok && data.step === "totp") { setStep("totp"); setToken(""); setCode(""); setOtpError(""); setSuccess(false); setResetNonce((value) => value + 1); return; }
       setError(res.status === 401 ? "Incorrect username or password" : typeof data.error === "string" ? data.error : "Sign-in failed. Please try again.");
       shakeElement(formRef.current);
       setShake((value) => value + 1); setPassword("");
@@ -69,46 +70,42 @@ function LoginClient({ turnstileEnabled, nonce, expired = false }: { turnstileEn
     finally { setLoading(false); }
   }
 
-  function setDigit(index: number, value: string) {
-    const char = value.replace(/\D/g, "").slice(-1);
-    setDigits((current) => current.map((item, i) => i === index ? char : item));
-    if (char && index < 5) inputs.current[index + 1]?.focus();
-  }
-
-  function pasteDigits(value: string) {
-    const clean = value.replace(/\D/g, "").slice(0, 6).split("");
-    setDigits(Array.from({ length: 6 }, (_item, index) => clean[index] ?? ""));
-    inputs.current[Math.min(clean.length, 5)]?.focus();
-  }
-
-  async function submitCode() {
+  async function submitCode(nextCode = code) {
+    if (loading) return;
+    if (!recovery && nextCode.length !== 6) return;
     if (turnstileEnabled && !token) { setError("Complete the CAPTCHA to continue."); return; }
-    setLoading(true); setError("");
+    setLoading(true); setError(""); setOtpError("");
     try {
-      const code = recovery ? "" : digits.join("");
       const res = await fetch("/api/auth/totp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, recoveryCode: recovery ? recoveryCode : undefined, turnstileToken: token }),
+        body: JSON.stringify({ code: recovery ? "" : nextCode, recoveryCode: recovery ? recoveryCode : undefined, turnstileToken: token }),
       });
       const data = await res.json().catch(() => ({}));
-      if (res.ok && typeof data.redirect === "string") { startOpening(data.redirect); return; }
-      setError(res.status === 401 ? "That code is not valid" : typeof data.error === "string" ? data.error : "Verification failed.");
-      submittedCode.current = "";
-      shakeElement(formRef.current); setShake((value) => value + 1); setDigits(Array(6).fill(""));
+      if (res.ok && typeof data.redirect === "string") {
+        setSuccess(true);
+        window.setTimeout(() => navigate.replace(data.redirect), 300);
+        return;
+      }
+      if (res.status === 401 && !recovery) {
+        setOtpError("That code didn't work. Check your authenticator and try again.");
+        setCode("");
+        setOtpResetKey((value) => value + 1);
+      } else {
+        setError(typeof data.error === "string" ? data.error : res.status === 401 ? "That code is not valid" : "Verification failed.");
+        setCode("");
+        setOtpResetKey((value) => value + 1);
+      }
       if (turnstileEnabled) setResetNonce((value) => value + 1);
-    } catch { submittedCode.current = ""; setError("Verification failed."); shakeElement(formRef.current); setShake((value) => value + 1); }
-    finally { setLoading(false); }
+    } catch {
+      setError("Verification failed.");
+      setCode("");
+      setOtpResetKey((value) => value + 1);
+    } finally {
+      setLoading(false);
+    }
   }
 
-  useEffect(() => {
-    const code = digits.join("");
-    if (step !== "totp" || recovery || code.length !== 6 || loading) return;
-    if (submittedCode.current === code) return;
-    submittedCode.current = code;
-    void submitCode();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [digits, step, recovery, loading]);
 
   return (
     <>
@@ -155,15 +152,22 @@ function LoginClient({ turnstileEnabled, nonce, expired = false }: { turnstileEn
               </button>
             </form>
           ) : (
-            <form ref={formRef} onSubmit={(event) => { event.preventDefault(); submittedCode.current = ""; void submitCode(); }} className="mt-5 space-y-3">
+            <form ref={formRef} onSubmit={(event) => { event.preventDefault(); void submitCode(code); }} className="mt-5 space-y-3">
               {!recovery ? (
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">6-digit code</span>
-                  <div className="mt-1 flex gap-2" onPaste={(event) => { event.preventDefault(); pasteDigits(event.clipboardData.getData("text")); }}>
-                    {digits.map((digit, index) => (
-                      <input key={index} ref={(node) => { inputs.current[index] = node; }} value={digit} onChange={(event) => setDigit(index, event.target.value)} onKeyDown={(event) => { if (event.key === "Backspace" && !digits[index] && index > 0) inputs.current[index - 1]?.focus(); }} inputMode="numeric" autoComplete={index === 0 ? "one-time-code" : "off"} aria-label={`Digit ${index + 1}`} className="min-h-12 w-full rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-canvas)] text-center font-mono text-[18px] outline-none focus:border-[var(--accent-brass)]" />
-                    ))}
-                  </div>
+                  <OtpInput
+                    className="mt-1"
+                    value={code}
+                    onChange={(next) => { setCode(next); setOtpError(""); }}
+                    onComplete={(next) => void submitCode(next)}
+                    disabled={loading || success}
+                    busy={loading}
+                    error={otpError}
+                    resetKey={otpResetKey}
+                    success={success}
+                    autoFocus
+                  />
                 </div>
               ) : (
                 <label className="block">
@@ -172,13 +176,13 @@ function LoginClient({ turnstileEnabled, nonce, expired = false }: { turnstileEn
                 </label>
               )}
               {turnstileEnabled && <div className="flex justify-center"><Turnstile onVerify={onVerify} theme={theme} resetNonce={resetNonce} nonce={nonce} action="totp" /></div>}
-              <button type="submit" disabled={loading || success || (turnstileEnabled && !token) || (!recovery && digits.join("").length !== 6)} className="report-btn w-full disabled:opacity-60">
+              <button type="submit" disabled={loading || success || (turnstileEnabled && !token) || (!recovery && code.length !== 6)} className="report-btn w-full disabled:opacity-60">
                 {success ? <Check className="success-pop size-4" /> : showSpinner ? <Loader2 className="size-4 animate-spin" /> : null} Verify
               </button>
-              <button type="button" onClick={() => { setRecovery((value) => !value); setError(""); }} className="w-full text-center text-[12px] font-semibold text-[var(--p-ink)] underline decoration-dotted underline-offset-4">
+              <button type="button" onClick={() => { setRecovery((value) => !value); setError(""); setOtpError(""); setCode(""); setSuccess(false); }} className="w-full text-center text-[12px] font-semibold text-[var(--p-ink)] underline decoration-dotted underline-offset-4">
                 {recovery ? "Use an authenticator code" : "Use a recovery code"}
               </button>
-              <button type="button" onClick={() => { setStep("password"); setError(""); setRecovery(false); }} className="w-full text-center text-[12px] text-[var(--text-muted)]">Back to password</button>
+              <button type="button" onClick={() => { setStep("password"); setError(""); setOtpError(""); setCode(""); setSuccess(false); setRecovery(false); }} className="w-full text-center text-[12px] text-[var(--text-muted)]">Back to password</button>
               {/timed out/i.test(error) && <a href="/login" className="block text-center text-[12px] font-semibold text-[var(--p-ink)] underline decoration-dotted underline-offset-4">Sign in again</a>}
             </form>
           )}

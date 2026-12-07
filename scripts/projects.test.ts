@@ -63,12 +63,15 @@ check("TN, KA and TG show the lockup and AP does not", () => {
   assert.ok(dashboard.includes(">&amp;</span>"));
   assert.ok(!dashboard.includes("in association with"));
 });
-check("the lockup is about 56px tall and wraps", () => {
+check("the lockup is 60 to 72px tall and full width at 390", () => {
   const dashboard = read("components/case-studies/tamil-nadu/tn-survey-dashboard.tsx");
   const start = dashboard.indexOf("data-partner-lockup");
-  const block = dashboard.slice(start, start + 1600);
-  assert.ok(block.includes("min-h-14"));
+  const block = dashboard.slice(start, start + 1800);
+  assert.ok(block.includes("min-h-[60px]"));
+  assert.ok(block.includes("min-[900px]:min-h-[72px]"));
+  assert.ok(block.includes("w-full"));
   assert.ok(block.includes("flex-wrap"));
+  assert.ok(block.includes("h-[34px]"));
 });
 
 console.log("\n3. Period cards");
@@ -130,6 +133,18 @@ check("NDA is three white plates with context sizes", () => {
   assert.ok(badge.includes("const overlap = card ? 8 : px >= 20 ? 6 : 5"));
   for (const asset of ["/parties/tdp.png", "/parties/jsp.svg", "/parties/bjp.png"]) assert.ok(badge.includes(asset), asset);
 });
+check("target prefetch, instant panel and policy-safe view prefetch are wired", () => {
+  const dashboard = read("components/case-studies/tamil-nadu/tn-survey-dashboard.tsx");
+  const social = read("components/case-studies/tamil-nadu/tn-social-media.tsx");
+  assert.ok(dashboard.includes("prefetchSocialFilter"));
+  assert.ok(dashboard.includes("onPrefetchTarget"));
+  assert.ok(dashboard.includes("sectionLocksFor(config.slug, key, policy).map"));
+  assert.ok(social.includes("provisionalFilter"));
+  assert.ok(social.includes("data-target-panel"));
+  assert.ok(social.includes("data-campaign-row"));
+  assert.ok(social.includes("LoadingRows"));
+});
+
 check("chips and legends use the requested plate sizes", () => {
   const dashboard = read("components/case-studies/tamil-nadu/tn-survey-dashboard.tsx");
   assert.ok(dashboard.includes("<PartyBadge party={party} size={20} />\n          <span>{partyLabel(party)}</span>"));

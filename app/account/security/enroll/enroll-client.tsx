@@ -5,20 +5,23 @@ import { Check, Loader2 } from "lucide-react";
 import { Logo } from "@/components/site/brand";
 import { useNavigate } from "@/lib/use-navigate";
 import { useDelayedFlag } from "@/lib/use-delayed-flag";
-import { shakeElement } from "@/lib/shake";
+import { OtpInput } from "@/components/auth/otp-input";
 
 type Enroll = { secret: string; qr: string; account: string };
 
 export default function EnrollClient() {
   const navigate = useNavigate();
   const [enroll, setEnroll] = useState<Enroll | null>(null);
-  const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
+  const [code, setCode] = useState("");
+  const [otpError, setOtpError] = useState("");
+  const [otpResetKey, setOtpResetKey] = useState(0);
+  const [success, setSuccess] = useState(false);
   const [codes, setCodes] = useState<string[] | null>(null);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [redirect, setRedirect] = useState("");
-  const codeRef = useRef<HTMLDivElement>(null);
+  const submitting = useRef(false);
   const showSpinner = useDelayedFlag(busy);
 
   useEffect(() => {
@@ -31,20 +34,43 @@ export default function EnrollClient() {
       .catch((cause) => setError(cause instanceof Error ? cause.message : "Could not start enrollment"));
   }, []);
 
-  async function confirm() {
-    setBusy(true); setError("");
+  async function confirm(nextCode = code) {
+    if (busy || nextCode.length !== 6 || submitting.current) return;
+    submitting.current = true;
+    setBusy(true); setError(""); setOtpError("");
     try {
       const response = await fetch("/api/account/totp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: digits.join(""), mode: "confirm" }),
+        body: JSON.stringify({ code: nextCode, mode: "confirm" }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(typeof data.error === "string" ? data.error : "That code is not valid.");
-      setCodes(data.recoveryCodes ?? []);
-      setRedirect(data.redirect ?? "");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "That code is not valid."); shakeElement(codeRef.current); }
-    finally { setBusy(false); }
+      if (!response.ok) {
+        const message = typeof data.error === "string" ? data.error : "That code is not valid.";
+        if (/code/i.test(message)) {
+          setOtpError("That code didn't work. Check your authenticator and try again.");
+          setCode("");
+          setOtpResetKey((value) => value + 1);
+        } else {
+          setError(message);
+          setCode("");
+          setOtpResetKey((value) => value + 1);
+        }
+        return;
+      }
+      setSuccess(true);
+      window.setTimeout(() => {
+        setCodes(data.recoveryCodes ?? []);
+        setRedirect(data.redirect ?? "");
+      }, 300);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "That code is not valid.");
+      setCode("");
+      setOtpResetKey((value) => value + 1);
+    } finally {
+      setBusy(false);
+      submitting.current = false;
+    }
   }
 
   return (
@@ -66,13 +92,20 @@ export default function EnrollClient() {
                   <p className="mt-1 break-all rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-canvas)] px-2 py-1.5 font-mono text-[12px]">{enroll.secret}</p>
                   <div className="mt-4">
                     <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">6-digit code</span>
-                    <div ref={codeRef} className="mt-1 flex gap-1.5" onPaste={(event) => { event.preventDefault(); const clean = event.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6).split(""); setDigits(Array.from({ length: 6 }, (_v, i) => clean[i] ?? "")); }}>
-                      {digits.map((digit, index) => (
-                        <input key={index} value={digit} onChange={(event) => { const char = event.target.value.replace(/\D/g, "").slice(-1); setDigits((current) => current.map((item, i) => i === index ? char : item)); if (char) (event.target.nextElementSibling as HTMLInputElement | null)?.focus(); }} inputMode="numeric" autoComplete={index === 0 ? "one-time-code" : "off"} aria-label={`Digit ${index + 1}`} className="min-h-11 w-full rounded-[var(--radius-control)] border border-[var(--border-hairline)] bg-[var(--surface-canvas)] text-center font-mono text-[17px] outline-none focus:border-[var(--accent-brass)]" />
-                      ))}
-                    </div>
+                    <OtpInput
+                      className="mt-1"
+                      value={code}
+                      onChange={(next) => { setCode(next); setOtpError(""); }}
+                      onComplete={(next) => void confirm(next)}
+                      disabled={busy || success}
+                      busy={busy}
+                      error={otpError}
+                      resetKey={otpResetKey}
+                      success={success}
+                      autoFocus
+                    />
                   </div>
-                  <button type="button" onClick={() => void confirm()} disabled={busy || digits.join("").length !== 6} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--accent-brass)] text-[14px] font-semibold text-[var(--text-on-brass)] disabled:opacity-60">
+                  <button type="button" onClick={() => void confirm()} disabled={busy || success || code.length !== 6} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-control)] bg-[var(--accent-brass)] text-[14px] font-semibold text-[var(--text-on-brass)] disabled:opacity-60">
                     {showSpinner && <Loader2 className="size-4 animate-spin" />} Confirm
                   </button>
                 </div>

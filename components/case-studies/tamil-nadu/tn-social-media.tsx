@@ -12,6 +12,63 @@ import { LockedSection } from "@/components/case-studies/shared/locked-section";
 import { lockDetail, type SocialScope } from "@/lib/view-policy";
 import { TN_CONFIG, type CaseStudyConfig } from "@/lib/case-study/config";
 
+const FILTER_CACHE = new Map<string, Promise<TnSocialFiltered>>();
+
+function filterCacheKey(stateSlug: string, filter: SocialFilter): string {
+  return JSON.stringify([stateSlug, filter.match, filter.kind, filter.place, filter.label, filter.value, filter.average, filter.group, filter.party, filter.period]);
+}
+
+/** Start the filtered campaign request on hover, focus or touch. */
+export function prefetchSocialFilter(stateSlug: string, filter: SocialFilter): Promise<TnSocialFiltered> {
+  const key = filterCacheKey(stateSlug, filter);
+  const cached = FILTER_CACHE.get(key);
+  if (cached) return cached;
+  const params = new URLSearchParams({ state: stateSlug, mode: "filter", match: filter.match, kind: filter.kind ?? "", place: filter.place ?? "", label: filter.label ?? "", value: filter.value ?? "", average: filter.average ?? "", group: filter.group ?? "" });
+  const request = fetch(`/api/survey/social?${params}`)
+    .then(async (response) => {
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || !payload.ok) throw new Error(payload.error ?? "The filtered campaigns could not be loaded.");
+      return payload.filtered as TnSocialFiltered;
+    })
+    .catch((error) => { FILTER_CACHE.delete(key); throw error; });
+  FILTER_CACHE.set(key, request);
+  return request;
+}
+
+function pctText(value?: string) {
+  const number = Number(value);
+  return Number.isFinite(number) && value !== "" ? `${number.toFixed(1)}%` : "";
+}
+
+function provisionalFilter(filter: SocialFilter): TnSocialFiltered {
+  const target = filter.match === "target";
+  const place = filter.place ?? filter.label ?? filter.group ?? "";
+  const title = target
+    ? `Target campaign · ${filter.label ?? place}`
+    : filter.match === "group"
+      ? `${filter.label ?? filter.group ?? place} campaigns`
+      : `${filter.label ?? place} campaigns`;
+  const how = target
+    ? `Matching campaigns for ${place}.`
+    : filter.match === "group"
+      ? `Matching campaign names for ${filter.group ?? place}.`
+      : `Matching campaigns for ${place}.`;
+  return { title, place: place || undefined, how, note: "Loading the matching campaigns.", accounts: [], campaigns: [], campaignsByAccount: {}, totalMatching: 0 };
+}
+
+function LoadingRows({ rows = 5, className }: { rows?: number; className?: string }) {
+  return (
+    <div className={cn("space-y-2", className)} aria-hidden>
+      {Array.from({ length: rows }, (_value, index) => (
+        <div key={index} className="flex items-center gap-2">
+          <span className="h-2.5 w-20 shrink-0 rounded-full bg-[color:var(--theme-text)]/10" />
+          <span className="h-2.5 rounded-full bg-[color:var(--theme-text)]/8" style={{ width: `${88 - index * 8}%` }} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const number = (value: number | null | undefined) => (value == null || !Number.isFinite(value) ? "—" : new Intl.NumberFormat("en-IN").format(Math.round(value)));
 const compact = (value: number | null | undefined) => {
   if (value == null || !Number.isFinite(value)) return "—";
@@ -256,7 +313,7 @@ export default function TnSocialMedia({ stateSlug, config, initialFilter, initia
   const hidden = new Set(activeConfig.hiddenMetrics ?? []);
   const showMetric = (key: string) => !hidden.has(key as "views" | "engagements");
   const [overview, setOverview] = useState<TnSocialOverview | null>(initialOverview ?? null);
-  const [filtered, setFiltered] = useState<TnSocialFiltered | null>(null);
+  const [filtered, setFiltered] = useState<TnSocialFiltered | null>(() => initialFilter ? provisionalFilter(initialFilter) : null);
   const [account, setAccount] = useState<TnSocialFiltered | null>(null);
   const [openAccount, setOpenAccount] = useState<string | null>(null);
   const [accountPage, setAccountPage] = useState(0);
@@ -274,18 +331,16 @@ export default function TnSocialMedia({ stateSlug, config, initialFilter, initia
   const load = useCallback(async (filter: SocialFilter | null | undefined) => {
     setLoading(true);
     setError("");
-    setFiltered(null);
     setAccount(null);
     setOpenAccount(null);
     if (!filter) setPeriodKey(null);
     try {
       if (filter) {
-        const params = new URLSearchParams({ state: stateSlug, mode: "filter", match: filter.match, kind: filter.kind ?? "", place: filter.place ?? "", label: filter.label ?? "", value: filter.value ?? "", average: filter.average ?? "", group: filter.group ?? "" });
-        const response = await fetch(`/api/survey/social?${params}`);
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok || !payload.ok) throw new Error(payload.error ?? "The filtered campaigns could not be loaded.");
-        setFiltered(payload.filtered as TnSocialFiltered);
+        setFiltered(provisionalFilter(filter));
+        setPeriodKey(null);
+        setFiltered(await prefetchSocialFilter(stateSlug, filter));
       } else {
+        setFiltered(null);
         const response = await fetch(`/api/survey/social?state=${stateSlug}`);
         const payload = await response.json().catch(() => ({}));
         if (!response.ok || !payload.ok) throw new Error(payload.error ?? "The social view could not be loaded.");
@@ -421,11 +476,16 @@ export default function TnSocialMedia({ stateSlug, config, initialFilter, initia
   return (
     <section ref={rootRef} className="space-y-4" aria-label="Social media">
       {filtered ? (
-        <div className="rounded-2xl border border-[color:var(--theme-border)] social-filter-hero p-5 shadow-[0_10px_30px_rgba(0,0,0,0.035)]">
+        <div data-target-panel={initialFilter?.match === "target" ? "true" : undefined} className="rounded-2xl border border-[color:var(--theme-border)] social-filter-hero p-5 shadow-[0_10px_30px_rgba(0,0,0,0.035)]">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.14em] text-[color:var(--theme-warning)]">{filtered.title.startsWith("Target") && <PartyBadge party={activeConfig.target?.party ?? activeConfig.parties[0]} size={20} />}{filtered.title.startsWith("Target") ? "Target campaign" : "Campaigns"}</p>
               <h2 className="mt-1 font-display text-[28px] font-semibold leading-tight tracking-[-0.02em] text-[color:var(--theme-text)]">{filtered.place ?? filtered.title}</h2>
+              {initialFilter?.match === "target" && (
+                <p className="mt-1 text-[13.5px] font-medium text-[color:var(--theme-text-2)]">
+                  {initialFilter.party ?? "Target"} {pctText(initialFilter.value)} vs {pctText(initialFilter.average)} average
+                </p>
+              )}
               <p className="mt-1 max-w-[70ch] text-[14px] leading-relaxed text-[color:var(--theme-text-2)]">{filtered.how}. {filtered.note}</p>
             </div>
             {onClose && (
@@ -469,7 +529,18 @@ export default function TnSocialMedia({ stateSlug, config, initialFilter, initia
         <LockedSection title="Campaign performance" detail={lockDetail("campaigns")} height={420} rows={5} />
       ) : (
         <>
-      {totals && (
+      {loading && filtered ? (
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4" aria-hidden>
+          {Array.from({ length: 4 }, (_value, index) => (
+            <div key={index} className="min-h-[152px] rounded-2xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] p-4">
+              <span className="block size-8 rounded-full bg-[color:var(--theme-text)]/10" />
+              <span className="mt-4 block h-2.5 w-20 rounded-full bg-[color:var(--theme-text)]/10" />
+              <span className="mt-3 block h-7 w-24 rounded-md bg-[color:var(--theme-text)]/12" />
+              <span className="mt-4 block h-9 w-full rounded bg-[color:var(--theme-text)]/6" />
+            </div>
+          ))}
+        </div>
+      ) : totals && (
         <div className={cn("grid grid-cols-2 gap-2", kpis.length === 2 ? "lg:grid-cols-2" : kpis.length === 3 ? "lg:grid-cols-3" : kpis.length === 5 ? "lg:grid-cols-5" : kpis.length === 6 ? "lg:grid-cols-6" : "lg:grid-cols-4")}>
           {kpis.map((kpi) => (
             <Stat key={kpi.label} label={kpi.label} value={kpi.value} note={kpi.note} mode={kpi.mode} icon={kpi.icon} tint={kpi.tint} chart={monthly.length >= 3 ? { data: monthly, metric: kpi.metric, color: kpi.color, mode: kpi.mode } : undefined} />
@@ -504,7 +575,7 @@ export default function TnSocialMedia({ stateSlug, config, initialFilter, initia
               <div className="relative mt-3 min-h-0 flex-1 overflow-y-auto pr-1" role="region" aria-label="Ranked chart" tabIndex={0}>
                 <div className="explorer-grid pointer-events-none absolute inset-y-0 left-[32%] right-0" aria-hidden />
                 <div className="relative space-y-2">
-                  {visibleChartRows.map((item, index) => {
+                  {loading && filtered ? <LoadingRows rows={6} className="pt-1" /> : visibleChartRows.map((item, index) => {
                     const isAccount = !explorerSelected;
                     const name = isAccount ? (item as TnSocialAccount).name : (item as TnSocialCampaign).name;
                     const value = isAccount ? accountValue(item as TnSocialAccount, explorerMetric) : campaignValue(item as TnSocialCampaign, explorerMetric);
@@ -544,7 +615,8 @@ export default function TnSocialMedia({ stateSlug, config, initialFilter, initia
                     </tr>
                   </thead>
                   <tbody>
-                    {([{ account: allAccountsRow, key: null, selected: explorerAccount === null }, ...explorerRows.map((account) => ({ account, key: account.key, selected: explorerAccount === account.key }))]).map(({ account, key, selected }) => (
+                    {loading && filtered && <tr><td colSpan={5 + (showMetric("views") ? 1 : 0) + (showMetric("engagements") ? 1 : 0)} className="p-3"><LoadingRows rows={5} /></td></tr>}
+                    {!loading && ([{ account: allAccountsRow, key: null, selected: explorerAccount === null }, ...explorerRows.map((account) => ({ account, key: account.key, selected: explorerAccount === account.key }))]).map(({ account, key, selected }) => (
                       <tr
                         key={key ?? "all"}
                         tabIndex={0}
@@ -582,7 +654,7 @@ export default function TnSocialMedia({ stateSlug, config, initialFilter, initia
               <h3 className="text-[16px] font-semibold text-[color:var(--theme-text)]">Ad accounts</h3>
               <p className="text-[12px] text-[color:var(--theme-text-3)]">{allAccounts.length} accounts · sorted by {sortLabel[sort.key]}</p>
             </div>
-            {!allAccounts.length && <p className="px-4 py-6 text-[14px] text-[color:var(--theme-text-3)]">No ad accounts in this period. Pick another period or clear the filter.</p>}
+            {!allAccounts.length && !loading && <p className="px-4 py-6 text-[14px] text-[color:var(--theme-text-3)]">No ad accounts in this period. Pick another period or clear the filter.</p>}
             {allAccounts.length > 0 && <div className="edge-fade-right hidden max-h-[560px] overflow-auto min-[640px]:block">
               <table className="w-full min-w-[860px] border-collapse text-[14px]">
                 <thead className="sticky top-0 z-10 text-left text-[12px] uppercase tracking-wide">
@@ -632,7 +704,8 @@ export default function TnSocialMedia({ stateSlug, config, initialFilter, initia
               </table>
             </div>}
             <div className="space-y-2 p-3 min-[640px]:hidden">
-              {pageAccounts.map((item) => (
+              {loading && filtered && <LoadingRows rows={4} className="p-1" />}
+              {!loading && pageAccounts.map((item) => (
                 <div key={item.key} className="rounded-xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] p-3">
                   <button type="button" onClick={() => void toggleAccount(item.key)} className="flex min-h-11! w-full items-center gap-2 text-left">
                     <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[color:var(--tn-soft-blue)] text-[12px] font-bold text-[color:var(--theme-link)]" aria-hidden>{aliasText(item.name)}</span>
@@ -666,14 +739,14 @@ export default function TnSocialMedia({ stateSlug, config, initialFilter, initia
         )
       )}
 
-      {filtered && <CampaignTable title={explorerSelected ? `Campaigns · ${explorerSelected.name}` : `Top ${Math.min(100, filtered.campaigns.length)} campaigns`} campaigns={tableCampaigns} total={explorerSelected ? tableCampaigns.length : filtered.totalMatching} hidden={hidden} />}
+      {filtered && <CampaignTable title={explorerSelected ? `Campaigns · ${explorerSelected.name}` : `Top ${Math.min(100, filtered.campaigns.length)} campaigns`} campaigns={tableCampaigns} total={explorerSelected ? tableCampaigns.length : filtered.totalMatching} hidden={hidden} loading={loading} />}
         </>
       )}
     </section>
   );
 }
 
-function CampaignTable({ title, campaigns, total, periodLabel, flush = false, hidden = new Set<string>() }: { title: string; campaigns: TnSocialCampaign[]; total: number; periodLabel?: string | null; flush?: boolean; hidden?: Set<string> }) {
+function CampaignTable({ title, campaigns, total, periodLabel, flush = false, hidden = new Set<string>(), loading = false }: { title: string; campaigns: TnSocialCampaign[]; total: number; periodLabel?: string | null; flush?: boolean; hidden?: Set<string>; loading?: boolean }) {
   const showMetric = (key: string) => !hidden.has(key);
   const [page, setPage] = useState(0);
   const rows = periodLabel ? campaigns.filter((campaign) => periodMatches(campaign.period, periodLabel)) : campaigns;
@@ -697,9 +770,10 @@ function CampaignTable({ title, campaigns, total, periodLabel, flush = false, hi
             <tr><th scope="col" className="px-4 py-2.5">Campaign</th><th scope="col" className="px-3 py-2.5">Period</th><th scope="col" className="px-3 py-2.5">Status</th><th scope="col" className="px-3 py-2.5">Start</th><th scope="col" className="px-3 py-2.5 text-right">Reach</th><th scope="col" className="px-3 py-2.5 text-right">Impressions</th>{showMetric("views") && <th scope="col" className="px-3 py-2.5 text-right">Views</th>}<th scope="col" className="px-3 py-2.5 text-right">Clicks</th>{showMetric("engagements") && <th scope="col" className="px-3 py-2.5 text-right">Engagement</th>}</tr>
           </thead>
           <tbody>
-            {pageRows.length === 0 && <tr><td colSpan={7 + (showMetric("views") ? 1 : 0) + (showMetric("engagements") ? 1 : 0)} className="px-4 py-6 text-center text-[13px] text-[color:var(--theme-text-3)]">No campaigns in this period.</td></tr>}
-            {pageRows.map((campaign, index) => (
-              <tr key={campaign.id ?? `${campaign.name}-${index}`} className="border-t border-[color:var(--theme-border)] transition-colors hover:bg-[color:var(--theme-surface-3)] align-middle">
+            {loading && <tr><td colSpan={7 + (showMetric("views") ? 1 : 0) + (showMetric("engagements") ? 1 : 0)} className="px-4 py-4"><LoadingRows rows={5} /></td></tr>}
+            {!loading && pageRows.length === 0 && <tr><td colSpan={7 + (showMetric("views") ? 1 : 0) + (showMetric("engagements") ? 1 : 0)} className="px-4 py-6 text-center text-[13px] text-[color:var(--theme-text-3)]">No campaigns in this period.</td></tr>}
+            {!loading && pageRows.map((campaign, index) => (
+              <tr key={campaign.id ?? `${campaign.name}-${index}`} data-campaign-row className="border-t border-[color:var(--theme-border)] transition-colors hover:bg-[color:var(--theme-surface-3)] align-middle">
                 <th scope="row" className="sticky left-0 z-10 bg-[color:var(--theme-surface)] px-4 py-2 text-left font-medium text-[color:var(--theme-text)]">{campaign.href ? <a href={campaign.href} target="_blank" rel="noopener" className="inline-flex min-h-11! items-center gap-1 text-[color:var(--theme-link)] hover:underline">{campaign.name}<ArrowUpRight className="size-3" /></a> : campaign.name}</th>
                 <td className="px-3 py-2"><span className={cn("rounded-full px-2 py-0.5 text-[12px] font-semibold", periodStyle(campaign.period))}>{campaign.period}</span></td>
                 <td className="px-3 py-2"><span className={cn("rounded-full px-2 py-0.5 text-[12px] font-semibold", /on/i.test(campaign.status) ? "bg-[color:var(--theme-positive-soft)] text-[color:var(--theme-positive)]" : "bg-[color:var(--theme-surface-2)] text-[color:var(--theme-text-2)]")}>{campaign.status || "—"}</span></td>
@@ -715,8 +789,9 @@ function CampaignTable({ title, campaigns, total, periodLabel, flush = false, hi
         </table>
       </div>
       <div className="space-y-2 p-3 min-[640px]:hidden">
-        {pageRows.length === 0 && <p className="py-4 text-center text-[12px] text-[color:var(--theme-text-3)]">No campaigns in this period.</p>}
-        {pageRows.map((campaign, index) => (
+        {loading && <LoadingRows rows={4} />}
+        {!loading && pageRows.length === 0 && <p className="py-4 text-center text-[12px] text-[color:var(--theme-text-3)]">No campaigns in this period.</p>}
+        {!loading && pageRows.map((campaign, index) => (
           <div key={campaign.id ?? `${campaign.name}-${index}`} className="rounded-xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] p-3">
             <p className="text-[13px] font-semibold text-[color:var(--theme-text)]">{campaign.href ? <a href={campaign.href} target="_blank" rel="noopener" className="inline-flex min-h-11! items-center gap-1 text-[color:var(--theme-link)] hover:underline">{campaign.name}<ArrowUpRight className="size-3" /></a> : campaign.name}</p>
             <div className="mt-1 flex flex-wrap gap-1.5">

@@ -37,6 +37,8 @@ export type TnSocialFiltered = {
 };
 export type SocialFilter = {
   match: "target" | "campaigns" | "group";
+  party?: string;
+  period?: string;
   kind?: string;
   place?: string;
   label?: string;
