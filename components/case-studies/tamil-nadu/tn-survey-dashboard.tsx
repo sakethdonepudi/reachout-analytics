@@ -471,8 +471,8 @@ export default function TnSurveyDashboard({
   }), [activeTargetParty, periodKey, targetMode]);
 
   const prefetchTarget = useCallback((filter: SocialFilter) => {
-    void prefetchSocialFilter(config.slug, filter);
-  }, [config.slug]);
+    void prefetchSocialFilter(config.slug, filter, owner);
+  }, [config.slug, owner]);
 
   const openSocial = useCallback((filter?: SocialFilter) => {
     navigate({ view: "social", filter: filter ?? null });

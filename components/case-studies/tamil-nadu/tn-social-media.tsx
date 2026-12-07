@@ -14,13 +14,13 @@ import { TN_CONFIG, type CaseStudyConfig } from "@/lib/case-study/config";
 
 const FILTER_CACHE = new Map<string, Promise<TnSocialFiltered>>();
 
-function filterCacheKey(stateSlug: string, filter: SocialFilter): string {
-  return JSON.stringify([stateSlug, filter.match, filter.kind, filter.place, filter.label, filter.value, filter.average, filter.group, filter.party, filter.period]);
+function filterCacheKey(stateSlug: string, filter: SocialFilter, owner: boolean): string {
+  return JSON.stringify([stateSlug, owner, filter.match, filter.kind, filter.place, filter.label, filter.value, filter.average, filter.group, filter.party, filter.period]);
 }
 
 /** Start the filtered campaign request on hover, focus or touch. */
-export function prefetchSocialFilter(stateSlug: string, filter: SocialFilter): Promise<TnSocialFiltered> {
-  const key = filterCacheKey(stateSlug, filter);
+export function prefetchSocialFilter(stateSlug: string, filter: SocialFilter, owner = false): Promise<TnSocialFiltered> {
+  const key = filterCacheKey(stateSlug, filter, owner);
   const cached = FILTER_CACHE.get(key);
   if (cached) return cached;
   const params = new URLSearchParams({ state: stateSlug, mode: "filter", match: filter.match, kind: filter.kind ?? "", place: filter.place ?? "", label: filter.label ?? "", value: filter.value ?? "", average: filter.average ?? "", group: filter.group ?? "" });
@@ -338,7 +338,7 @@ export default function TnSocialMedia({ stateSlug, config, initialFilter, initia
       if (filter) {
         setFiltered(provisionalFilter(filter));
         setPeriodKey(null);
-        setFiltered(await prefetchSocialFilter(stateSlug, filter));
+        setFiltered(await prefetchSocialFilter(stateSlug, filter, owner));
       } else {
         setFiltered(null);
         const response = await fetch(`/api/survey/social?state=${stateSlug}`);
@@ -351,7 +351,7 @@ export default function TnSocialMedia({ stateSlug, config, initialFilter, initia
     } finally {
       setLoading(false);
     }
-  }, [stateSlug]);
+  }, [owner, stateSlug]);
 
   const skipInitialLoad = useRef(Boolean(initialOverview) && !initialFilter);
   useEffect(() => {
