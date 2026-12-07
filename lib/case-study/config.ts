@@ -191,7 +191,7 @@ export const KA_CONFIG: CaseStudyConfig = {
   partyInk: { INC: "white", BJP: "black", JDS: "white", Others: "black" },
   hiddenMetrics: ["views", "engagements"],
   hideMap: true,
-  neutralHeader: "Karnataka 2028 · Live Tracking Survey Analysis",
+  neutralHeader: "Karnataka 2028",
   sortPartyCards: true,
   summaryCard: true,
   partyLabels: { JDS: "JD(S)" },

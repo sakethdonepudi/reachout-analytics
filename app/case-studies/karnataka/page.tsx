@@ -72,6 +72,6 @@ export default async function KarnatakaCaseStudyPage({
   }
 
   return (
-    <TnSurveyDashboard model={model} owner={owner} policy={policy} pageTitle="Karnataka 2028 · Live Tracking Survey" config={KA_CONFIG} initialView={initialView} initialSlot={initialSlot} initialProfile={params.profile ?? ""} initialSocialFilter={socialFilter} initialSocialOverview={socialOverview} />
+    <TnSurveyDashboard model={model} owner={owner} policy={policy} pageTitle="Karnataka 2028" config={KA_CONFIG} initialView={initialView} initialSlot={initialSlot} initialProfile={params.profile ?? ""} initialSocialFilter={socialFilter} initialSocialOverview={socialOverview} />
   );
 }

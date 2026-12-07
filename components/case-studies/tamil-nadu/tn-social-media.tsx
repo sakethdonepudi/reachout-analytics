@@ -5,7 +5,6 @@ import { ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, BarChart3, Check, Chevro
 import type { SocialFilter, TnSocialAccount, TnSocialCampaign, TnSocialFiltered, TnSocialMonth, TnSocialOverview, TnSocialPeriod } from "@/lib/survey/social-types";
 import { usePrefersReducedMotion } from "@/components/case-studies/telangana/chart-motion";
 import { cn } from "@/lib/utils";
-import KaSocialMedia from "../karnataka/ka-social";
 import { PartyBadge } from "./party-badge";
 import { SocialCluster } from "./social-icons";
 import { TrendChart } from "./trend-chart";
@@ -402,10 +401,6 @@ export default function TnSocialMedia({ stateSlug, config, initialFilter, initia
     return <div role="alert" className="rounded-xl border border-[#B42318]/30 bg-[color:var(--theme-negative-soft)] px-4 py-3 text-[14px] text-[color:var(--theme-negative)]">{error}</div>;
   }
 
-  if (stateSlug === "karnataka" && overview && !filtered) {
-    return <KaSocialMedia overview={overview} />;
-  }
-
   const active = filtered ?? overview;
   const selectedPeriod = !filtered && overview ? overview.periods.find((period) => period.key === periodKey) ?? null : null;
   const periodLabel = selectedPeriod?.label ?? null;
@@ -527,6 +522,15 @@ export default function TnSocialMedia({ stateSlug, config, initialFilter, initia
               <TrendChart data={overview?.monthly ?? []} series={[{ metric: "reach", label: "Reach", color: "var(--theme-chart-reach)" }, ...(showMetric("engagements") ? [{ metric: "engagements" as const, label: "Engagement", color: "var(--theme-chart-engagement)" }] : [])]} height={56} label={showMetric("engagements") ? "Monthly reach and engagement" : "Monthly reach"} className="hidden h-14 w-44 md:block" />
             </div>
           </div>
+        </div>
+      )}
+
+      {stateSlug === "karnataka" && !filtered && overview && (
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Social media period">
+          <span className="mr-1 text-[12px] font-semibold text-[color:var(--theme-text-3)]">Period</span>
+          {[["Today", false], ["7 days", false], ["14 days", false], ["30 days", false], ["90 days", false], ["6 months", false], ["1 year", false], ["Lifetime", true]].map(([label, active]) => (
+            <button key={String(label)} type="button" aria-pressed={Boolean(active)} disabled={!active} title={active ? undefined : "Only lifetime totals are available in this upload"} className={cn("min-h-9 rounded-full border px-3 text-[12px] font-semibold", active ? "border-[color:var(--theme-text)] bg-[color:var(--theme-text)] text-[color:var(--theme-surface)]" : "border-[color:var(--theme-border)] text-[color:var(--theme-text-3)] opacity-60")}>{String(label)}</button>
+          ))}
         </div>
       )}
 

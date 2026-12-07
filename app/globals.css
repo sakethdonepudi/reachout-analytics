@@ -2926,23 +2926,7 @@ html[data-tab-hidden="true"] .lock-sweep::after { animation-play-state: paused !
 .otp-input[data-success="true"] { border-color: var(--success) !important; color: var(--success); }
 
 /* ---------------------------------------------------- KA dissemination lock */
-.ka-dp-lock-tile {
-  position: relative;
-  background: linear-gradient(135deg, #3b82f6, #1d4ed8 65%, #1e40af);
-  box-shadow: 0 12px 30px -12px rgba(29, 78, 216, 0.65);
-}
-.ka-dp-lock-tile::after {
-  content: "";
-  position: absolute;
-  inset: -7px;
-  border-radius: 22px;
-  border: 2px solid rgba(59, 130, 246, 0.35);
-  animation: ka-dp-ring 3s ease-out infinite;
-  pointer-events: none;
-}
-@keyframes ka-dp-ring { 0% { transform: scale(.82); opacity: .8; } 70%, 100% { transform: scale(1.45); opacity: 0; } }
-.ka-dp-gate .otp-input { height: 52px; }
-.ka-dp-go { background: linear-gradient(135deg, #3b82f6, #1d4ed8); box-shadow: 0 10px 24px -14px rgba(29, 78, 216, 0.8); }
+.ka-dp-otp .otp-input { width: 48px; height: 56px; min-height: 56px; font-size: 20px; }
 .ka-dp-gate { animation: ka-dp-panel 300ms ease-out both; }
 @keyframes ka-dp-panel { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
 .ka-dp-splash { animation: ka-dp-fade 950ms ease-in-out both; }
@@ -2951,7 +2935,10 @@ html[data-tab-hidden="true"] .lock-sweep::after { animation-play-state: paused !
 @keyframes ka-dp-fade { 0%, 72% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes ka-dp-mark { 0% { opacity: 0; transform: scale(.82); } 30% { opacity: 1; transform: scale(1); } 78% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.04); } }
 @keyframes ka-dp-sweep { 0% { opacity: .85; transform: scale(.55); } 100% { opacity: 0; transform: scale(2.4); } }
-
+@media (prefers-reduced-motion: reduce) {
+  .ka-dp-gate { animation: none !important; }
+  .ka-dp-splash, .ka-dp-splash .ka-dp-mark, .ka-dp-splash .ka-dp-sweep { animation-duration: 150ms !important; }
+}
 /* ------------------------------------------------------------ KA tracker FX */
 .tracker-bar-grow { transform-origin: left center; animation: tracker-bar-grow 520ms ease-out both; }
 @keyframes tracker-bar-grow { from { transform: scaleX(.05); opacity: .4; } to { transform: scaleX(1); opacity: 1; } }

@@ -30,7 +30,7 @@ export function mountKaTracker(input: TrackerInput) {
     setParams(next: Record<string, unknown>) { params = Object.assign({}, params, next); later(); },
     resetParams() { params = JSON.parse(JSON.stringify(DEF)); later(); },
     setLink() {},
-    colors: ["#FF5FAE", "#4BE3A0", "#FF9D3D", "#B9A2FF", "#FFD54F", "#FF6B6B", "#7DD3FC", "#FFFFFF"],
+    colors: ["var(--ka-chart-5)", "#4BE3A0", "#FF9D3D", "var(--ka-chart-2)", "var(--ka-chart-4)", "var(--ka-chart-5)", "var(--ka-chart-2)", "var(--theme-text)"],
   };
   (window as unknown as { dash: unknown }).dash = dash;
 
@@ -38,14 +38,14 @@ window.ST = {
   parties: ['BJP', 'INC', 'JDS', 'Others'],
   main: ['BJP', 'INC', 'JDS'],
   names: { BJP: 'BJP', INC: 'Congress', JDS: 'JD(S)', Others: 'Others/NOTA' },
-  color: { BJP: '#FF9D3D', INC: '#4BE3A0', JDS: '#5BC0FF', Others: '#FFFFFF' },
-  cmColor: { 'H. D. Kumaraswamy': '#5BC0FF', 'B. Y. Vijayendra': '#FF9D3D', 'D.K. Shivakumar': '#4BE3A0', 'Siddaramaiah': '#2BB673', 'R. Ashoka': '#FFB866', 'Basavaraj Bommai': '#C77B30' },
+  color: { BJP: '#FF9D3D', INC: '#4BE3A0', JDS: '#5BC0FF', Others: 'var(--theme-text)' },
+  cmColor: { 'H. D. Kumaraswamy': '#5BC0FF', 'B. Y. Vijayendra': '#FF9D3D', 'D.K. Shivakumar': '#4BE3A0', 'Siddaramaiah': 'var(--theme-positive)', 'R. Ashoka': 'var(--theme-warning)', 'Basavaraj Bommai': 'var(--theme-warning)' },
   pct: (v) => (v == null || isNaN(v) ? '—' : v.toFixed(2) + '%'),
   sc: (v) => (v > 0.005 ? 'st-up' : v < -0.005 ? 'st-down' : 'st-flat'),
   richTake: (el, parts) => {
     el.replaceChildren(...parts.filter((p) => p !== '').map((p) => {
       if (typeof p === 'string') return document.createTextNode(p);
-      const s = document.createElement('span'); s.textContent = p[0]; s.style.color = window.ST.color[p[1]] || '#ffffff'; s.style.fontWeight = '800'; return s;
+      const s = document.createElement('span'); s.textContent = p[0]; s.style.color = window.ST.color[p[1]] || 'var(--theme-text)'; s.style.fontWeight = '800'; return s;
     }));
   },
   pp: (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2),
@@ -197,11 +197,11 @@ window.ST = {
         .on('mouseleave', () => { tip.style.display = 'none'; });
       if (curve.length) {
         svg.append('rect').attr('x', x(Math.max(d0, mu - sd))).attr('width', Math.max(0, x(Math.min(d1, mu + sd)) - x(Math.max(d0, mu - sd)))).attr('y', top).attr('height', base - top)
-          .attr('fill', '#ffffff').attr('fill-opacity', .04).attr('pointer-events', 'none');
+          .attr('fill', 'var(--theme-text)').attr('fill-opacity', .04).attr('pointer-events', 'none');
         svg.append('path').datum(curve).attr('d', d3.line().x((c) => x(c[0])).y((c) => y(c[1])).curve(d3.curveBasis))
-          .attr('fill', 'none').attr('stroke', '#ffffff').attr('stroke-width', 2.2).attr('stroke-opacity', .95).attr('pointer-events', 'none');
-        svg.append('line').attr('x1', x(mu)).attr('x2', x(mu)).attr('y1', top - 4).attr('y2', base).attr('stroke', '#ffffff').attr('stroke-dasharray', '4 3').attr('stroke-opacity', .8).attr('pointer-events', 'none');
-        svg.append('text').attr('x', W - m.r).attr('y', top - 6).attr('text-anchor', 'end').attr('fill', '#ffffff').attr('font-size', 'var(--cds-font-size-caption)').attr('font-weight', 600)
+          .attr('fill', 'none').attr('stroke', 'var(--theme-text)').attr('stroke-width', 2.2).attr('stroke-opacity', .95).attr('pointer-events', 'none');
+        svg.append('line').attr('x1', x(mu)).attr('x2', x(mu)).attr('y1', top - 4).attr('y2', base).attr('stroke', 'var(--theme-text)').attr('stroke-dasharray', '4 3').attr('stroke-opacity', .8).attr('pointer-events', 'none');
+        svg.append('text').attr('x', W - m.r).attr('y', top - 6).attr('text-anchor', 'end').attr('fill', 'var(--theme-text)').attr('font-size', 'var(--cds-font-size-caption)').attr('font-weight', 600)
           .text(`Normal fit · mean ${f2(mu)} · SD ${f2(sd)}`);
       }
       svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', base).attr('y2', base).attr('stroke', 'var(--cds-chart-axis)');
@@ -212,7 +212,6 @@ window.ST = {
   // ---------- era menu ----------
   const eras = [...document.querySelectorAll('.era-btn')];
   eras.forEach((b) => b.addEventListener('click', () => { dash.setParams({ era: b.dataset.era }); dash.setLink(b.id); }));
-  if (location.hash === '#era-1823') dash.setParams({ era: '1823' });
   const hcards = document.getElementById('hcards');
   S.parties.forEach((p) => {
     const c = document.createElement('article');
@@ -236,7 +235,7 @@ window.ST = {
       const w = ranked[0], s2 = ranked[1];
       const take = document.getElementById('takeaway');
       take.classList.remove('dash-skeleton');
-      take.style.color = '#ffffff';
+      take.style.color = 'var(--theme-text)';
       S.richTake(take, [[S.names[w.party], w.party], ' won 2023 with ', [w.share_2023.toFixed(2) + '%', w.party], `, ${(w.share_2023 - s2.share_2023).toFixed(2)} points ahead of `, [S.names[s2.party], s2.party], ` — a real swing of ${S.pp(w.real_swing)} pp since 2018, while ${S.names[s2.party]} swung ${S.pp(s2.real_swing)} pp.`]);
     }
     rows.forEach((r) => {
@@ -395,12 +394,12 @@ window.ST = {
     document.getElementById('cm-within').textContent = lab;
     document.getElementById('issue-within').textContent = lab;
     if (CM.status === 'ok' && CMS.status === 'ok') {
-      const cmColor = (k) => S.cmColor[k] || '#cccccc';
+      const cmColor = (k) => S.cmColor[k] || 'var(--theme-text-3)';
       bars(document.getElementById('cm-bars'), CM.data.find((r) => r.group === g), CMS.data, cmColor);
       xtable('tbl-cm', CM.data, CMS.data, (gr) => gr === 'all' || gr.startsWith('c:') || gr.startsWith('a:') || gr.startsWith('p:'), cmColor, cmShort);
     }
     if (IS.status === 'ok' && IL.status === 'ok') {
-      const pal = ['#FF6B6B', '#F5C542', '#6EE7A8', '#9B7BFA', '#4F8EF7', '#FF9D3D', '#7DD3FC', '#E8E6E1'];
+      const pal = ['var(--theme-negative)', 'var(--theme-warning)', 'var(--theme-positive)', 'var(--theme-accent)', 'var(--theme-link)', '#FF9D3D', 'var(--theme-link)', 'var(--theme-text-3)'];
       const ic = (k) => pal[IL.data.indexOf(k) % pal.length];
       bars(document.getElementById('issue-bars'), IS.data.find((r) => r.group === g), IL.data, ic);
       xtable('tbl-issue', IS.data, IL.data, (gr) => gr === 'all' || gr.startsWith('p:'), ic, issueShort);
@@ -531,7 +530,7 @@ window.ST = {
       const lead = d3.greatest(rows.filter((r) => r.party !== 'Others'), (r) => r.latest);
       const second = d3.sort(rows.filter((r) => r.party !== 'Others'), (r) => -r.latest)[1];
       take.classList.remove('dash-skeleton');
-      take.style.color = '#ffffff';
+      take.style.color = 'var(--theme-text)';
       S.richTake(take, [segName ? segName + ': ' : '', [S.names[lead.party], lead.party], ` leads the ${wnm} at `, [lead.latest.toFixed(1) + '%', lead.party], ', ahead of ', [S.names[second.party], second.party], ` (${second.latest.toFixed(1)}%). Matched swing on the 2023 result, new voters at ${nw}%, ${cw === '1' ? 'communities weighted to population' : cw === '2' ? `random balanced sample (over-sample dropped at random, average of 60 draws)` : 'sample not weighted'}${cwSel === '2' && seg ? ' (balanced sample needs all communities, so weighting is used with this filter)' : ''}.`]);
       // raw intent for the same filter, all responses
       const tot = R.data.filter((r) => String(r.cut) === cut);
@@ -747,7 +746,7 @@ window.ST = {
         const ol = svg.append('g').selectAll('g').data(s.filter((d) => d.flag)).join('g').attr('transform', (d) => `translate(${x(d.k)},${y(d.value)})`).attr('class', 'ol-pt');
         const zg = ol.append('g');
         zg.append('circle').attr('r', 11).attr('class', 'ol-halo');
-        zg.append('circle').attr('r', 5).attr('fill', '#b8444f').attr('stroke', '#ffffff').attr('stroke-width', 2);
+        zg.append('circle').attr('r', 5).attr('fill', 'var(--theme-negative)').attr('stroke', 'var(--theme-text)').attr('stroke-width', 2);
         zg.append('animateTransform').attr('attributeName', 'transform').attr('type', 'scale').attr('values', '1;1.5;1').attr('dur', '1.2s').attr('repeatCount', 'indefinite').attr('additive', 'sum');
       });
       const picked = Array.isArray(selP) && selP.length > 0;
@@ -765,7 +764,7 @@ window.ST = {
           const isHist = !k.startsWith('r');
           const lg = svg.append('g').selectAll('g').data(L).join('g').attr('transform', (e) => `translate(${side ? x(k) + 9 : x(k)},${e.yy})`);
           lg.append('text').attr('text-anchor', side ? 'start' : 'middle').attr('fill', (e) => S.color[e.p]).attr('font-size', isHist || side ? fs + 1 : fs).attr('font-weight', isHist || side ? 700 : 600)
-            .attr('paint-order', 'stroke').attr('stroke', '#000000').attr('stroke-width', 3).attr('stroke-linejoin', 'round')
+            .attr('paint-order', 'stroke').attr('stroke', 'var(--theme-surface)').attr('stroke-width', 3).attr('stroke-linejoin', 'round')
             .text((e) => fmtV(e.v));
           if (isHist) lg.append('animateTransform').attr('attributeName', 'transform').attr('type', 'scale').attr('values', '1;1.25;1').attr('dur', '1.6s').attr('repeatCount', 'indefinite').attr('additive', 'sum');
         });
@@ -919,7 +918,7 @@ window.ST = {
       L.forEach((l, i) => { l.ty = i === 0 ? l.yy - 11 : l.yy + 18; });
       for (let i = 1; i < L.length; i++) if (L[i].ty - L[i - 1].ty < 15) L[i].ty = L[i - 1].ty + 15;
       L.forEach((l) => svg.append('text').attr('x', x(r.round)).attr('y', Math.min(l.ty, H - m.b - 4)).attr('text-anchor', 'middle').attr('fill', S.color[l.p])
-        .attr('font-size', l.p === 'Others' ? 11 : 13).attr('font-weight', 700).attr('paint-order', 'stroke').attr('stroke', '#000').attr('stroke-width', 3).text(l.v.toFixed(1) + '%'));
+        .attr('font-size', l.p === 'Others' ? 11 : 13).attr('font-weight', 700).attr('paint-order', 'stroke').attr('stroke', 'var(--theme-surface)').attr('stroke-width', 3).text(l.v.toFixed(1) + '%'));
     });
   }
 
@@ -932,10 +931,10 @@ window.ST = {
       P.forEach((p) => {
         const s = el('div', 'rs-seg'); s.style.width = r[p] + '%'; s.style.background = S.color[p];
         if (r[p] >= 7) s.textContent = Math.round(r[p]) + '%';
-        if (p === 'Others') s.style.color = '#000';
+        if (p === 'Others') s.style.color = 'var(--theme-text)';
         bar.appendChild(s);
       });
-      const ld = el('div', 'rs-hlead', r.n < 20 ? leadTxt(r.lead) + ' *' : leadTxt(r.lead)); ld.style.color = r.lead.by < 0.5 ? '#E8E6E1' : S.color[r.lead.party];
+      const ld = el('div', 'rs-hlead', r.n < 20 ? leadTxt(r.lead) + ' *' : leadTxt(r.lead)); ld.style.color = r.lead.by < 0.5 ? 'var(--theme-text-3)' : S.color[r.lead.party];
       row.append(lab, bar, ld); return row;
     }));
   }
@@ -998,7 +997,7 @@ window.ST = {
           const tr = el('div', 'rs-track'); const b = el('div', 'rs-fill'); b.style.width = Math.min(100, r[hk + p]) + '%'; b.style.background = S.color[p]; tr.append(b);
           line.append(nm, raw, big, tr); c.append(line);
         });
-        const lead = el('div', 'rs-rlead', leadTxt(lr)); lead.style.color = lr.by < 0.5 ? '#fff' : S.color[lr.party];
+        const lead = el('div', 'rs-rlead', leadTxt(lr)); lead.style.color = lr.by < 0.5 ? 'var(--theme-text)' : S.color[lr.party];
         c.append(lead, el('div', 'rs-rraw', `raw sample: ${leadTxt(r.lead_raw)}`));
         return c;
       }));
@@ -1017,7 +1016,7 @@ window.ST = {
         const tr = el('tr', i === 1 ? 'rs-hl' : i === 2 ? 'rs-proj' : '');
         tr.append(el('td', 'seg-name', i === 0 ? r.lbl : ''), el('td', '', i === 0 ? r.dates : ''), el('td', '', i === 0 ? fmtN(r.n) : ''), el('td', '', k));
         P.forEach((p) => { const t = el('td', 'seg-pc', pc(r[pre + p])); if (i) t.style.color = S.color[p]; tr.append(t); });
-        const l = el('td', 'seg-lead', leadTxt(ld)); l.style.color = ld.by < 0.5 ? '#fff' : S.color[ld.party]; tr.append(l);
+        const l = el('td', 'seg-lead', leadTxt(ld)); l.style.color = ld.by < 0.5 ? 'var(--theme-text)' : S.color[ld.party]; tr.append(l);
         return tr;
       })));
     }
@@ -1041,7 +1040,7 @@ window.ST = {
       rt.replaceChildren(...rows.map((r) => {
         const tr = el('tr'); tr.append(el('td', 'seg-name', 'R' + r.round), el('td', '', span(r)), el('td', '', fmtN(cum ? r.cum_n : r.n)));
         P.forEach((p) => { const v = cum ? r['cum_' + SWK + p] : r[SWK + p]; tr.append(el('td', 'seg-pc ' + S.sc(v), S.pp(v))); });
-        const l = cum ? (() => { const o = ['BJP', 'INC', 'JDS'].sort((x, y) => r['cum_' + PK + y] - r['cum_' + PK + x]); return { party: o[0], by: r['cum_' + PK + o[0]] - r['cum_' + PK + o[1]] }; })() : r[LPK]; const ld = el('td', 'seg-lead', l ? leadTxt(l) : ''); if (l) ld.style.color = l.by < 0.5 ? '#fff' : S.color[l.party]; tr.append(ld);
+        const l = cum ? (() => { const o = ['BJP', 'INC', 'JDS'].sort((x, y) => r['cum_' + PK + y] - r['cum_' + PK + x]); return { party: o[0], by: r['cum_' + PK + o[0]] - r['cum_' + PK + o[1]] }; })() : r[LPK]; const ld = el('td', 'seg-lead', l ? leadTxt(l) : ''); if (l) ld.style.color = l.by < 0.5 ? 'var(--theme-text)' : S.color[l.party]; tr.append(ld);
         return tr;
       }));
       document.getElementById('rs-swround-h').textContent = cum ? 'Swing by round — cumulative (pts)' : 'Swing by round (pts)';
@@ -1123,7 +1122,7 @@ window.ST = {
       const sel = document.getElementById('rs-rsel');
       if (st.rsel < 1 || st.rsel > rows.length) st.rsel = rows.length;
       sel.replaceChildren(...rows.map((r) => {
-        const b = el('button', 'pf-btn', `R${r.round} · ${span(r)}`); b.setAttribute('aria-pressed', String(r.round === st.rsel)); b.style.setProperty('--pc', '#9B7BFA');
+        const b = el('button', 'pf-btn', `R${r.round} · ${span(r)}`); b.setAttribute('aria-pressed', String(r.round === st.rsel)); b.style.setProperty('--pc', 'var(--theme-accent)');
         b.addEventListener('click', () => { st.rsel = r.round; render(); }); return b;
       }));
       const r = rows[st.rsel - 1];
@@ -1192,8 +1191,6 @@ window.ST = {
   }
 
   dash.onData(() => render());
-  if (/^#(rescaled|rs-)/.test(location.hash)) setTop('rs');
-  if (location.hash === '#strat') setTimeout(() => setTop('strat'), 0);
 })();
 
 
@@ -1204,8 +1201,8 @@ window.ST = {
   const pc = (v) => (v == null ? '—' : v.toFixed(1) + '%');
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const root = document.getElementById('strat-root');
-  const CC = { 'Other OBC': '#C084FC', SC: '#60A5FA', Muslim: '#34D399', Lingayat: '#F59E0B', Vokkaliga: '#F472B6', ST: '#A3E635', Kuruba: '#FB923C', 'Christian/Others': '#94A3B8', Brahmin: '#FDE047' };
-  const AC = { '18–25': '#3B4766', '26–35': '#4A3B66', '36–45': '#3B6650', '46–60': '#664A3B', '60+': '#663B55' };
+  const CC = { 'Other OBC': 'var(--ka-chart-1)', SC: 'var(--ka-chart-2)', Muslim: 'var(--ka-chart-3)', Lingayat: 'var(--ka-chart-4)', Vokkaliga: 'var(--ka-chart-5)', ST: 'var(--ka-chart-7)', Kuruba: 'var(--ka-chart-4)', 'Christian/Others': 'var(--theme-text-3)', Brahmin: 'var(--ka-chart-8)' };
+  const AC = { '18–25': 'var(--ka-chart-1)', '26–35': 'var(--ka-chart-6)', '36–45': 'var(--ka-chart-3)', '46–60': 'var(--ka-chart-4)', '60+': 'var(--ka-chart-5)' };
   let mode = 'tree';
   let basis = 'all';
   let meth = 'cs';
@@ -1268,29 +1265,29 @@ window.ST = {
     const rootW = Math.min(colAge - colRoot - 18, 112), ageW = Math.min(colLeaf - colAge - 22, 120);
     // links
     g.selectAll('path.lk').data(h.links()).join('path').attr('class', 'lk').attr('fill', 'none')
-      .attr('stroke', (l) => (l.target.depth === 2 ? (CC[l.target.data.name] || '#888') : (l.target.data.ng ? '#666' : AC[l.target.data.name]))).attr('stroke-opacity', (l) => (l.target.depth === 2 ? 0.55 : 0.9))
+      .attr('stroke', (l) => (l.target.depth === 2 ? (CC[l.target.data.name] || 'var(--theme-text-3)') : (l.target.data.ng ? 'var(--theme-text-3)' : AC[l.target.data.name]))).attr('stroke-opacity', (l) => (l.target.depth === 2 ? 0.55 : 0.9))
       .attr('stroke-width', (l) => Math.max(1, Math.min(10, l.target.data.share / (l.target.depth === 1 ? 4 : 1.2))))
       .attr('d', (l) => { const sx = l.source.depth === 0 ? colRoot + rootW : colAge + ageW, sy = l.source.x, tx = xOf(l.target), ty = l.target.x; const mx = (sx + tx) / 2; return `M${sx},${sy}C${mx},${sy} ${mx},${ty} ${tx},${ty}`; });
     // root pill
     const r = h;
     const rg = g.append('g').attr('transform', `translate(${colRoot},${r.x})`);
-    rg.append('rect').attr('x', 0).attr('y', -22).attr('width', rootW).attr('height', 44).attr('rx', 22).attr('fill', '#1A1A1A').attr('stroke', '#E8E6E1').attr('stroke-width', 1.5);
-    rg.append('text').attr('x', rootW / 2).attr('y', -3).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', 800).attr('fill', '#fff').text(data.name);
-    rg.append('text').attr('x', rootW / 2).attr('y', 13).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#E8E6E1').text(data.sub);
+    rg.append('rect').attr('x', 0).attr('y', -22).attr('width', rootW).attr('height', 44).attr('rx', 22).attr('fill', 'var(--theme-surface-2)').attr('stroke', 'var(--theme-text-3)').attr('stroke-width', 1.5);
+    rg.append('text').attr('x', rootW / 2).attr('y', -3).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', 800).attr('fill', 'var(--theme-text)').text(data.name);
+    rg.append('text').attr('x', rootW / 2).attr('y', 13).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--theme-text-3)').text(data.sub);
     // age pills
     const ag = g.selectAll('g.ag').data(h.children).join('g').attr('class', 'ag').attr('transform', (d) => `translate(${colAge},${d.x})`).style('cursor', 'pointer')
       .on('click', (ev, d) => { if (d.data.ng) openNG = !openNG; else if (folded.has(d.data.name)) folded.delete(d.data.name); else folded.add(d.data.name); render(); })
       .on('mousemove', (ev, d) => tip.show(ev, [d.data.ng ? 'Age not given' : `Age ${d.data.name}`, `${d.data.share.toFixed(1)}% of ${pop ? 'voters' : 'all our answers'}`, pop ? `${pc(D.age_share[d.data.name])} of electors` : `${d.data.n} answers`, d.data.folded ? 'Tap to open communities' : 'Tap to fold']))
       .on('mouseleave', () => tip.hide());
-    ag.append('rect').attr('x', 0).attr('y', -17).attr('width', ageW).attr('height', 34).attr('rx', 17).attr('fill', (d) => (d.data.ng ? '#2A2A2A' : AC[d.data.name])).attr('stroke-dasharray', (d) => (d.data.ng ? '4 3' : null)).attr('stroke', '#fff').attr('stroke-opacity', 0.5);
-    ag.append('text').attr('x', ageW / 2).attr('y', -2).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', 800).attr('fill', '#fff').text((d) => `${d.data.ng ? 'Not given' : d.data.name}${d.data.folded ? ' ▸' : ''}`);
-    ag.append('text').attr('x', ageW / 2).attr('y', 12).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#F5C542').attr('font-weight', 700).text((d) => (pop ? `${d.data.share.toFixed(1)}%` : `${d.data.share.toFixed(1)}% · ${d.data.n}`));
+    ag.append('rect').attr('x', 0).attr('y', -17).attr('width', ageW).attr('height', 34).attr('rx', 17).attr('fill', (d) => (d.data.ng ? 'var(--theme-surface-3)' : AC[d.data.name])).attr('stroke-dasharray', (d) => (d.data.ng ? '4 3' : null)).attr('stroke', 'var(--theme-text)').attr('stroke-opacity', 0.5);
+    ag.append('text').attr('x', ageW / 2).attr('y', -2).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', 800).attr('fill', 'var(--theme-text)').text((d) => `${d.data.ng ? 'Not given' : d.data.name}${d.data.folded ? ' ▸' : ''}`);
+    ag.append('text').attr('x', ageW / 2).attr('y', 12).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--theme-warning)').attr('font-weight', 700).text((d) => (pop ? `${d.data.share.toFixed(1)}%` : `${d.data.share.toFixed(1)}% · ${d.data.n}`));
     // leaves
     const lf = g.selectAll('g.lf').data(h.leaves().filter((d) => d.depth === 2)).join('g').attr('class', 'lf').attr('transform', (d) => `translate(${colLeaf},${d.x})`)
       .on('mousemove', (ev, d) => { if (d.data.ng) { tip.show(ev, [`Age not given · ${d.data.name}`, `${d.data.n} answers (${d.data.share.toFixed(1)}% of all)`, 'Not placed in an age stratum; counts in the community average only']); return; } const x = d.data.cell; tip.show(ev, [`${x.a} · ${x.c}`, `Population ${pc(x.pop)} · our answers ${pc(x.s)} (${x.n})`, `${d.data.inAge.toFixed(0)}% of this age group in ${pop ? 'population' : 'our answers'}`, `Vote: BJP ${pc(x.pool_BJP)} · Congress ${pc(x.pool_INC)} · JD(S) ${pc(x.pool_JDS)}`]); })
       .on('mouseleave', () => tip.hide());
-    lf.append('circle').attr('r', (d) => Math.max(3, Math.min(8, 2.5 + d.data.share / 1.2))).attr('fill', (d) => CC[d.data.name] || '#888').attr('fill-opacity', (d) => (!pop && (d.data.ng || d.data.n < 5) ? 0.45 : 1));
-    lf.append('text').attr('x', 11).attr('y', 4).attr('font-size', 11).attr('fill', (d) => (!pop && d.data.n === 0 ? '#777' : '#E8E6E1'))
+    lf.append('circle').attr('r', (d) => Math.max(3, Math.min(8, 2.5 + d.data.share / 1.2))).attr('fill', (d) => CC[d.data.name] || 'var(--theme-text-3)').attr('fill-opacity', (d) => (!pop && (d.data.ng || d.data.n < 5) ? 0.45 : 1));
+    lf.append('text').attr('x', 11).attr('y', 4).attr('font-size', 11).attr('fill', (d) => (!pop && d.data.n === 0 ? 'var(--theme-text-3)' : 'var(--theme-text-3)'))
       .text((d) => { const nm = W < 520 ? ({ 'Other OBC': 'OBC', 'Christian/Others': 'Chr/Oth', Vokkaliga: 'Vokkaliga', Lingayat: 'Lingayat' }[d.data.name] || d.data.name) : d.data.name; return pop ? `${nm} ${d.data.inAge.toFixed(1)}%` : `${nm} ${d.data.inAge.toFixed(1)}% (${d.data.n})`; });
     if (totalLabel) wrap.append(el('p', 'st-note', totalLabel));
   }
@@ -1313,9 +1310,9 @@ window.ST = {
       })
       .on('mouseleave', () => tip.hide());
     g.filter((d) => d.x1 - d.x0 > (d.depth === 1 ? 46 : 30)).append('text').attr('x', 4).attr('y', (d) => (d.depth === 1 ? 18 : 16)).attr('font-size', (d) => (d.depth === 1 ? 13 : 11)).attr('font-weight', 700)
-      .attr('fill', (d) => (d.depth === 1 ? '#fff' : '#000')).attr('pointer-events', 'none')
+      .attr('fill', (d) => (d.depth === 1 ? 'var(--theme-text)' : 'var(--theme-surface)')).attr('pointer-events', 'none')
       .text((d) => { const w = d.x1 - d.x0; const s = (100 * d.value / h.value).toFixed(1) + '%'; if (d.depth === 1) return w > 110 ? `${d.data.name} · ${s}` : d.data.name; const nm = { 'Other OBC': 'OBC', 'Christian/Others': 'Chr', Vokkaliga: 'Vok', Lingayat: 'Lin', Muslim: 'Mus', Kuruba: 'Kur', Brahmin: 'Bra' }[d.data.name] || d.data.name; return w > 70 ? `${nm} ${s}` : nm; });
-    g.filter((d) => d.depth === 2 && d.x1 - d.x0 > 30 && d.y1 - d.y0 > 40).append('text').attr('x', 4).attr('y', 32).attr('font-size', 11).attr('fill', '#000').attr('pointer-events', 'none')
+    g.filter((d) => d.depth === 2 && d.x1 - d.x0 > 30 && d.y1 - d.y0 > 40).append('text').attr('x', 4).attr('y', 32).attr('font-size', 11).attr('fill', 'var(--theme-surface)').attr('pointer-events', 'none')
       .text((d) => (100 * d.value / h.value).toFixed(1) + '%');
     if (total) wrap.append(el('p', 'st-note', total));
   }
@@ -1329,7 +1326,7 @@ window.ST = {
     const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `${-R} ${-R} ${W} ${W}`);
     const tip = tipFor(box);
     svg.selectAll('path').data(h.descendants().filter((d) => d.depth > 0)).join('path').attr('d', arc)
-      .attr('fill', (d) => (d.depth === 1 ? AC[d.data.name] : CC[d.data.name])).attr('stroke', '#000').attr('stroke-width', 0.5)
+      .attr('fill', (d) => (d.depth === 1 ? AC[d.data.name] : CC[d.data.name])).attr('stroke', 'var(--theme-surface)').attr('stroke-width', 0.5)
       .on('mousemove', (ev, d) => {
         const share = (100 * d.value / h.value);
         if (d.depth === 1) tip.show(ev, [`Age ${d.data.name}`, `${share.toFixed(1)}%`]);
@@ -1338,9 +1335,9 @@ window.ST = {
       .on('mouseleave', () => tip.hide());
     svg.selectAll('text.al').data(h.children.filter((d) => d.x1 - d.x0 > 0.22)).join('text').attr('class', 'al')
       .attr('transform', (d) => { const a = (d.x0 + d.x1) / 2, r = R * 0.43; return `translate(${Math.sin(a) * r},${-Math.cos(a) * r})`; })
-      .attr('text-anchor', 'middle').attr('font-size', 11).attr('font-weight', 700).attr('fill', '#fff').attr('pointer-events', 'none')
+      .attr('text-anchor', 'middle').attr('font-size', 11).attr('font-weight', 700).attr('fill', 'var(--theme-text)').attr('pointer-events', 'none')
       .text((d) => `${d.data.name} ${(100 * d.value / h.value).toFixed(0)}%`);
-    svg.append('text').attr('text-anchor', 'middle').attr('y', 5).attr('font-size', 13).attr('font-weight', 800).attr('fill', '#fff').text(title.split(' ')[0]);
+    svg.append('text').attr('text-anchor', 'middle').attr('y', 5).attr('font-size', 13).attr('font-weight', 800).attr('fill', 'var(--theme-text)').text(title.split(' ')[0]);
     if (total) wrap.append(el('p', 'st-note', total));
   }
 
@@ -1350,7 +1347,7 @@ window.ST = {
       const lab = el('div', 'rs-hlab'); lab.append(el('span', '', r.g), el('small', '', labFn(r)));
       const bar = el('div', 'rs-hbar');
       P.forEach((p) => { const s = el('div', 'rs-seg'); s.style.width = r[p] + '%'; s.style.background = S.color[p]; if (r[p] >= 7) s.textContent = Math.round(r[p]) + '%'; bar.append(s); });
-      const l = leadOf(r); const ld = el('div', 'rs-hlead', leadTxt(l)); ld.style.color = l.by < 0.5 ? '#fff' : S.color[l.party];
+      const l = leadOf(r); const ld = el('div', 'rs-hlead', leadTxt(l)); ld.style.color = l.by < 0.5 ? 'var(--theme-text)' : S.color[l.party];
       row.append(lab, bar, ld); return row;
     }));
   }
@@ -1433,7 +1430,7 @@ window.ST = {
 
     // CM adjusted
     if (D.cm_cs) {
-      const C = D.cm_cs, K = C.cms.filter((k) => C.rawc[k] > 1), col = (k) => S.cmColor[k] || '#ccc';
+      const C = D.cm_cs, K = C.cms.filter((k) => C.rawc[k] > 1), col = (k) => S.cmColor[k] || 'var(--theme-text-3)';
       const top = K.slice().sort((a, b) => C.rs[b] - C.rs[a]);
       const v = C.byc.find((r) => r.g === 'Vokkaliga');
       document.getElementById('sf-cm-note').textContent = `Raw survey: ${fmtN(C.n_cm)} answers, but ${pc(100 * v.n / C.ncs)} of them are Vokkaliga (real voter share ${pc(v.pop)}), so the raw figure leans to Kumaraswamy. Here every community is taken at its real voter %: ${fmtN(C.N)} answers per draw (all ${C.take[C.bind]} ${C.bind} answers used, others picked at random), repeated ${C.draws} times. ${top[0]} stays first at ${pc(C.rs[top[0]])} (first in ${Math.round(C.lead_share[top[0]] || 0)}% of draws), then ${top[1]} ${pc(C.rs[top[1]])}, ${top[2]} ${pc(C.rs[top[2]])}, ${top[3]} ${pc(C.rs[top[3]])}.`;
@@ -1446,7 +1443,7 @@ window.ST = {
       document.getElementById('sf-cmbars').replaceChildren(...[['Raw survey', C.raw, `${fmtN(C.n_cm)} answers`], ['At population %', C.rs, `${fmtN(C.N)} per draw`]].map(([g, o, sub]) => {
         const row = el('div', 'rs-hrow'); const lab = el('div', 'rs-hlab'); lab.append(el('span', '', g), el('small', '', sub));
         const bar = el('div', 'rs-hbar');
-        top.forEach((k) => { const s = el('div', 'rs-seg'); s.style.width = o[k] + '%'; s.style.background = col(k); s.style.color = '#111'; if (o[k] >= 7) s.textContent = Math.round(o[k]) + '%'; s.title = `${k} ${pc(o[k])}`; bar.append(s); });
+        top.forEach((k) => { const s = el('div', 'rs-seg'); s.style.width = o[k] + '%'; s.style.background = col(k); s.style.color = 'var(--theme-text)'; if (o[k] >= 7) s.textContent = Math.round(o[k]) + '%'; s.title = `${k} ${pc(o[k])}`; bar.append(s); });
         const ld = el('div', 'rs-hlead', top[0].split(' ').pop()); ld.style.color = col(top[0]);
         row.append(lab, bar, ld); return row;
       }));
@@ -1508,7 +1505,7 @@ window.ST = {
       const tr = el('tr', r.g === hiG ? 'rs-proj' : r.g === 'Stratified share' ? 'rs-hl' : '');
       tr.append(el('td', 'seg-name', r.g), el('td', '', r.sub));
       P.forEach((p) => { const td = el('td', 'seg-pc', pc(r[p])); td.style.color = S.color[p]; tr.append(td); });
-      const l = leadOf(r); const ld = el('td', 'seg-lead', leadTxt(l)); ld.style.color = l.by < 0.5 ? '#fff' : S.color[l.party]; tr.append(ld);
+      const l = leadOf(r); const ld = el('td', 'seg-lead', leadTxt(l)); ld.style.color = l.by < 0.5 ? 'var(--theme-text)' : S.color[l.party]; tr.append(ld);
       return tr;
     }));
     document.getElementById('sf-note').textContent = `Stratified recall of the 2023 vote: BJP ${pc(D.strat23.BJP)}, Congress ${pc(D.strat23.INC)}, JD(S) ${pc(D.strat23.JDS)} — against the real 36.0 / 42.9 / 13.3. The sample still leans BJP inside each stratum, so the stratified share overstates BJP; the projection uses only the change since 2023. ${D.filled} of ${D.cells_total} strata have answers (${D.thin} with fewer than 5). Effective sample ≈ ${fmtN(Math.round(D.neff))}, margin of error ±${D.moe.toFixed(1)}%.`;
@@ -1574,7 +1571,6 @@ window.ST = {
     root.dataset.view = v; // show the page first so its charts measure their real width when redrawn
     dash.setParams(p); dash.setLink(t.id);
   }));
-  if (/^#view-(live|data)$/.test(location.hash)) { root.dataset.view = location.hash.slice(6); dash.setParams({ view: location.hash.slice(6) }); }
   dash.onData(() => {
     const v = String(dash.params().view || 'data');
     root.dataset.view = v;

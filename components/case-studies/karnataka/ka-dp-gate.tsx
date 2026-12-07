@@ -60,15 +60,15 @@ export default function KaDpGate({ onUnlock }: { onUnlock: () => void }) {
         role="dialog"
         aria-labelledby="ka-dp-title"
         aria-describedby="ka-dp-desc"
-        className="ka-dp-gate relative z-10 w-full max-w-[360px] rounded-[20px] border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)]/88 p-5 shadow-[0_24px_70px_rgba(0,0,0,0.18)] backdrop-blur-[18px]"
+        className="ka-dp-gate relative w-full max-w-[360px] rounded-2xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] p-5 shadow-[0_24px_60px_-24px_rgba(0,0,0,.35)]"
       >
-        <div className="ka-dp-lock-tile mx-auto grid size-[52px] place-items-center rounded-[16px] text-white">
+        <div className="mx-auto grid size-[52px] place-items-center rounded-[14px] bg-[color:var(--theme-accent)] text-[color:var(--theme-surface)]">
           <LockKeyhole className="size-6" aria-hidden />
         </div>
-        <h2 id="ka-dp-title" className="mt-3 text-center font-display text-[24px] font-semibold tracking-[-0.02em] text-[color:var(--theme-text)]">Dissemination Plan</h2>
+        <h2 id="ka-dp-title" className="mt-3 text-center text-[22px] font-semibold tracking-[-0.01em] text-[color:var(--theme-text)]">Dissemination Plan</h2>
         <p id="ka-dp-desc" className="mt-1 text-center text-[13px] text-[color:var(--theme-text-3)]">Enter password to access</p>
         <OtpInput
-          className="mt-4"
+          className="ka-dp-otp mt-4"
           value={code}
           onChange={(next) => { setCode(next); setError(""); }}
           onComplete={(next) => { void verify(next); }}
@@ -83,14 +83,14 @@ export default function KaDpGate({ onUnlock }: { onUnlock: () => void }) {
           type="button"
           onClick={() => { void verify(); }}
           disabled={unlocking}
-          className="ka-dp-go mt-3 flex min-h-11 w-full items-center justify-center rounded-xl text-[14px] font-semibold text-white disabled:opacity-70"
+          className="mt-3 flex min-h-11 w-full items-center justify-center rounded-xl bg-[color:var(--theme-selected)] text-[14px] font-semibold text-[color:var(--theme-selected-ink)] transition-opacity hover:opacity-90 disabled:opacity-70"
         >
           Go
         </button>
       </div>
       {splash && (
         <div className="ka-dp-splash fixed inset-0 z-[var(--z-loader)] grid place-items-center bg-[color:var(--theme-bg)]/78 backdrop-blur-[6px]" aria-hidden>
-          <span className="ka-dp-sweep absolute size-[220px] rounded-full border-[3px] border-[#3b82f6]" />
+          <span className="ka-dp-sweep absolute size-[220px] rounded-full border-[3px] border-[color:var(--theme-accent)]" />
           <span className="ka-dp-mark relative grid place-items-center">
             <span className="logo-light contents">
               {/* eslint-disable-next-line @next/next/no-img-element */}

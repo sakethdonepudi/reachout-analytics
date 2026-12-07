@@ -574,13 +574,20 @@ export default function TnSurveyDashboard({
                 </span>
               </div>
             )}
+            {config.slug === "karnataka" && (
+              <Link href="/case-studies" className="tap-44 inline-flex min-h-11 shrink-0 items-center">
+                <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] px-3 text-[12.5px] text-[color:var(--theme-text-3)] transition-colors hover:border-[color:var(--theme-text)] hover:text-[color:var(--theme-text)]">
+                  <ArrowLeft className="size-3.5" /><span className="hidden sm:inline">Back to Projects & Predictions</span><span className="sm:hidden">Back</span>
+                </span>
+              </Link>
+            )}
           </div>
           <div className="order-1 flex w-full flex-wrap items-center gap-2 min-[900px]:order-2 min-[900px]:ml-auto min-[900px]:w-auto">
-            <Link href="/case-studies" className="tap-44 inline-flex min-h-11 shrink-0 items-center">
+            {config.slug !== "karnataka" && <Link href="/case-studies" className="tap-44 inline-flex min-h-11 shrink-0 items-center">
               <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] px-3 text-[12.5px] text-[color:var(--theme-text-3)] transition-colors hover:border-[color:var(--theme-text)] hover:text-[color:var(--theme-text)]">
                 <ArrowLeft className="size-3.5" /><span className="hidden sm:inline">Back to Projects & Predictions</span><span className="sm:hidden">Back</span>
               </span>
-            </Link>
+            </Link>}
             {!config.neutralHeader && <p className="text-[15px] font-medium tabular-nums text-[color:var(--theme-text-2)]">{int(model.n_total)} responses</p>}
             {owner && (
               <button type="button" onClick={() => void download()} disabled={downloading} className="inline-flex min-h-11! items-center gap-1.5 rounded-full border border-[color:var(--theme-text)] px-4 text-[13px] font-semibold text-[color:var(--theme-text)] hover:bg-[color:var(--theme-text)] hover:text-[color:var(--theme-surface)] disabled:opacity-50">
@@ -590,6 +597,55 @@ export default function TnSurveyDashboard({
           </div>
         </header>
 
+        {config.slug === "karnataka" ? (
+          <div className="ka-rail mt-4">
+            <div className="ka-rail-primary">
+              {(() => {
+                const card = model.cards.find((item) => item.key === "rd");
+                if (!card) return null;
+                return (
+                  <button type="button" data-period-card="rd" aria-pressed={view === "rd"} onMouseEnter={() => prefetch("rd", postPollDefault)} onClick={() => { setDistrict(null); setAcNo(null); navigate({ view: "rd", slot: postPollDefault, profile: "", filter: null }); revealActive(); }}
+                    className="tn-period-card group relative flex min-h-[104px] w-full flex-col px-4 py-[14px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--theme-surface)]">
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <p className="min-w-0 text-[17px] font-bold leading-tight text-[color:var(--theme-text)]">Dissemination Plan</p>
+                      <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[color:var(--theme-positive)]"><span className="relative grid size-2 place-items-center"><span aria-hidden className="live-ping live-anim absolute inset-0 rounded-full border border-[color:var(--live-green)]" /><span aria-hidden className="size-1.5 rounded-full bg-[color:var(--live-green)]" /></span>Live</span>
+                    </div>
+                    {shareLine(card.expected)}
+                    {card.seats ? seatLine(card.seats) : null}
+                  </button>
+                );
+              })()}
+              <div className={cn("ka-month-chips", kaDpLocked && "pointer-events-none select-none blur-[3px] opacity-75")} role="group" aria-label="Dissemination months" aria-hidden={kaDpLocked || undefined} inert={kaDpLocked ? true : undefined}>
+                {topMonthCards.map((item) => {
+                  const selected = view === "rd" && (slot.key === item.key || slot.monthKey === item.key);
+                  return (
+                    <button key={`month-${item.key}`} type="button" data-month-card data-slot-active={selected ? "true" : undefined} aria-pressed={selected} disabled={kaDpLocked} tabIndex={kaDpLocked ? -1 : undefined} onMouseEnter={() => prefetch(periodKey, item.key)} onClick={() => { setDistrict(null); setAcNo(null); navigate({ slot: item.key, profile: "" }); }}
+                      className={cn("ka-month-chip", selected && "ka-month-chip-selected")}>
+                      {item.buttonLabel}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <button type="button" data-live-card aria-pressed={view === "live"} onClick={() => { setDistrict(null); setAcNo(null); navigate({ view: "live", slot: "all", profile: "", filter: null }); }}
+              className="tn-period-card group relative flex min-h-[104px] w-full flex-col px-4 py-[14px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--theme-surface)]">
+              <div className="flex w-full items-center justify-between gap-2">
+                <p className="min-w-0 text-[17px] font-bold leading-tight text-[color:var(--theme-text)]">KA Live Tracker</p>
+                <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[color:var(--theme-negative)]"><span className="relative grid size-2 place-items-center"><span aria-hidden className="live-ping live-anim absolute inset-0 rounded-full border border-[color:var(--theme-negative)]" /><span aria-hidden className="size-1.5 rounded-full bg-[color:var(--theme-negative)]" /></span>Live</span>
+              </div>
+              <p className="mt-1.5 text-[13.5px] font-medium text-[color:var(--theme-text-3)]">Rounds, history and stratified</p>
+            </button>
+            {locks.social === "locked" ? (
+              <LockedCard title={config.socialCardTitle ?? "Social Media Dissemination"} subtitle="Reach & engagement" detail={lockDetail("social-card")} icons={<SocialCluster iconSize={22} tileSize={24} columns={2} />} />
+            ) : (
+              <button type="button" aria-pressed={view === "social"} data-social-card className="tn-period-card group relative flex min-h-[104px] w-full flex-col px-4 py-[14px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--theme-surface)]" onMouseEnter={() => prefetchSocial()} onPointerDown={() => prefetchSocial()} onFocus={() => prefetchSocial()} onClick={() => openSocial()}>
+                <p data-social-title className="flex min-w-0 items-center text-[17px] font-bold leading-tight text-[color:var(--theme-text)]">{config.socialCardTitle ?? "Social Media Dissemination"}</p>
+                <span data-social-icons className="mt-1.5 flex items-center"><SocialCluster iconSize={22} tileSize={24} columns={2} /></span>
+                <p data-social-subtitle className="mt-1 text-[12.5px] font-medium text-[color:var(--theme-text-3)]">Reach & engagement</p>
+              </button>
+            )}
+          </div>
+        ) : (
         <div className={cn("period-rail no-scrollbar -mx-4 mt-4 flex snap-x items-stretch gap-3 overflow-x-auto px-4 pb-1 min-[640px]:mx-0 min-[640px]:grid min-[640px]:grid-cols-2 min-[640px]:overflow-visible min-[640px]:px-0", desktopGrid)}>
           {model.cards.map((card) => {
             const selected = !config.singleTabBar && view === card.key;
@@ -654,6 +710,7 @@ export default function TnSurveyDashboard({
             </button>
           )}
         </div>
+        )}
 
 
         {config.slug === "karnataka" && view === "rd" && slots.some((item) => item.subKey && item.monthKey === slot.monthKey) && (
@@ -880,7 +937,7 @@ export default function TnSurveyDashboard({
           </>
           </div>
           {kaDpLocked && (
-            <div className="absolute inset-x-0 top-3 z-20 flex justify-center px-3">
+            <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center overflow-y-auto bg-[color:var(--theme-bg)]/55 px-4 py-8 backdrop-blur-[3px]">
               <KaDpGate onUnlock={() => setKaDpUnlocked(true)} />
             </div>
           )}
