@@ -2184,9 +2184,9 @@ html { scroll-padding-top: 96px; }
   border: 1px solid var(--theme-border);
   border-radius: 14px;
   background: var(--theme-surface);
-  transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+  transition: border-color 120ms ease, background-color 120ms ease, box-shadow 1100ms ease;
 }
-.tn-period-card:hover:not([aria-pressed="true"]) { border-color: var(--theme-border-strong); }
+.tn-period-card:hover:not([aria-pressed="true"]) { border-color: var(--theme-border-strong); box-shadow: 0 0 0 1px color-mix(in srgb, var(--theme-text) 10%, transparent), 0 12px 28px -24px rgba(0,0,0,.45); }
 .tn-period-card[aria-pressed="true"] {
   border-width: 1.5px;
   border-color: var(--theme-text);
@@ -2922,3 +2922,69 @@ html[data-tab-hidden="true"] .lock-sweep::after { animation-play-state: paused !
 .otp-input[aria-invalid="true"] { border-color: var(--danger) !important; color: var(--danger); }
 .otp-input[aria-invalid="true"]:focus { outline-color: var(--danger); }
 .otp-input[data-success="true"] { border-color: var(--success) !important; color: var(--success); }
+
+/* ---------------------------------------------------- KA dissemination lock */
+.ka-dp-lock-tile {
+  position: relative;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8 65%, #1e40af);
+  box-shadow: 0 12px 30px -12px rgba(29, 78, 216, 0.65);
+}
+.ka-dp-lock-tile::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 22px;
+  border: 2px solid rgba(59, 130, 246, 0.35);
+  animation: ka-dp-ring 3s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes ka-dp-ring { 0% { transform: scale(.82); opacity: .8; } 70%, 100% { transform: scale(1.45); opacity: 0; } }
+.ka-dp-gate .otp-input { height: 52px; }
+.ka-dp-go { background: linear-gradient(135deg, #3b82f6, #1d4ed8); box-shadow: 0 10px 24px -14px rgba(29, 78, 216, 0.8); }
+.ka-dp-gate { animation: ka-dp-panel 300ms ease-out both; }
+@keyframes ka-dp-panel { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+.ka-dp-splash { animation: ka-dp-fade 950ms ease-in-out both; }
+.ka-dp-splash .ka-dp-mark { animation: ka-dp-mark 950ms cubic-bezier(.2,.8,.2,1) both; }
+.ka-dp-splash .ka-dp-sweep { animation: ka-dp-sweep 950ms ease-out both; }
+@keyframes ka-dp-fade { 0%, 72% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ka-dp-mark { 0% { opacity: 0; transform: scale(.82); } 30% { opacity: 1; transform: scale(1); } 78% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.04); } }
+@keyframes ka-dp-sweep { 0% { opacity: .85; transform: scale(.55); } 100% { opacity: 0; transform: scale(2.4); } }
+
+/* ------------------------------------------------------------ KA tracker FX */
+.tracker-bar-grow { transform-origin: left center; animation: tracker-bar-grow 520ms ease-out both; }
+@keyframes tracker-bar-grow { from { transform: scaleX(.05); opacity: .4; } to { transform: scaleX(1); opacity: 1; } }
+.tracker-line-draw { stroke-dasharray: 1600; stroke-dashoffset: 1600; animation: tracker-line 600ms ease-out forwards; }
+@keyframes tracker-line { to { stroke-dashoffset: 0; } }
+.tracker-outlier-halo { animation: tracker-halo 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes tracker-halo { 0%, 100% { opacity: .12; transform: scale(.9); } 50% { opacity: .36; transform: scale(1.35); } }
+
+html[data-tab-hidden="true"] .ka-dp-lock-tile::after,
+html[data-tab-hidden="true"] .tracker-outlier-halo,
+html[data-tab-hidden="true"] .tracker-line-draw,
+html[data-tab-hidden="true"] .tracker-bar-grow,
+html[data-tab-hidden="true"] .ka-dp-splash,
+html[data-tab-hidden="true"] .ka-dp-splash .ka-dp-mark,
+html[data-tab-hidden="true"] .ka-dp-splash .ka-dp-sweep { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ka-dp-lock-tile::after, .tracker-outlier-halo, .tracker-line-draw, .tracker-bar-grow { animation: none !important; }
+  .ka-dp-gate { animation: none !important; }
+  .ka-dp-splash, .ka-dp-splash .ka-dp-mark, .ka-dp-splash .ka-dp-sweep { animation-duration: 150ms !important; }
+}
+
+
+.tracker-row-flash > * { animation: tracker-row-flash 1.8s ease-out both; }
+@keyframes tracker-row-flash {
+  0% { box-shadow: inset 0 2px 0 var(--flash-color), inset 0 -2px 0 var(--flash-color); }
+  100% { box-shadow: inset 0 0 0 transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .tracker-row-flash > * { animation: none !important; } }
+html[data-tab-hidden="true"] .tracker-row-flash > * { animation-play-state: paused !important; }
+
+/* Soft hover glow on tabs and toggles, matching the rail cards. */
+[aria-label="KA Live Tracker tabs"] button,
+.case-chip { transition: border-color 120ms ease, box-shadow 1100ms ease, background-color 120ms ease; }
+[aria-label="KA Live Tracker tabs"] button:hover:not([aria-selected="true"]),
+.case-chip:hover:not([aria-pressed="true"]) {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--theme-text) 10%, transparent), 0 10px 24px -22px rgba(0,0,0,.45);
+}

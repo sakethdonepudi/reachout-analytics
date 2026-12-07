@@ -102,8 +102,8 @@ check("the live header has no subline or count-up", () => {
   const source = readFileSync("components/case-studies/tamil-nadu/live-header.tsx", "utf8");
   assert.ok(!/live-subline|unique responses|with a 2028 vote|useCountUp|live-shimmer|live-number/.test(source));
 });
-check("Opinion poll opens the newest data month", () => {
-  assert.match(dashboardSource, /config\.singleTabBar && card\.key === "rd" \? "Opinion poll"/);
+check("KA shows Dissemination Plan and TG keeps Opinion poll", () => {
+  assert.match(dashboardSource, /config\.slug === "karnataka" \? "Dissemination Plan" : "Opinion poll"/);
   assert.match(dashboardSource, /slot: card\.key === "rd" \? postPollDefault/);
   assert.match(dashboardSource, /const postPollDefault = latestMonthFromSlots/);
 });
@@ -115,8 +115,8 @@ check("the KA summary follows Seats by region", () => {
 
 console.log("\n3. Client models from the real files");
 const files = [
-  { state: "karnataka" as const, env: "SURVEY_KA_HTML", config: KA_CONFIG, summary: true },
-  { state: "telangana" as const, env: "SURVEY_TG_HTML", config: TG_CONFIG, summary: false },
+  { state: "karnataka" as const, env: "SURVEY_KA_HTML", config: KA_CONFIG, summary: true, latest: "2026-12", rail: ["all", "2026-10", "2026-11", "2026-12"] },
+  { state: "telangana" as const, env: "SURVEY_TG_HTML", config: TG_CONFIG, summary: false, latest: "2026-11", rail: ["all", "2026-10", "2026-11"] },
 ];
 for (const item of files) {
   const path = process.env[item.env];
@@ -128,11 +128,11 @@ for (const item of files) {
   const latest = latestMonthFromData(data, "rd", false);
   const model = item.state === "karnataka" ? kaClientModel(data, "rd", latest) : tgClientModel(data, "rd", latest);
   check(`${item.state}: default slot is the newest month`, () => {
-    assert.equal(latest, "2026-11");
+    assert.equal(latest, item.latest);
     assert.equal(model.slots.rd.some((slot) => slot.key === latest), true);
   });
-  check(`${item.state}: tab rail has All months, both months and social last`, () => {
-    assert.deepEqual(model.slots.rd.filter((slot) => !slot.subKey).map((slot) => slot.key), ["all", "2026-10", "2026-11"]);
+  check(`${item.state}: tab rail has All months, every month and social last`, () => {
+    assert.deepEqual(model.slots.rd.filter((slot) => !slot.subKey).map((slot) => slot.key), item.rail);
     assert.equal(item.config.singleTabBar, true);
   });
   check(`${item.state}: client model has no client-party, map or private fields`, () => {
@@ -147,7 +147,7 @@ for (const item of files) {
   if (item.summary) {
     check("KA summary keeps the HTML-only past-vote rows", () => {
       const summary = (model.meta?.summary ?? {}) as { latestEntry?: string; pastVote?: Record<string, unknown> };
-      assert.equal(summary.latestEntry, "28 Nov at 06:17");
+      assert.equal(summary.latestEntry, "5 Dec at 15:57");
       assert.ok(summary.pastVote?.["2026-11"]);
       assert.ok(summary.pastVote?.["2026-10"]);
     });

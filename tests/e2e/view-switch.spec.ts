@@ -20,6 +20,7 @@ async function run() {
   const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true });
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   await context.addCookies([{ name: "ro_session", value: cookie(".context/ka-cookie.txt"), url: BASE, httpOnly: true, sameSite: "Strict" }]);
+  await context.addInitScript(() => { try { sessionStorage.setItem("ka-dp-ok", "1"); } catch { /* ignore */ } });
   const page = await context.newPage();
 
   async function snapshot() {
@@ -55,6 +56,25 @@ async function run() {
   await switchAndCheck("TN opinion to exit", "/case-studies/tamil-nadu?view=op", '[data-period-card="ex"]');
   await switchAndCheck("KA month card", "/case-studies/karnataka?view=rd&slot=all", "[data-month-card]");
   await switchAndCheck("TG month card", "/case-studies/telangana?view=rd&slot=all", "[data-month-card]");
+
+  const liveContext = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  await liveContext.addCookies([{ name: "ro_session", value: cookie(".context/ka-cookie.txt"), url: BASE, httpOnly: true, sameSite: "Strict" }]);
+  await liveContext.addInitScript(() => { try { sessionStorage.setItem("ka-dp-ok", "1"); } catch { /* ignore */ } });
+  const livePage = await liveContext.newPage();
+  await livePage.goto(`${BASE}/case-studies/karnataka?view=rd&slot=2026-12`, { waitUntil: "domcontentloaded" });
+  await livePage.waitForTimeout(1400);
+  const liveBefore = await livePage.evaluate(() => ({ nav: performance.getEntriesByType("navigation").length, scrollY: window.scrollY, rowTop: document.querySelector(".period-rail")?.getBoundingClientRect().top ?? null }));
+  const started = Date.now();
+  await livePage.locator("[data-live-card]").click();
+  await livePage.waitForTimeout(200);
+  await livePage.locator("[data-social-card]").click();
+  await livePage.waitForTimeout(200);
+  await livePage.locator('[data-period-card="rd"]').click();
+  await livePage.waitForTimeout(200);
+  const liveAfter = await livePage.evaluate(() => ({ nav: performance.getEntriesByType("navigation").length, scrollY: window.scrollY, rowTop: document.querySelector(".period-rail")?.getBoundingClientRect().top ?? null }));
+  ok("KA Live Tracker and Social switch client-side", Date.now() - started < 1200 && liveBefore.nav === 1 && liveAfter.nav === 1);
+  ok("KA Live and Social switches do not jump", liveBefore.scrollY === liveAfter.scrollY && liveBefore.rowTop === liveAfter.rowTop);
+  await liveContext.close();
 
   await browser.close();
   console.log(`\n${pass} passed, ${fail} failed`);

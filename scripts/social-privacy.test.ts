@@ -175,6 +175,12 @@ const data = {
     assert.ok(!/₹|\bINR\b|\bRs\.?\b|\bspend\b|\bcost\b|\bCPM\b|\bCPC\b/i.test(kaText));
     assert.ok(!/\d{12,20}/.test(kaText));
   });
+  const kaOwner = await kaSocialOverview(kaData, true);
+  check("KA owner social keeps account detail but no money", () => {
+    const text = JSON.stringify(kaOwner);
+    assert.ok(text.includes("Karnataka survey campaign"));
+    assert.ok(!/₹|\bINR\b|\bRs\.?\b|\bspend\b|\bcost\b|\bcpm\b|\bcpc\b/i.test(text));
+  });
   const kaFiltered = await kaSocialFiltered(kaData, { match: "target", kind: "zone", place: "Old Mysore", label: "INC below average" }, false);
   check("KA filtered payload keeps one alias account and one campaign", () => {
     assert.equal(kaFiltered.accounts.length, 1);

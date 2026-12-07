@@ -8,7 +8,7 @@
     "start": "next start",
     "vercel-build": "npm run test:survey && npm run build && node scripts/publish-tamil-nadu-snapshot.mjs",
     "test": "tsx scripts/security.test.ts",
-    "test:security": "tsx --conditions react-server scripts/security.test.ts && tsx --conditions react-server scripts/social-privacy.test.ts && tsx --conditions react-server scripts/view-policy.test.ts && tsx --conditions react-server scripts/projects.test.ts && tsx --conditions react-server scripts/otp-input.test.ts",
+    "test:security": "tsx --conditions react-server scripts/security.test.ts && tsx --conditions react-server scripts/social-privacy.test.ts && tsx --conditions react-server scripts/view-policy.test.ts && tsx --conditions react-server scripts/projects.test.ts && tsx --conditions react-server scripts/otp-input.test.ts && tsx --conditions react-server scripts/ka-tracker.test.ts",
     "check:security": "node scripts/security-check.mjs",
     "test:tamil-nadu-consistency": "tsx --conditions react-server scripts/tamil-nadu-consistency.test.ts",
     "test:accounts": "tsx --conditions react-server scripts/accounts.test.ts",
@@ -23,6 +23,8 @@
     "e2e:seed": "tsx --conditions react-server tests/e2e/seed-users.ts",
     "test:e2e": "tsx tests/e2e/login-matrix.spec.ts",
     "test:e2e:prod": "tsx tests/e2e/login-matrix.spec.ts --prod",
+    "test:e2e:ka-lock": "tsx tests/e2e/ka-dp-lock.spec.ts",
+    "test:e2e:switches": "tsx tests/e2e/view-switch.spec.ts",
     "qa:visual": "tsx tests/e2e/visual-qa.ts",
     "seed:survey": "tsx --conditions react-server scripts/seed-survey.ts",
     "test:tn-map": "tsx --conditions react-server scripts/tn-map.test.ts",
@@ -32,7 +34,7 @@
     "test:ap-map": "tsx --conditions react-server scripts/ap-map.test.ts",
     "test:ap-target": "tsx --conditions react-server scripts/ap-target.test.ts",
     "test:ka-tg": "tsx --conditions react-server scripts/ka-tg.test.ts",
-    "test:projects": "tsx --conditions react-server scripts/projects.test.ts && tsx --conditions react-server scripts/otp-input.test.ts"
+    "test:projects": "tsx --conditions react-server scripts/projects.test.ts && tsx --conditions react-server scripts/otp-input.test.ts && tsx --conditions react-server scripts/ka-tracker.test.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",

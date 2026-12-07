@@ -1,3 +1,5 @@
+import type { KaTrackerData } from "./ka-tracker";
+
 export type SurveyShare = Record<string, number>;
 
 export type SurveyDemoRow = { g: string; n: number; v: number[] };
@@ -54,6 +56,8 @@ export type SurveyData = {
   ads: SurveyAdsSummary;
   n_total: number;
   meta?: Record<string, unknown>;
+  /** KA aggregate tracker data from the escaped liveframe srcdoc. */
+  tracker?: KaTrackerData;
   geo?: unknown;
   zonelabels?: Record<string, string>;
 };

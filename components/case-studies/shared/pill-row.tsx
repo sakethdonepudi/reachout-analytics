@@ -41,10 +41,12 @@ export function Pill({
   profileTab,
   onMouseEnter,
   variant = "party",
+  disabled = false,
 }: {
   selected: boolean;
   colour?: string;
   variant?: "party" | "profile" | "subround" | "all";
+  disabled?: boolean;
   children: ReactNode;
   onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   label?: string;
@@ -69,10 +71,12 @@ export function Pill({
       data-pill-selected={selected ? "true" : "false"}
       data-selected={selected ? "true" : "false"}
       data-variant={variant}
+      disabled={disabled}
       onClick={onClick}
       className={cn(
         "case-chip inline-flex h-8 shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[12px] font-semibold leading-none transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--theme-surface)]",
         className,
+        disabled && "pointer-events-none opacity-60",
       )}
       style={style}
     >

@@ -5,6 +5,9 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ArrowDownToLine, ArrowLeft, ChevronDown, Megaphone } from "lucide-react";
 import TnSocialMedia, { prefetchSocialFilter } from "./tn-social-media";
+import KaLiveTracker from "../karnataka/ka-tracker";
+import KaDpGate, { KA_DP_STORAGE_KEY } from "../karnataka/ka-dp-gate";
+import KaCmPreference from "../karnataka/ka-cm-preference";
 import type { SocialFilter, TnSocialOverview } from "@/lib/survey/social-types";
 import TnProfileTable, { weightedPartyAverage } from "./tn-profile-table";
 import { PartyBadge } from "./party-badge";
@@ -179,6 +182,7 @@ export default function TnSurveyDashboard({
   initialSocialOverview?: TnSocialOverview | null;
 }) {
   const { theme } = useTheme();
+  const [kaDpUnlocked, setKaDpUnlocked] = useState(false);
   const colour = (party: string) => config.brand[party]?.color ?? partyColour(party);
   const needsWhite = (party: string) => config.partyInk?.[party] ? config.partyInk[party] === "white" : partyNeedsWhiteInk(party);
   const partyLabel = (party: string) => config.partyLabels?.[party] ?? party;
@@ -206,7 +210,12 @@ export default function TnSurveyDashboard({
   const fetchedProfile = useRef(new Set<string>());
   const pendingRestore = useRef<number | null>(null);
 
-  const periodKey = view === "social" ? config.defaultView : view;
+  useEffect(() => {
+    if (config.slug !== "karnataka") return;
+    try { if (window.sessionStorage.getItem(KA_DP_STORAGE_KEY) === "1") setKaDpUnlocked(true); } catch { /* storage can be blocked */ }
+  }, [config.slug]);
+  const kaDpLocked = config.slug === "karnataka" && !kaDpUnlocked;
+  const periodKey = view === "social" || view === "live" ? config.defaultView : view;
   const locks = sectionLocksFor(config.slug, view, policy);
   const targetMode = config.target ? (view === "rd" && config.target.postPollMode ? config.target.postPollMode : config.target.mode) : "below-average";
   const activeTargetParty = targetMode === "gap" ? config.target?.pillParty ?? config.parties[0] : config.target?.party ?? config.parties[0];
@@ -220,8 +229,8 @@ export default function TnSurveyDashboard({
   const actual = model.actual[config.stateName] ?? {};
   const cardParties = config.sortPartyCards ? [...parties].sort((a, b) => (expected[b] ?? 0) - (expected[a] ?? 0)) : parties;
   const topMonthCards = config.singleTabBar ? slots.filter((item) => !item.subKey && item.key !== "all") : [];
-  const cardCount = model.cards.length + topMonthCards.length + 1;
-  const desktopGrid = config.singleTabBar ? "min-[1280px]:grid-cols-[1.4fr_1fr_1fr_1fr]" : cardCount >= 4 ? "min-[1280px]:grid-cols-4" : "min-[1280px]:grid-cols-3";
+  const cardCount = model.cards.length + topMonthCards.length + 1 + (config.slug === "karnataka" ? 1 : 0);
+  const desktopGrid = config.slug === "karnataka" ? "min-[1280px]:grid-cols-[1.4fr_0.85fr_0.85fr_0.85fr_1fr_1.25fr]" : config.singleTabBar ? "min-[1280px]:grid-cols-[1.4fr_1fr_1fr_1fr]" : cardCount >= 4 ? "min-[1280px]:grid-cols-4" : "min-[1280px]:grid-cols-3";
   const shareLine = (share: SurveyShare) => (
     <p className="mt-1.5 flex min-w-0 flex-wrap items-center gap-1">
       {parties.slice(0, 3).map((party) => (
@@ -584,7 +593,7 @@ export default function TnSurveyDashboard({
         <div className={cn("period-rail no-scrollbar -mx-4 mt-4 flex snap-x items-stretch gap-3 overflow-x-auto px-4 pb-1 min-[640px]:mx-0 min-[640px]:grid min-[640px]:grid-cols-2 min-[640px]:overflow-visible min-[640px]:px-0", desktopGrid)}>
           {model.cards.map((card) => {
             const selected = !config.singleTabBar && view === card.key;
-            const label = config.singleTabBar && card.key === "rd" ? "Opinion poll" : card.label.replace(" (Live tracking)", "");
+            const label = config.singleTabBar && card.key === "rd" ? (config.slug === "karnataka" ? "Dissemination Plan" : "Opinion poll") : card.label.replace(" (Live tracking)", "");
             return (
               <button key={card.key} type="button" data-period-card={card.key} data-slot-active={selected ? "true" : undefined} aria-pressed={selected} onMouseEnter={() => prefetch(card.key, card.key === "rd" ? postPollDefault : "all")} onClick={() => { setDistrict(null); setAcNo(null); navigate({ view: card.key, slot: card.key === "rd" ? postPollDefault : "all", profile: "", filter: null }); if (config.singleTabBar && card.key === "rd") revealActive(); }}
                 className="tn-period-card group relative flex min-h-[104px] w-[300px] max-w-[calc(100vw-2rem)] min-w-[260px] shrink-0 min-[640px]:w-auto min-[640px]:max-w-none snap-start flex-col px-4 py-[14px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--theme-surface)] min-[640px]:min-w-0">
@@ -605,13 +614,13 @@ export default function TnSurveyDashboard({
             );
           })}
           {topMonthCards.map((item) => {
-            const selected = view !== "social" && (slot.key === item.key || slot.monthKey === item.key);
+            const selected = view === "rd" && (slot.key === item.key || slot.monthKey === item.key);
             const itemExpected = item.expected[config.stateName] ?? {};
             const subs = slots.filter((candidate) => candidate.subKey && candidate.monthKey === item.key);
             const hint = `${int(item.n)} answers${item.from ? ` · ${item.from} to ${item.to}` : ""}${subs.length ? ` · ${subs.map((sub) => weekLabel(sub.from, sub.to, sub.n)).join(", ")}` : ""}`;
             return (
-              <button key={`month-${item.key}`} type="button" data-month-card data-slot-active={selected ? "true" : undefined} aria-pressed={selected} title={hint} onMouseEnter={() => prefetch(periodKey, item.key)} onClick={() => { setDistrict(null); setAcNo(null); navigate({ slot: item.key, profile: "" }); }}
-                className="tn-period-card group relative flex min-h-[104px] w-[300px] max-w-[calc(100vw-2rem)] min-w-[260px] shrink-0 min-[640px]:w-auto min-[640px]:max-w-none snap-start flex-col px-4 py-[14px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--theme-surface)] min-[640px]:min-w-0">
+              <button key={`month-${item.key}`} type="button" data-month-card data-slot-active={selected ? "true" : undefined} aria-pressed={selected} title={hint} disabled={kaDpLocked} aria-hidden={kaDpLocked || undefined} tabIndex={kaDpLocked ? -1 : undefined} onMouseEnter={() => prefetch(periodKey, item.key)} onClick={() => { setDistrict(null); setAcNo(null); navigate({ slot: item.key, profile: "" }); }}
+                className={cn("tn-period-card group relative flex min-h-[104px] w-[300px] max-w-[calc(100vw-2rem)] min-w-[260px] shrink-0 min-[640px]:w-auto min-[640px]:max-w-none snap-start flex-col px-4 py-[14px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--theme-surface)] min-[640px]:min-w-0", kaDpLocked && "pointer-events-none blur-[3px] opacity-75")}>
                 <div className="flex w-full items-center justify-between gap-2">
                   <p className="min-w-0 text-[17px] font-bold leading-tight text-[color:var(--theme-text)]">{item.buttonLabel}</p>
                 </div>
@@ -619,6 +628,16 @@ export default function TnSurveyDashboard({
               </button>
             );
           })}
+          {config.slug === "karnataka" && (
+            <button type="button" data-live-card aria-pressed={view === "live"} onClick={() => { setDistrict(null); setAcNo(null); navigate({ view: "live", slot: "all", profile: "", filter: null }); }}
+              className={cn("tn-period-card group relative flex min-h-[104px] w-[300px] max-w-[calc(100vw-2rem)] min-w-[260px] shrink-0 min-[640px]:w-auto min-[640px]:max-w-none snap-start flex-col px-4 py-[14px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--theme-surface)] min-[640px]:min-w-0")}>
+              <div className="flex w-full items-center justify-between gap-2">
+                <p className="min-w-0 text-[17px] font-bold leading-tight text-[color:var(--theme-text)]">KA Live Tracker</p>
+                <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[color:var(--theme-positive)]"><span className="relative grid size-2 place-items-center"><span aria-hidden className="live-ping live-anim absolute inset-0 rounded-full border border-[color:var(--live-green)]" /><span aria-hidden className="size-1.5 rounded-full bg-[color:var(--live-green)]" /></span>Live</span>
+              </div>
+              <p className="mt-1.5 text-[13.5px] font-medium text-[color:var(--theme-text-3)]">Rounds, history and stratified</p>
+            </button>
+          )}
           {locks.social === "locked" ? (
             <LockedCard
               title={config.socialCardTitle ?? "Social Media Dissemination"}
@@ -636,6 +655,16 @@ export default function TnSurveyDashboard({
           )}
         </div>
 
+
+        {config.slug === "karnataka" && view === "rd" && slots.some((item) => item.subKey && item.monthKey === slot.monthKey) && (
+          <div className={cn("mt-2 flex min-w-0 flex-wrap items-center gap-1.5", kaDpLocked && "pointer-events-none blur-[2px] opacity-75")} aria-hidden={kaDpLocked || undefined}>
+            <span className="shrink-0 text-[11px] font-bold uppercase tracking-[0.12em] text-[color:var(--theme-warning)]">Rounds</span>
+            {slots.filter((item) => item.subKey && item.monthKey === slot.monthKey).map((item) => {
+              const subLead = leaderOf(item.expected[config.stateName] ?? {}, parties) ?? config.parties[0];
+              return <Pill key={item.key} selected={slot.key === item.key} dataActive={slot.key === item.key} colour={colour(subLead)} party={subLead} label={item.buttonLabel} disabled={kaDpLocked} onMouseEnter={() => prefetch(periodKey, item.key)} onClick={() => navigate({ slot: item.key, profile: "" })}>{item.buttonLabel}</Pill>;
+            })}
+          </div>
+        )}
         {!config.singleTabBar && view !== "social" && (
           <div className="mt-4 flex min-w-0 items-center gap-2">
             <span className="shrink-0 text-[12px] font-bold uppercase tracking-[0.12em] text-[color:var(--theme-warning)]">{config.periodLabels[view] ?? config.monthLabel}</span>
@@ -684,7 +713,10 @@ export default function TnSurveyDashboard({
             )}
           </div>
         )}
-        <div className={view === "social" ? "hidden" : undefined}>
+        {view === "live" && config.slug === "karnataka" && <KaLiveTracker owner={owner} />}
+        <div className={view === "social" || view === "live" ? "hidden" : "relative"}>
+          <div className={cn("transition-[filter,opacity] duration-[400ms]", kaDpLocked && "pointer-events-none select-none blur-[14px] opacity-75")} aria-hidden={kaDpLocked || undefined} inert={kaDpLocked ? true : undefined}>
+
           <>
             <div tabIndex={0} role="region" aria-label="Party cards" className={cn("edge-fade-right no-scrollbar mt-4 grid grid-cols-2 gap-3 min-[640px]:flex min-[640px]:snap-x min-[640px]:overflow-x-auto min-[640px]:pb-1 min-[1100px]:grid", parties.length === 4 ? "min-[1100px]:grid-cols-4" : "min-[1100px]:grid-cols-5")}>
               {cardParties.map((party, partyIndex) => {
@@ -838,6 +870,7 @@ export default function TnSurveyDashboard({
                 </div>
               </section>
               ))}
+            {config.slug === "karnataka" && <KaCmPreference data={model.meta?.cm} />}
             {locks.seats ? (
               <LockedSection title={`${config.seatsHeading ?? "Seats by zone"} · ${slot.label}`} detail={lockDetail("seats")} height={460} rows={5} className="mt-3" />
             ) : (
@@ -845,6 +878,12 @@ export default function TnSurveyDashboard({
             )}
             {config.summaryCard ? <KarnatakaSummary model={model} parties={parties} expected={expected} slot={slot} /> : null}
           </>
+          </div>
+          {kaDpLocked && (
+            <div className="absolute inset-x-0 top-3 z-20 flex justify-center px-3">
+              <KaDpGate onUnlock={() => setKaDpUnlocked(true)} />
+            </div>
+          )}
         </div>
       </div>
     </main>
@@ -889,17 +928,19 @@ function KarnatakaSummary({ model, parties, slot }: { model: TnClientModel; part
               return (
                 <Fragment key={item.key}>
                   <tr className="border-t border-[color:var(--theme-border)]">
-                    <th scope="row" rowSpan={2} className="px-3 py-2.5 text-left font-semibold">{item.key === "all" ? "All months" : item.buttonLabel}</th>
-                    <td rowSpan={2} className="px-3 py-2.5 text-right tabular-nums">{int(item.n)}</td>
+                    <th scope="row" rowSpan={weightedVote || weightedSeats ? 2 : 1} className="px-3 py-2.5 text-left font-semibold">{item.key === "all" ? "All months" : item.buttonLabel}</th>
+                    <td rowSpan={weightedVote || weightedSeats ? 2 : 1} className="px-3 py-2.5 text-right tabular-nums">{int(item.n)}</td>
                     <td className="px-3 py-2 text-[color:var(--theme-text-2)]">2023 result + swing</td>
                     {["INC", "BJP", "JDS"].map((party) => <td key={party} className="px-3 py-2 text-right tabular-nums">{Number(methodVote[party] ?? 0).toFixed(1)}%</td>)}
                     <td className="px-3 py-2 text-right tabular-nums">{methodSeats.slice(0, 3).join(" – ")} <span className="text-[color:var(--theme-text-3)]">{suffix(methodSeats)}</span></td>
                   </tr>
-                  <tr className="border-t border-[color:var(--theme-border)]">
-                    <td className="px-3 py-2 text-[color:var(--theme-text-2)]">Past-vote weighted</td>
-                    {["INC", "BJP", "JDS"].map((party) => <td key={party} className="px-3 py-2 text-right tabular-nums">{weightedVote ? `${Number(weightedVote[party as keyof typeof weightedVote] ?? 0).toFixed(1)}%` : "—"}</td>)}
-                    <td className="px-3 py-2 text-right tabular-nums">{weightedSeats ? <>{weightedSeats.slice(0, 3).join(" – ")} <span className="text-[color:var(--theme-text-3)]">{suffix(weightedSeats)}</span></> : "—"}</td>
-                  </tr>
+                  {(weightedVote || weightedSeats) && (
+                    <tr className="border-t border-[color:var(--theme-border)]">
+                      <td className="px-3 py-2 text-[color:var(--theme-text-2)]">Past-vote weighted</td>
+                      {["INC", "BJP", "JDS"].map((party) => <td key={party} className="px-3 py-2 text-right tabular-nums">{weightedVote ? `${Number(weightedVote[party as keyof typeof weightedVote] ?? 0).toFixed(1)}%` : "n/a"}</td>)}
+                      <td className="px-3 py-2 text-right tabular-nums">{weightedSeats ? <>{weightedSeats.slice(0, 3).join(" – ")} <span className="text-[color:var(--theme-text-3)]">{suffix(weightedSeats)}</span></> : "n/a"}</td>
+                    </tr>
+                  )}
                 </Fragment>
               );
             })}

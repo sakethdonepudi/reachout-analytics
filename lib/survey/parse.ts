@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { surveySchema } from "./schema";
+import { extractKaTracker } from "./ka-tracker";
 import { SURVEY_STATES, type SurveyData, type SurveyPeriod } from "./types";
 
 function balancedJsonAt(source: string, start: number): unknown {
@@ -58,6 +59,74 @@ function extractAp(source: string): unknown {
 
 function stripHtml(value: string) {
   return value.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function decodeHtml(value: string) {
+  return value.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+}
+
+function htmlCell(value: string) {
+  return stripHtml(decodeHtml(value));
+}
+
+type ParsedTable = { headers: string[]; rows: string[][] };
+
+function parseHtmlTable(html: string): ParsedTable | null {
+  const head = /<thead[^>]*>([\s\S]*?)<\/thead>/i.exec(html)?.[1] ?? "";
+  const body = /<tbody[^>]*>([\s\S]*?)<\/tbody>/i.exec(html)?.[1] ?? "";
+  const headerRow = /<tr[^>]*>([\s\S]*?)<\/tr>/i.exec(head)?.[1] ?? "";
+  const headers = [...headerRow.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/gi)].map((match) => htmlCell(match[1]));
+  const rows = [...body.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)].map((match) => [...match[1].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/gi)].map((cell) => htmlCell(cell[1])));
+  if (!headers.length || !rows.length) return null;
+  return { headers, rows };
+}
+
+function parseCmHeader(value: string) {
+  const answers = /([\d,]+)\s*answers?/i.exec(value)?.[1]?.replace(/,/g, "");
+  return { label: value.replace(/\s*([\d,]+)\s*answers?/i, "").replace(/\s*\([^)]*till date[^)]*\)\s*/gi, " ").trim(), answers: Number(answers ?? 0) };
+}
+
+function parseCmPeriodCell(value: string) {
+  const percentages = [...value.matchAll(/([\d.]+)\s*%/g)].map((match) => Number(match[1]));
+  const sample = /sample\s*([\d.]+)\s*%/i.exec(value)?.[1];
+  return { weighted: percentages[0] ?? null, sample: sample == null ? null : Number(sample) };
+}
+
+/** The new KA upload carries the CM tables as static HTML. Parse aggregates only. */
+function extractKarnatakaCm(source: string) {
+  const section = /<section[^>]*id=["']kacm["'][\s\S]*?<\/section>/i.exec(source)?.[0];
+  if (!section) return undefined;
+  try {
+    const tables = [...section.matchAll(/<table[^>]*>[\s\S]*?<\/table>/gi)].map((match) => match[0]);
+    const periodTable = tables[0] ? parseHtmlTable(tables[0]) : null;
+    if (!periodTable) return undefined;
+    const periods = {
+      columns: periodTable.headers.slice(1).map(parseCmHeader),
+      rows: periodTable.rows.map((cells) => ({ candidate: cells[0], values: cells.slice(1).map(parseCmPeriodCell) })),
+    };
+    const factorLabels: Record<string, string> = {};
+    for (const match of section.matchAll(/<button[^>]*class=["'][^"']*cmf[^"']*["'][^>]*data-f=["']([^"']+)["'][^>]*>([\s\S]*?)<\/button>/gi)) {
+      factorLabels[match[1]] = htmlCell(match[2]);
+    }
+    const factors: Record<string, unknown> = {};
+    for (const match of section.matchAll(/data-f=["']([^"']+)["'][^>]*>\s*<table[^>]*>([\s\S]*?)<\/table>/gi)) {
+      const key = match[1];
+      const table = parseHtmlTable(match[2]);
+      if (!table) continue;
+      factors[key] = {
+        label: factorLabels[key] ?? key,
+        headers: table.headers,
+        rows: table.rows.map((cells) => ({
+          group: cells[0],
+          answers: Number(cells[1]?.replace(/,/g, "") ?? 0),
+          values: cells.slice(2).map((value) => Number(value.replace(/[^\d.]/g, "")) || 0),
+        })),
+      };
+    }
+    return { periods, factors };
+  } catch {
+    return undefined;
+  }
 }
 
 /** The Karnataka summary card carries past-vote weighted rows that are not in the IIFE payload. */
@@ -131,7 +200,10 @@ export function parseSurveyHtml(source: string, state: string): SurveyData {
   if (state === "karnataka" && meta) {
     const summary = extractKarnatakaSummary(source);
     if (summary) meta.summary = summary;
+    const cm = extractKarnatakaCm(source);
+    if (cm) meta.cm = cm;
   }
+  const tracker = state === "karnataka" ? extractKaTracker(source) : undefined;
   return {
     parties: data.parties as string[],
     regions: Array.isArray(data.regions) ? data.regions as string[] : Object.keys((data.actual as Record<string, unknown>) ?? {}),
@@ -141,6 +213,7 @@ export function parseSurveyHtml(source: string, state: string): SurveyData {
     ads: data.ads as SurveyData["ads"],
     n_total: Number(data.n_total ?? 0),
     meta,
+    tracker,
     geo: data.geo,
     zonelabels: data.zonelabels as Record<string, string> | undefined,
   };

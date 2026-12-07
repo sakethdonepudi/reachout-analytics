@@ -33,14 +33,14 @@ export default async function KarnatakaCaseStudyPage({
   searchParams: Promise<{ view?: string; slot?: string; profile?: string; match?: string; kind?: string; place?: string; label?: string; value?: string; average?: string; group?: string }>;
 }) {
   const params = await searchParams;
-  if (params.view && params.view !== "social" && params.view !== "rd") redirect("/case-studies/karnataka");
+  if (params.view && params.view !== "social" && params.view !== "rd" && params.view !== "live") redirect("/case-studies/karnataka");
   const session = await requirePageSession("/case-studies/karnataka");
   if (!(await caseAllowed(session, "karnataka"))) redirect("/no-access");
   const owner = session.role === "owner";
   const policy = await viewPolicyFor(session);
   const record = await getSurveyCached("karnataka");
-  const initialView = params.view === "social" ? "social" : "rd";
-  if (record && !params.slot) {
+  const initialView = params.view === "social" ? "social" : params.view === "live" ? "live" : "rd";
+  if (record && !params.slot && initialView !== "live") {
     const latest = latestMonthFromData(record.data, "rd", false);
     if (latest !== "all") {
       const query = new URLSearchParams();
