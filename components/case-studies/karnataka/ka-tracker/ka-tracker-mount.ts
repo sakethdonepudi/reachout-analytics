@@ -1278,7 +1278,14 @@ window.ST = {
     const colLeaf = colAge + ageW + 16;
     const leafW = Math.max(120, W - colLeaf - 6);
     const rootCenter = totalH / 2;
+    const previousHeight = Number(holder.dataset['tree' + key] || totalH);
+    holder.dataset['tree' + key] = String(totalH);
     const svg = d3.select(box).append('svg').attr('width', '100%').attr('height', totalH).attr('viewBox', `0 0 ${W} ${totalH}`).attr('role', 'img').attr('aria-label', title);
+    if (previousHeight !== totalH && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && typeof svg.node().animate === 'function') {
+      svg.node().style.height = previousHeight + 'px';
+      const motion = svg.node().animate([{ height: previousHeight + 'px' }, { height: totalH + 'px' }], { duration: 300, easing: 'ease-out' });
+      motion.onfinish = () => { svg.node().style.height = totalH + 'px'; };
+    }
     const g = svg.append('g');
     const tip = tipFor(box);
     const curve = (sx, sy, tx, ty) => { const mx = (sx + tx) / 2; return `M${sx},${sy}C${mx},${sy} ${mx},${ty} ${tx},${ty}`; };
