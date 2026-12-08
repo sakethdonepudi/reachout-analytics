@@ -83,6 +83,123 @@ export default function KaLiveTracker({ owner = false }: { owner?: boolean }) {
       (window as unknown as { d3?: unknown }).d3 = d3;
       mountKaTracker(tracker);
       scope.querySelectorAll("#sf-vtabs").forEach((element) => element.remove());
+      const setupLive = () => {
+        const live = scope.querySelector<HTMLElement>("#sec-2328");
+        const cards = scope.querySelector<HTMLElement>("#cards");
+        const trend = scope.querySelector<HTMLElement>("#trend");
+        const strip = scope.querySelector<HTMLElement>("#strip");
+        const cutTabs = scope.querySelector<HTMLElement>("#cut-tabs");
+        const controls = scope.querySelector<HTMLElement>(".sx-controls");
+        if (!live || !cards || !trend || !cutTabs || !controls || live.dataset.arranged === "true") return;
+        live.dataset.arranged = "true";
+        const head = document.createElement("div");
+        head.className = "ka-live-kpi-head";
+        head.dataset.pg = "live";
+        head.innerHTML = '<p class="ka-live-kpi-title">Latest projected vote share</p><div class="ka-live-kpi-tools"></div>';
+        const tools = head.querySelector<HTMLElement>(".ka-live-kpi-tools")!;
+        tools.append(cutTabs);
+        live.prepend(head);
+        live.insertBefore(cards, head.nextSibling);
+        const dataBar = document.createElement("div");
+        dataBar.className = "ka-live-kpi-head ka-data-controls";
+        dataBar.dataset.pg = "data";
+        dataBar.innerHTML = '<p class="ka-live-kpi-title">Table values</p><div class="ka-live-kpi-tools"></div>';
+        const dataGroup = controls.querySelector<HTMLElement>('.sx-group[data-pg="data"]');
+        if (dataGroup) dataBar.querySelector(".ka-live-kpi-tools")?.append(dataGroup);
+        live.insertBefore(dataBar, head);
+        const details = document.createElement("details");
+        details.className = "ka-model-settings";
+        details.dataset.pg = "live";
+        details.innerHTML = '<summary><span>Model settings</span><span class="ka-settings-chips" id="ka-settings-chips"></span></summary>';
+        details.append(controls);
+        live.insertBefore(details, cards.nextSibling);
+        const caption = document.createElement("div");
+        caption.className = "ka-moe-caption";
+        caption.id = "ka-moe-caption";
+        caption.dataset.pg = "live";
+        const moe1 = document.getElementById("sx-moe1"), moe2 = document.getElementById("sx-moe2"), last = document.getElementById("sx-last");
+        if (moe1) caption.append("Margin of error ", moe1);
+        if (moe2) caption.append(" · ", moe2);
+        if (last) caption.append(" · Last response ", last);
+        live.insertBefore(caption, trend);
+        live.insertBefore(trend, caption.nextSibling);
+        if (strip) strip.hidden = true;
+        const chips = document.getElementById("ka-settings-chips");
+        const logos: Record<string, string> = { BJP: "/parties/bjp.png", INC: "/parties/inc.png", JDS: "/parties/jds.svg", Others: "/parties/others.svg" };
+        const update = () => {
+          const params = (window as unknown as { dash?: { params?: () => Record<string, string> } }).dash?.params?.() ?? {};
+          const era = params.era === "1823" ? "1823" : "2328";
+          const liveSection = scope.querySelector<HTMLElement>("#sec-2328");
+          if (liveSection) {
+            if (era === "1823") { liveSection.hidden = false; liveSection.dataset.era1823 = "true"; }
+            else { delete liveSection.dataset.era1823; }
+          }
+          if (chips) {
+            const metric = params.metric === "swing" ? "Swing vs 2023" : "Vote share";
+            const era = params.era === "1823" ? "2018 → 2023" : "2023 → 2028";
+            const nw = `${params.nw ?? "8"}% new voters`;
+            const cw = params.cw === "0" ? "Sample as is" : params.cw === "2" ? "Random balanced" : "Weighted to population";
+            const smooth = params.smooth === "raw" ? "Raw" : `${params.smooth ?? "14"}-day avg`;
+            chips.textContent = `${metric} · ${era} · ${nw} · ${cw} · ${smooth}`;
+          }
+          const formatCaption = (node: HTMLElement | null, kind: "latest" | "cumulative") => {
+            if (!node) return;
+            const raw = node.textContent ?? "";
+            if (kind === "latest") {
+              const match = /^±([\d.]+)% latest (.*?) (eff\. n≈[\d,]+)$/.exec(raw);
+              if (match) node.textContent = `±${Number(match[1]).toFixed(1)}% (latest ${match[2]}, ${match[3]})`;
+            } else {
+              const match = /^±([\d.]+)% cum (eff\. n≈[\d,]+)$/.exec(raw);
+              if (match) node.textContent = `±${Number(match[1]).toFixed(1)}% cumulative (${match[2]})`;
+            }
+          };
+          formatCaption(document.getElementById("sx-moe1"), "latest");
+          formatCaption(document.getElementById("sx-moe2"), "cumulative");
+          window.setTimeout(() => {
+            const items = [...cards.querySelectorAll<HTMLElement>(".st-card")];
+            items.sort((a, b) => (parseFloat(b.querySelector(".st-big")?.textContent ?? "0") || 0) - (parseFloat(a.querySelector(".st-big")?.textContent ?? "0") || 0));
+            items.forEach((card) => {
+              cards.append(card);
+              const name = card.querySelector<HTMLElement>(".st-pname");
+              const party = card.id.replace("card-", "");
+              if (name && logos[party] && !name.querySelector("img")) {
+                const img = document.createElement("img");
+                img.src = logos[party]; img.alt = ""; img.width = 18; img.height = 18; img.className = "ka-card-logo";
+                name.prepend(img);
+              }
+              const big = card.querySelector<HTMLElement>(".st-big");
+              const value = parseFloat(big?.textContent ?? "");
+              if (big && Number.isFinite(value)) { big.title = `${value.toFixed(2)}%`; big.textContent = `${value.toFixed(1)}%`; }
+              const swing = card.querySelector<HTMLElement>(".sw");
+              if (swing) {
+                const matches = swing.textContent?.match(/[+−-]?\d+(?:\.\d+)?/g) ?? [];
+                const number = parseFloat((matches.at(-1) ?? "").replace("−", "-"));
+                if (Number.isFinite(number)) {
+                  const sign = number > 0 ? "▲ +" : number < 0 ? "▼ −" : "• ";
+                  swing.textContent = `${sign}${Math.abs(number).toFixed(2)}`;
+                  swing.title = `${number.toFixed(2)} points vs 2023`;
+                }
+              }
+            });
+          }, 0);
+        };
+        (window as unknown as { dash?: { onData?: (fn: () => void) => void } }).dash?.onData?.(update);
+        update();
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!reduce) window.setTimeout(() => {
+          const items = [...cards.querySelectorAll<HTMLElement>(".st-card")];
+          const finals = items.map((card) => ({ card, value: parseFloat(card.querySelector(".st-big")?.textContent ?? "0") || 0 }));
+          const start = performance.now();
+          const tick = (now: number) => {
+            const progress = Math.min(1, (now - start) / 800);
+            finals.forEach(({ card, value }) => { const big = card.querySelector<HTMLElement>(".st-big"); if (big) big.textContent = `${(value * (1 - Math.pow(1 - progress, 3))).toFixed(1)}%`; });
+            if (progress < 1) requestAnimationFrame(tick);
+            else finals.forEach(({ card, value }) => { const big = card.querySelector<HTMLElement>(".st-big"); if (big) { big.textContent = `${value.toFixed(1)}%`; big.title = `${value.toFixed(2)}%`; } });
+          };
+          requestAnimationFrame(tick);
+        }, 1800);
+      };
+      setupLive();
       const fixScrollables = () => {
         for (const element of scope.querySelectorAll<HTMLElement>("*")) {
           const style = window.getComputedStyle(element);

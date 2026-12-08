@@ -38,7 +38,7 @@ window.ST = {
   parties: ['BJP', 'INC', 'JDS', 'Others'],
   main: ['BJP', 'INC', 'JDS'],
   names: { BJP: 'BJP', INC: 'Congress', JDS: 'JD(S)', Others: 'Others/NOTA' },
-  color: { BJP: '#FF9D3D', INC: '#4BE3A0', JDS: '#5BC0FF', Others: 'var(--theme-text)' },
+  color: { BJP: '#FF9D3D', INC: '#4BE3A0', JDS: '#5BC0FF', Others: 'var(--theme-text-3)' },
   cmColor: { 'H. D. Kumaraswamy': '#5BC0FF', 'B. Y. Vijayendra': '#FF9D3D', 'D.K. Shivakumar': '#4BE3A0', 'Siddaramaiah': 'var(--theme-positive)', 'R. Ashoka': 'var(--theme-warning)', 'Basavaraj Bommai': 'var(--theme-warning)' },
   pct: (v) => (v == null || isNaN(v) ? 'n/a' : v.toFixed(2) + '%'),
   sc: (v) => (v > 0.005 ? 'st-up' : v < -0.005 ? 'st-down' : 'st-flat'),
@@ -706,29 +706,64 @@ window.ST = {
       const hx = metric === 'swing' ? [{ k: 'real', a: '2018→23', b: 'Real swing', f: 'real_swing' }] : [{ k: 'y2013', a: '2013', b: 'Result', f: 'share_2013' }, { k: 'y2018', a: '2018', b: 'Result', f: 'share_2018' }, { k: 'y2023', a: '2023', b: 'Result', f: 'share_2023' }];
       const hpts = hx.flatMap((h) => hist.map((r) => ({ k: h.k, party: r.party, value: Number(r[h.f]) })));
       const keys = [...hx.map((h) => h.k), ...rs.map((r) => 'r' + r.round)];
-      const W = Math.max(320, chartEl.clientWidth), H = 440;
-      const m = { t: 30, r: 62, b: 54, l: 44 };
-      const xi = new Map(keys.map((k, i) => [k, i]));
-      const x0 = m.l + 22, x1 = W - m.r - 10, stepX = keys.length > 1 ? (x1 - x0) / (keys.length - 1) : 0;
-      const x = (k) => x0 + xi.get(k) * stepX;
+      const containerW = Math.max(320, document.getElementById('trend')?.clientWidth || chartEl.clientWidth);
+      const mobile = window.innerWidth < 640;
+      const W = mobile ? 760 : containerW, H = mobile ? 360 : 480;
+      const m = { t: 42, r: 78, b: 58, l: 44 };
+      const hk = hx.map((h) => h.k);
+      const histStart = m.l + 16;
+      const histEnd = histStart + Math.max(hk.length * 72, 120);
+      const sepX = histEnd + 16;
+      const roundStart = sepX + 88;
+      const roundEnd = W - m.r;
+      const histX = new Map(hk.map((k, i) => [k, hk.length === 1 ? (histStart + histEnd) / 2 : histStart + (i * (histEnd - histStart)) / (hk.length - 1)]));
+      const roundIndex = new Map(rs.map((r, i) => ['r' + r.round, i]));
+      const roundStep = rs.length > 1 ? (roundEnd - roundStart) / (rs.length - 1) : 0;
+      const x = (k) => (histX.has(k) ? histX.get(k) : roundStart + (roundIndex.get(k) ?? 0) * roundStep);
       const all = [...pts, ...hpts].map((d) => d.value);
       const maxV = d3.max(all), minV = d3.min(all);
       const y = d3.scaleLinear([metric === 'swing' ? Math.floor((minV - 2) / 5) * 5 : 0, Math.ceil((maxV + 5) / 5) * 5], [H - m.b, m.t]);
-      const svg = d3.select(chartEl).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', metric === 'swing' ? 'Swing by round with 2018 to 2023 real swing' : 'Vote share: 2013, 2018 and 2023 results, then survey rounds');
-      const sepX = (x(hx[hx.length - 1].k) + x('r' + rs[0].round)) / 2;
-      svg.append('rect').attr('x', m.l).attr('y', m.t - 22).attr('width', sepX - m.l).attr('height', H - m.b - m.t + 22).attr('fill', 'var(--color-fg)').attr('fill-opacity', 0.035);
-      svg.append('line').attr('x1', sepX).attr('x2', sepX).attr('y1', m.t - 22).attr('y2', H - m.b).attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 4');
-      const ph = svg.append('g').attr('font-size', 'var(--cds-font-size-caption)').attr('fill', 'var(--color-fg-muted)').attr('letter-spacing', '.14em').attr('font-family', 'ui-monospace, SFMono-Regular, Menlo, monospace');
-      ph.append('text').attr('x', (m.l + sepX) / 2).attr('y', m.t - 8).attr('text-anchor', 'middle').text(sepX - m.l > 110 ? 'ACTUAL RESULTS' : 'ACTUAL');
-      ph.append('text').attr('x', (sepX + W - m.r) / 2).attr('y', m.t - 8).attr('text-anchor', 'middle').text(W - sepX > 330 ? `SURVEY ROUNDS 2026 (${rs.length} ROUNDS × ${parseInt(cut, 10)})` : `${rs.length} ROUNDS × ${parseInt(cut, 10)}`);
+      const svg = d3.select(chartEl).append('svg').attr('width', mobile ? W : '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', metric === 'swing' ? 'Swing by round with 2018 to 2023 real swing' : 'Vote share: 2013, 2018 and 2023 results, then survey rounds');
+      svg.append('rect').attr('x', m.l).attr('y', m.t - 24).attr('width', sepX - m.l).attr('height', H - m.b - m.t + 24).attr('fill', 'var(--color-fg)').attr('fill-opacity', 0.035);
+      svg.append('line').attr('x1', sepX).attr('x2', sepX).attr('y1', m.t - 24).attr('y2', H - m.b).attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 4');
+      const ph = svg.append('g').attr('font-size', 12).attr('font-weight', 500).attr('fill', 'var(--color-fg-muted)');
+      ph.append('text').attr('x', (m.l + sepX) / 2).attr('y', m.t - 10).attr('text-anchor', 'middle').text('Actual results');
+      ph.append('text').attr('x', (roundStart + roundEnd) / 2).attr('y', m.t - 10).attr('text-anchor', 'middle').text(`Survey rounds 2026 (${rs.length} rounds × ${parseInt(cut, 10)})`);
       const yt = y.ticks(Math.max(4, Math.floor(H / 60)));
       svg.append('g').selectAll('line').data(yt).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).attr('stroke', 'var(--cds-chart-grid)');
       svg.append('g').selectAll('text').data(yt).join('text').attr('x', m.l - 8).attr('y', (d) => y(d) + 4).attr('text-anchor', 'end').attr('fill', 'var(--color-fg-muted)').attr('font-size', 'var(--cds-font-size-caption)').text((d) => d + '%');
-      const step = Math.max(1, Math.ceil(rs.length / Math.max(2, Math.floor((W - sepX - m.r) / 78))));
-      const xlab = [...hx.map((h) => ({ k: h.k, a: h.a, b: h.b })), ...rs.filter((r, i) => i === rs.length - 1 || (i % step === 0 && rs.length - 1 - i >= Math.max(2, step))).map((r) => { const f = (t) => d3.utcFormat('%-d %b')(S.pdt(t)); const a = f(r.from_dt), b = f(r.to_dt); return { k: 'r' + r.round, a: 'R' + r.round, b: a === b ? a : `${a}–${b}` }; })];
+      const historyLabels = hx.map((h) => ({ k: h.k, a: h.a, b: h.b }));
+      const roundLabels = [];
+      const labelWidth = (item) => Math.max(String(item.a).length, String(item.b).length) * 6.6 + 8;
+      const lastIndex = rs.length - 1;
+      const makeRound = (index) => { const r = rs[index]; const f = (t) => d3.utcFormat('%-d %b')(S.pdt(t)); const a = f(r.from_dt), b = f(r.to_dt); return { k: 'r' + r.round, a: 'R' + r.round, b: a === b ? a : `${a}–${b}` }; };
+      const chosen: number[] = [0];
+      for (let index = 1; index < lastIndex; index += 1) {
+        const cx = roundStart + index * roundStep;
+        const prev = chosen[chosen.length - 1];
+        const prevLabel = makeRound(prev);
+        const currentLabel = makeRound(index);
+        const gap = (labelWidth(prevLabel) + labelWidth(currentLabel)) / 2 + 16;
+        const nearHistory = historyLabels.some((h) => Math.abs(x(h.k) - cx) < labelWidth(h) / 2 + labelWidth(currentLabel) / 2 + 8);
+        const lastCx = roundStart + lastIndex * roundStep;
+        if (!nearHistory && cx - (roundStart + prev * roundStep) >= gap && lastCx - cx >= gap) chosen.push(index);
+      }
+      if (lastIndex > 0) {
+        const lastCx = roundStart + lastIndex * roundStep;
+        const prev = chosen[chosen.length - 1];
+        if (lastIndex !== prev) {
+          const prevLabel = makeRound(prev), lastLabel = makeRound(lastIndex);
+          const gap = (labelWidth(prevLabel) + labelWidth(lastLabel)) / 2 + 16;
+          if (lastCx - (roundStart + prev * roundStep) < gap) chosen.pop();
+        }
+        chosen.push(lastIndex);
+      }
+      chosen.sort((a, b) => a - b);
+      chosen.forEach((index) => { roundLabels.push(makeRound(index)); });
+      const xlab = [...historyLabels, ...roundLabels];
       const xl = svg.append('g').selectAll('g').data(xlab).join('g').attr('transform', (d) => `translate(${x(d.k)},${H - m.b + 18})`);
-      xl.append('text').attr('text-anchor', 'middle').attr('fill', 'var(--color-fg)').attr('font-size', 'var(--cds-font-size-caption)').text((d) => d.a);
-      xl.append('text').attr('y', 16).attr('text-anchor', 'middle').attr('fill', 'var(--color-fg-muted)').attr('font-size', 'var(--cds-font-size-caption)').text((d) => d.b);
+      xl.append('text').attr('class', 'ka-x-label').attr('text-anchor', 'middle').attr('fill', 'var(--color-fg)').attr('font-size', 12).attr('font-weight', 600).text((d) => d.a);
+      xl.append('text').attr('class', 'ka-x-label').attr('y', 22).attr('text-anchor', 'middle').attr('fill', 'var(--color-fg-muted)').attr('font-size', 12).text((d) => d.b);
       svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', H - m.b).attr('y2', H - m.b).attr('stroke', 'var(--cds-chart-axis)');
       if (metric === 'swing') svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
       const byP = d3.group(pts, (d) => d.party), hByP = d3.group(hpts, (d) => d.party);
@@ -738,10 +773,10 @@ window.ST = {
         const h = hByP.get(p) || [];
         if (metric === 'share' && h.length) {
           svg.append('path').datum(h).attr('d', line).attr('fill', 'none').attr('stroke', S.color[p]).attr('stroke-width', 2).attr('stroke-dasharray', '6 4').attr('stroke-linecap', 'butt');
-          svg.append('path').datum([h[h.length - 1], s[0]]).attr('d', line).attr('fill', 'none').attr('stroke', S.color[p]).attr('stroke-width', 2).attr('stroke-linecap', 'round');
+          svg.append('path').attr('class', 'ka-line').datum([h[h.length - 1], s[0]]).attr('d', line).attr('fill', 'none').attr('stroke', S.color[p]).attr('stroke-width', 2).attr('stroke-linecap', 'round');
         }
         svg.append('g').selectAll('path').data(h).join('path').attr('transform', (d) => `translate(${x(d.k)},${y(d.value)})`).attr('d', d3.symbol(d3.symbolDiamond, 64)).attr('fill', S.color[p]).attr('stroke', 'var(--color-bg)').attr('stroke-width', 1);
-        svg.append('path').datum(s).attr('d', line).attr('fill', 'none').attr('stroke', S.color[p]).attr('stroke-width', 2).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round');
+        svg.append('path').attr('class', 'ka-line').datum(s).attr('d', line).attr('fill', 'none').attr('stroke', S.color[p]).attr('stroke-width', 2).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round');
         svg.append('g').selectAll('circle').data(s).join('circle').attr('cx', (d) => x(d.k)).attr('cy', (d) => y(d.value)).attr('r', 3).attr('fill', S.color[p]);
         const ol = svg.append('g').selectAll('g').data(s.filter((d) => d.flag)).join('g').attr('transform', (d) => `translate(${x(d.k)},${y(d.value)})`).attr('class', 'ol-pt');
         const zg = ol.append('g');
@@ -749,6 +784,15 @@ window.ST = {
         zg.append('circle').attr('r', 5).attr('fill', 'var(--theme-negative)').attr('stroke', 'var(--theme-text)').attr('stroke-width', 2);
         zg.append('animateTransform').attr('attributeName', 'transform').attr('type', 'scale').attr('values', '1;1.5;1').attr('dur', '1.2s').attr('repeatCount', 'indefinite').attr('additive', 'sum');
       });
+      if (rs.length) {
+        const lastRound = rs[rs.length - 1];
+        const lastK = 'r' + lastRound.round;
+        const leader = S.parties.map((p) => ({ p, v: pts.find((d) => d.k === lastK && d.party === p)?.value ?? 0 })).sort((a, b) => b.v - a.v)[0];
+        const lx = x(lastK), ly = y(leader.v);
+        const ping = svg.append('g').attr('class', 'ka-latest-marker').attr('transform', `translate(${lx},${ly})`);
+        ping.append('circle').attr('r', 9).attr('class', 'ka-latest-ping').attr('stroke', S.color[leader.p]);
+        ping.append('circle').attr('r', 3.5).attr('fill', S.color[leader.p]);
+      }
       const picked = Array.isArray(selP) && selP.length > 0;
       {
         const fmtV = (v) => (metric === 'swing' ? S.pp(v) : v.toFixed(1) + '%');
