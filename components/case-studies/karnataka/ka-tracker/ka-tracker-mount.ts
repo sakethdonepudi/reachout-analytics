@@ -40,7 +40,7 @@ window.ST = {
   names: { BJP: 'BJP', INC: 'Congress', JDS: 'JD(S)', Others: 'Others/NOTA' },
   color: { BJP: '#FF9D3D', INC: '#4BE3A0', JDS: '#5BC0FF', Others: 'var(--theme-text)' },
   cmColor: { 'H. D. Kumaraswamy': '#5BC0FF', 'B. Y. Vijayendra': '#FF9D3D', 'D.K. Shivakumar': '#4BE3A0', 'Siddaramaiah': 'var(--theme-positive)', 'R. Ashoka': 'var(--theme-warning)', 'Basavaraj Bommai': 'var(--theme-warning)' },
-  pct: (v) => (v == null || isNaN(v) ? '—' : v.toFixed(2) + '%'),
+  pct: (v) => (v == null || isNaN(v) ? 'n/a' : v.toFixed(2) + '%'),
   sc: (v) => (v > 0.005 ? 'st-up' : v < -0.005 ? 'st-down' : 'st-flat'),
   richTake: (el, parts) => {
     el.replaceChildren(...parts.filter((p) => p !== '').map((p) => {
@@ -73,8 +73,8 @@ window.ST = {
     const c = document.createElement('article');
     c.className = 'st-card'; c.id = 'card-' + p; c.style.setProperty('--pc', S.color[p]);
     c.innerHTML = '<div class="st-card-top"><span class="st-pname"></span><span class="st-badge" hidden>LEAD</span></div>' +
-      '<div class="st-big dash-skeleton" data-source="series" data-field="value">—</div>' +
-      '<div class="st-sub">swing <span class="sw dash-skeleton" data-source="series" data-field="swing">—</span> vs 2023</div>';
+      '<div class="st-big dash-skeleton" data-source="series" data-field="value">n/a</div>' +
+      '<div class="st-sub">swing <span class="sw dash-skeleton" data-source="series" data-field="swing">n/a</span> vs 2023</div>';
     c.querySelector('.st-pname').textContent = S.names[p];
     cardsEl.appendChild(c);
   });
@@ -111,7 +111,7 @@ window.ST = {
   S.parties.forEach((p) => {
     const c = document.createElement('article');
     c.className = 'sd-card'; c.id = 'dist-' + p; c.style.setProperty('--pc', S.color[p]);
-    c.innerHTML = '<div class="sd-top"><span class="sd-name"></span><span class="sd-stats dash-skeleton" data-source="boxstats">—</span></div><div class="sd-svg" data-source="points"></div>';
+    c.innerHTML = '<div class="sd-top"><span class="sd-name"></span><span class="sd-stats dash-skeleton" data-source="boxstats">n/a</span></div><div class="sd-svg" data-source="points"></div>';
     c.querySelector('.sd-name').textContent = S.names[p];
     const t = document.createElement('div'); t.className = 'st-tip'; c.appendChild(t);
     grid.appendChild(c);
@@ -217,9 +217,9 @@ window.ST = {
     const c = document.createElement('article');
     c.className = 'st-card'; c.id = 'hcard-' + p; c.style.setProperty('--pc', S.color[p]);
     c.innerHTML = '<div class="st-card-top"><span class="st-pname"></span><span class="st-badge" hidden>WON</span></div>' +
-      '<div class="st-big dash-skeleton" data-source="history" data-field="share_2023">—</div>' +
-      '<div class="st-sub">2023 result · 2018: <span class="h18 dash-skeleton" data-source="history" data-field="share_2018">—</span></div>' +
-      '<div class="st-sub">real swing <span class="hsw dash-skeleton" data-source="history" data-field="real_swing">—</span> vs 2018</div>';
+      '<div class="st-big dash-skeleton" data-source="history" data-field="share_2023">n/a</div>' +
+      '<div class="st-sub">2023 result · 2018: <span class="h18 dash-skeleton" data-source="history" data-field="share_2018">n/a</span></div>' +
+      '<div class="st-sub">real swing <span class="hsw dash-skeleton" data-source="history" data-field="real_swing">n/a</span> vs 2018</div>';
     c.querySelector('.st-pname').textContent = S.names[p];
     hcards.appendChild(c);
   });
@@ -236,7 +236,7 @@ window.ST = {
       const take = document.getElementById('takeaway');
       take.classList.remove('dash-skeleton');
       take.style.color = 'var(--theme-text)';
-      S.richTake(take, [[S.names[w.party], w.party], ' won 2023 with ', [w.share_2023.toFixed(2) + '%', w.party], `, ${(w.share_2023 - s2.share_2023).toFixed(2)} points ahead of `, [S.names[s2.party], s2.party], ` — a real swing of ${S.pp(w.real_swing)} pp since 2018, while ${S.names[s2.party]} swung ${S.pp(s2.real_swing)} pp.`]);
+      S.richTake(take, [[S.names[w.party], w.party], ' won 2023 with ', [w.share_2023.toFixed(2) + '%', w.party], `, ${(w.share_2023 - s2.share_2023).toFixed(2)} points ahead of `, [S.names[s2.party], s2.party], `: a real swing of ${S.pp(w.real_swing)} pp since 2018, while ${S.names[s2.party]} swung ${S.pp(s2.real_swing)} pp.`]);
     }
     rows.forEach((r) => {
       const c = document.getElementById('hcard-' + r.party);
@@ -316,18 +316,18 @@ window.ST = {
         const td = (t, c) => { const e = document.createElement('td'); if (c) e.className = c; e.textContent = t; tr.appendChild(e); return e; };
         td(r.name, 'seg-name').title = r.name; td(fmtN(r.samples));
         td((100 * r.samples / totS).toFixed(1) + '%', 'ka-sp');
-        if (prefix === 'c:') { const pv = popOf(r.name); td(pv == null ? '—' : pv.toFixed(1) + '%', 'ka-pp'); }
+        if (prefix === 'c:') { const pv = popOf(r.name); td(pv == null ? 'n/a' : pv.toFixed(1) + '%', 'ka-pp'); }
         td(fmtN(r.answered_2028));
         S.parties.forEach((p) => {
           const e = td(''); e.className = 'seg-pc';
           const v = document.createElement('div'); v.className = 'seg-v'; v.style.color = S.color[p];
           const val = tmode === 'raw' ? r['raw_' + p] : r[p];
-          v.textContent = r.answered_2028 ? Number(val).toFixed(1) + '%' : '—';
+          v.textContent = r.answered_2028 ? Number(val).toFixed(1) + '%' : 'n/a';
           e.appendChild(v);
         });
         const lp = tmode === 'raw' ? r.rawlead : r.lead;
-        const l = td(lp ? S.names[lp] : '—', 'seg-lead'); if (lp) l.style.color = S.color[lp];
-        td(r.moe == null ? '—' : '±' + Number(r.moe).toFixed(1));
+        const l = td(lp ? S.names[lp] : 'n/a', 'seg-lead'); if (lp) l.style.color = S.color[lp];
+        td(r.moe == null ? 'n/a' : '±' + Number(r.moe).toFixed(1));
         if (r.name !== 'Not given') tr.addEventListener('click', () => dash.setParams({ seg: seg === prefix + r.name ? null : prefix + r.name }));
         return tr;
       }));
@@ -337,7 +337,7 @@ window.ST = {
         if (seg === prefix + r.name) tr.className = 'seg-on';
         const n = document.createElement('td'); n.className = 'seg-name'; n.textContent = r.name; tr.appendChild(n);
         const nn = document.createElement('td'); nn.textContent = fmtN(r.answered_2023); tr.appendChild(nn);
-        S.parties.forEach((p) => { const e = document.createElement('td'); const v = Number(r['rawsw_' + p]); const ok = r.answered_2028 && r.answered_2023; e.className = 'seg-pc ' + (ok ? S.sc(v) : 'st-flat'); e.textContent = ok ? S.pp(v) : '—'; tr.appendChild(e); });
+        S.parties.forEach((p) => { const e = document.createElement('td'); const v = Number(r['rawsw_' + p]); const ok = r.answered_2028 && r.answered_2023; e.className = 'seg-pc ' + (ok ? S.sc(v) : 'st-flat'); e.textContent = ok ? S.pp(v) : 'n/a'; tr.appendChild(e); });
         if (r.name !== 'Not given') tr.addEventListener('click', () => dash.setParams({ seg: seg === prefix + r.name ? null : prefix + r.name }));
         return tr;
       }));
@@ -378,7 +378,7 @@ window.ST = {
       const n0 = document.createElement('td'); n0.className = 'seg-name'; n0.textContent = kind + (r.group.startsWith('p:') ? S.names[r.name] : r.name); tr.appendChild(n0);
       const n1 = document.createElement('td'); n1.textContent = fmtN(r.n); tr.appendChild(n1);
       const best = r.n ? d3.greatest(keys, (k) => r[k]) : null;
-      keys.forEach((k) => { const e = document.createElement('td'); e.className = 'seg-pc' + (k === best ? ' kx-best' : ''); e.textContent = r.n ? r[k].toFixed(1) + '%' : '—'; if (k === best) e.style.color = colorOf(k); tr.appendChild(e); });
+      keys.forEach((k) => { const e = document.createElement('td'); e.className = 'seg-pc' + (k === best ? ' kx-best' : ''); e.textContent = r.n ? r[k].toFixed(1) + '%' : 'n/a'; if (k === best) e.style.color = colorOf(k); tr.appendChild(e); });
       return tr;
     }));
   }
@@ -419,9 +419,9 @@ window.ST = {
   // ---------- presentation mode ----------
   const root = document.getElementById('st-root');
   const SLIDES = [
-    { n: 1, title: 'Headline — latest projected vote share', era: '2328' },
-    { n: 2, title: 'Trend — vote share by round', era: '2328' },
-    { n: 3, title: '2018 → 2023 — actual results & real swing', era: '1823' },
+    { n: 1, title: 'Headline: latest projected vote share', era: '2328' },
+    { n: 2, title: 'Trend: vote share by round', era: '2328' },
+    { n: 3, title: '2018 → 2023: actual results & real swing', era: '1823' },
     { n: 4, title: 'Sample funnel & community mix', era: '2328' },
     { n: 5, title: 'Community & age group vote split', era: '2328' },
     { n: 8, title: '2028 Chief Minister preference', era: '2328' },
@@ -543,7 +543,7 @@ window.ST = {
         big.textContent = r.latest.toFixed(2) + '%';
         swEl.textContent = S.pp(r.swing); swEl.className = 'sw ' + S.sc(r.swing);
         const rawAll = n28 ? d3.sum(tot, (q) => q['raw_' + r.party] * q.answered_2028) / n28 : NaN;
-        if (rw) rw.textContent = isNaN(rawAll) ? '—' : rawAll.toFixed(1) + '%';
+        if (rw) rw.textContent = isNaN(rawAll) ? 'n/a' : rawAll.toFixed(1) + '%';
         c.querySelector('.st-badge').hidden = r.party !== lead.party;
       });
     } else if (R.status === 'ok') {
@@ -597,10 +597,10 @@ window.ST = {
             td(r.name === 'Not given' ? 'Age not given' : r.name, 'ag-age');
             if (ag) {
               const ms = r.name === 'Total' ? ag : metaOf(r.name); const rc = d3.sum(ms, (q) => q.reach), lc = d3.sum(ms, (q) => q.link_clicks);
-              td(ms.length ? inr.format(rc) : '—', 'ag-reach'); td(ms.length ? inr.format(lc) : '—', 'ag-clicks'); td(ms.length && rc ? (100 * lc / rc).toFixed(2) + '%' : '—');
+              td(ms.length ? inr.format(rc) : 'n/a', 'ag-reach'); td(ms.length ? inr.format(lc) : 'n/a', 'ag-clicks'); td(ms.length && rc ? (100 * lc / rc).toFixed(2) + '%' : 'n/a');
             }
-            td(inr.format(r.samples), 'ag-n'); td(r.samples ? '±' + (196 * Math.sqrt(0.25 / r.samples)).toFixed(1) + '%' : '—', 'ag-moe');
-            ['BJP', 'INC', 'JDS'].forEach((pp) => td(r['raw_' + pp] == null || isNaN(r['raw_' + pp]) ? '—' : Number(r['raw_' + pp]).toFixed(1) + '%', 'ag-raw', S.color[pp]));
+            td(inr.format(r.samples), 'ag-n'); td(r.samples ? '±' + (196 * Math.sqrt(0.25 / r.samples)).toFixed(1) + '%' : 'n/a', 'ag-moe');
+            ['BJP', 'INC', 'JDS'].forEach((pp) => td(r['raw_' + pp] == null || isNaN(r['raw_' + pp]) ? 'n/a' : Number(r['raw_' + pp]).toFixed(1) + '%', 'ag-raw', S.color[pp]));
             if (r.name !== 'Total') { tr.style.cursor = 'pointer'; tr.addEventListener('click', () => dash.setParams({ seg: segA === 'a:' + r.name ? null : 'a:' + r.name })); }
             return tr;
           }));
@@ -616,8 +616,8 @@ window.ST = {
           if (seg === 'c:' + r.caste) tr.classList.add('ag-sel'); else if (seg.startsWith('c:')) tr.classList.add('ag-dim');
           const td = (t, c, col) => { const e = document.createElement('td'); e.textContent = t; if (c) e.className = c; if (col) e.style.color = col; tr.appendChild(e); };
           td(r.caste, 'ag-age');
-          td(r.pop == null ? '—' : (r.pop / 1e5).toFixed(2) + ' lakh', 'ag-sg');
-          td(r.pop_share == null ? '—' : r.pop_share.toFixed(2) + '%', 'ka-pp');
+          td(r.pop == null ? 'n/a' : (r.pop / 1e5).toFixed(2) + ' lakh', 'ag-sg');
+          td(r.pop_share == null ? 'n/a' : r.pop_share.toFixed(2) + '%', 'ka-pp');
           td(inr.format(r.samples), 'ag-n'); td(r.share.toFixed(1) + '%', 'ka-sp');
           td('× ' + r.weight.toFixed(2), r.weight > 1.05 ? 'st-up' : r.weight < 0.95 ? 'st-down' : 'st-flat');
           td(r.raw_BJP.toFixed(1) + '%', '', S.color.BJP); td(r.raw_INC.toFixed(1) + '%', '', S.color.INC); td(r.raw_JDS.toFixed(1) + '%', '', S.color.JDS);
@@ -657,7 +657,7 @@ window.ST = {
           tot.c += col; tot.f += f; tot.v += v;
           const tr = document.createElement('tr'); tr.dataset.key = c;
           const td = (t, cl) => { const e = document.createElement('td'); e.textContent = t; if (cl) e.className = cl; tr.appendChild(e); };
-          td(c, 'seg-name'); td(fmtN(col)); td(f ? fmtN(f) : '—', c === mt.binding ? 'kx-best' : ''); td(v ? fmtN(v) : '—', c === 'Vokkaliga' ? 'st-down' : '');
+          td(c, 'seg-name'); td(fmtN(col)); td(f ? fmtN(f) : 'n/a', c === mt.binding ? 'kx-best' : ''); td(v ? fmtN(v) : 'n/a', c === 'Vokkaliga' ? 'st-down' : '');
           return tr;
         });
         const trT = document.createElement('tr'); trT.className = 'ag-total';
@@ -769,7 +769,7 @@ window.ST = {
           if (isHist) lg.append('animateTransform').attr('attributeName', 'transform').attr('type', 'scale').attr('values', '1;1.25;1').attr('dur', '1.6s').attr('repeatCount', 'indefinite').attr('additive', 'sum');
         });
       }
-      document.getElementById('trend-title').textContent = (metric === 'swing' ? 'Swing vs 2023 result (pp) — with real 2018→2023 swing' : 'Vote share — 2013, 2018 & 2023 results, then projected 2028 by round') + (smv === 'raw' ? '' : ` · ${smName(smv)}`) + (seg ? ` · ${segName}` : '');
+      document.getElementById('trend-title').textContent = (metric === 'swing' ? 'Swing vs 2023 result (pp): with real 2018→2023 swing' : 'Vote share: 2013, 2018 & 2023 results, then projected 2028 by round') + (smv === 'raw' ? '' : ` · ${smName(smv)}`) + (seg ? ` · ${segName}` : '');
       const rule = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--cds-chart-reference)').attr('opacity', 0);
       svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
         .on('mousemove', (ev) => {
@@ -856,7 +856,7 @@ window.ST = {
   const S = window.ST;
   const P = ['BJP', 'INC', 'JDS', 'Others'];
   const fmtN = d3.format(',');
-  const pc = (v) => (v == null ? '—' : v.toFixed(1) + '%');
+  const pc = (v) => (v == null ? 'n/a' : v.toFixed(1) + '%');
   const fmtDT = (s) => d3.utcFormat('%-d %b %H:%M')(S.pdt(s));
   const fmtD = (s) => d3.utcFormat('%-d %b')(S.pdt(s));
   const span = (r) => { const a = fmtD(r.from_dt), b = fmtD(r.to_dt); return a === b ? a : `${a}–${b}`; };
@@ -1003,9 +1003,9 @@ window.ST = {
       }));
       const cum = st.mode === 'cum';
       const pick = (pre) => (r, p) => r[(cum ? 'cum_' : '') + pre + p];
-      document.getElementById('rs-c1-title').textContent = `Chart 1 — Raw sample vote share ${cum ? '(cumulative)' : 'by round'}`;
-      document.getElementById('rs-c2-title').textContent = `Chart 2 — Rescaled vote share ${cum ? '(cumulative)' : 'by round'} (population %)`;
-      document.getElementById('rs-c3-title').textContent = `Chart 3 — Projected 2028 ${cum ? '(cumulative)' : 'by round'} (2023 result + rescaled swing)`;
+      document.getElementById('rs-c1-title').textContent = `Chart 1: Raw sample vote share ${cum ? '(cumulative)' : 'by round'}`;
+      document.getElementById('rs-c2-title').textContent = `Chart 2: Rescaled vote share ${cum ? '(cumulative)' : 'by round'} (population %)`;
+      document.getElementById('rs-c3-title').textContent = `Chart 3: Projected 2028 ${cum ? '(cumulative)' : 'by round'} (2023 result + rescaled swing)`;
       const nOf = cum ? (r) => r.cum_n : null;
       lineChart(document.getElementById('rs-chart-raw'), rows, pick('raw_'), { nOf });
       lineChart(document.getElementById('rs-chart-res'), rows, pick('res_'), { nOf });
@@ -1043,11 +1043,11 @@ window.ST = {
         const l = cum ? (() => { const o = ['BJP', 'INC', 'JDS'].sort((x, y) => r['cum_' + PK + y] - r['cum_' + PK + x]); return { party: o[0], by: r['cum_' + PK + o[0]] - r['cum_' + PK + o[1]] }; })() : r[LPK]; const ld = el('td', 'seg-lead', l ? leadTxt(l) : ''); if (l) ld.style.color = l.by < 0.5 ? 'var(--theme-text)' : S.color[l.party]; tr.append(ld);
         return tr;
       }));
-      document.getElementById('rs-swround-h').textContent = cum ? 'Swing by round — cumulative (pts)' : 'Swing by round (pts)';
+      document.getElementById('rs-swround-h').textContent = cum ? 'Swing by round: cumulative (pts)' : 'Swing by round (pts)';
       const gk = M ? 'swm_' : 'swa_', nk = M ? 'nmg' : 'n23g';
       const gr = (tid, list) => document.querySelector('#' + tid + ' tbody').replaceChildren(...list.map((x) => {
         const n = x[nk]; const tr = el('tr'); tr.append(el('td', 'seg-name', x.g + (n < 40 ? ' *' : '')), el('td', '', fmtN(n)));
-        P.forEach((p) => { const v = x[gk + p]; tr.append(el('td', 'seg-pc ' + (v == null ? 'st-flat' : S.sc(v)), v == null ? '—' : S.pp(v))); });
+        P.forEach((p) => { const v = x[gk + p]; tr.append(el('td', 'seg-pc ' + (v == null ? 'st-flat' : S.sc(v)), v == null ? 'n/a' : S.pp(v))); });
         return tr;
       }));
       gr('rs-swcaste', O.by_caste.slice().sort((a, b) => b[nk] - a[nk])); gr('rs-swage', O.by_age);
@@ -1160,13 +1160,13 @@ window.ST = {
         line(`All votes, raw sample (${fmtN(O.n)})`, O, 'raw_', leadTxt(O.lead_raw)),
         line(`All votes, rescaled (${fmtN(O.n)})`, O, 'res_', leadTxt(resLead)),
         line(`Projected: 2023 result + rescaled swing (${st.basis === 'm' ? 'matched' : 'all answers'})`, O, PK, leadTxt(projLead)),
-        line(`Rounds won, rescaled (${rows.length})`, (p) => String(wr[p] || 0), '', '—'),
-        line(`Rounds won, projected (${rows.length})`, (p) => String(wp[p] || 0), '', '—'),
+        line(`Rounds won, rescaled (${rows.length})`, (p) => String(wr[p] || 0), '', 'n/a'),
+        line(`Rounds won, projected (${rows.length})`, (p) => String(wp[p] || 0), '', 'n/a'),
       );
       const recGap = O.recres_BJP - 36.0;
       const pts = [
         `Rescaled 2028 share: ${S.names[resLead.party]} ${O['res_' + resLead.party].toFixed(1)}% vs ${S.names[resLead.second]} ${O['res_' + resLead.second].toFixed(1)}%. Rescaling lifts Congress from ${pc(O.raw_INC)} to ${pc(O.res_INC)} and cuts JD(S) from ${pc(O.raw_JDS)} to ${pc(O.res_JDS)}.`,
-        `But the same rescaled sample recalls BJP at ${pc(O.recres_BJP)} in 2023, against the real ${pc(36.0)} — about ${recGap.toFixed(0)} points too high. The online sample still leans BJP after rescaling, so the rescaled share overstates BJP.`,
+        `But the same rescaled sample recalls BJP at ${pc(O.recres_BJP)} in 2023, against the real ${pc(36.0)}: about ${recGap.toFixed(0)} points too high. The online sample still leans BJP after rescaling, so the rescaled share overstates BJP.`,
         `The projection corrects for that lean by measuring only the change since 2023: ${S.names[projLead.party]} ${O[PK + projLead.party].toFixed(1)}% vs ${S.names[projLead.second]} ${O[PK + projLead.second].toFixed(1)}% (${leadTxt(projLead)}).`,
         `Community divides the vote: Lingayats strongly BJP, Muslims and SCs strongly Congress, Vokkaligas split BJP / JD(S).`,
         `Limits: online Ad survey, not a random sample; ${fmtN(R.raw_entries - R.unique)} repeat entries removed; ages mostly not given; the newest entries arrived without device or IP fields, so their repeats could not be removed.`,
@@ -1198,11 +1198,12 @@ window.ST = {
   const S = window.ST;
   const P = ['BJP', 'INC', 'JDS', 'Others'];
   const fmtN = d3.format(',');
-  const pc = (v) => (v == null ? '—' : v.toFixed(1) + '%');
+  const pc = (v) => (v == null ? 'n/a' : v.toFixed(1) + '%');
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const root = document.getElementById('strat-root');
-  const CC = { 'Other OBC': 'var(--ka-chart-1)', SC: 'var(--ka-chart-2)', Muslim: 'var(--ka-chart-3)', Lingayat: 'var(--ka-chart-4)', Vokkaliga: 'var(--ka-chart-5)', ST: 'var(--ka-chart-7)', Kuruba: 'var(--ka-chart-4)', 'Christian/Others': 'var(--theme-text-3)', Brahmin: 'var(--ka-chart-8)' };
-  const AC = { '18–25': 'var(--ka-chart-1)', '26–35': 'var(--ka-chart-6)', '36–45': 'var(--ka-chart-3)', '46–60': 'var(--ka-chart-4)', '60+': 'var(--ka-chart-5)' };
+  const CC = { 'Other OBC': 'var(--ka-comm-other-obc)', SC: 'var(--ka-comm-sc)', ST: 'var(--ka-comm-st)', Muslim: 'var(--ka-comm-muslim)', Lingayat: 'var(--ka-comm-lingayat)', Vokkaliga: 'var(--ka-comm-vokkaliga)', Kuruba: 'var(--ka-comm-kuruba)', Brahmin: 'var(--ka-comm-brahmin)', 'Christian/Others': 'var(--ka-comm-christian)', 'Prefer not to say': 'var(--ka-comm-prefer)' };
+  const AC = { '18–25': 'var(--ka-age-1)', '26–35': 'var(--ka-age-2)', '36–45': 'var(--ka-age-3)', '46–60': 'var(--ka-age-4)', '60+': 'var(--ka-age-5)' };
+  const AI = { '18–25': 'var(--ka-age-ink-1)', '26–35': 'var(--ka-age-ink-2)', '36–45': 'var(--ka-age-ink-3)', '46–60': 'var(--ka-age-ink-4)', '60+': 'var(--ka-age-ink-5)' };
   let mode = 'tree';
   let basis = 'all';
   let meth = 'cs';
@@ -1241,54 +1242,99 @@ window.ST = {
     const ageNodes = D.ages.map((a) => {
       const cs = D.cells.filter((x) => x.a === a); const n = cs.reduce((s, x) => s + x.n, 0);
       const share = pop ? 100 * cs.reduce((s, x) => s + (x[key] || 0), 0) / tot : 100 * n / totS;
-      return { name: a, kind: 'age', share, n, folded: folded.has(a), children: folded.has(a) ? null : cs.slice().sort((p, q) => (q[key] || 0) - (p[key] || 0)).map((x) => {
+      const leaves = cs.slice().sort((p, q) => (q[key] || 0) - (p[key] || 0)).filter((x) => (pop ? (x[key] || 0) > 0 : x.n > 0)).map((x) => {
         const sh = pop ? 100 * (x[key] || 0) / tot : 100 * x.n / totS;
         return { name: x.c, kind: 'leaf', share: sh, inAge: share ? 100 * sh / share : 0, n: x.n, cell: x };
-      }) };
+      });
+      const open = !folded.has(a) && leaves.length > 0;
+      return { name: a, kind: 'age', share, n, folded: !open, leaves: open ? leaves : [] };
     });
     if (!pop) {
       const ngN = D.n_notgiven;
       const ngKids = Object.entries(D.notgiven).filter(([, v]) => v > 0).sort((p, q) => q[1] - p[1]).map(([c, v]) => ({ name: c, kind: 'leaf', share: 100 * v / totS, inAge: 100 * v / (ngN || 1), n: v, ng: true }));
-      ageNodes.push({ name: 'Age not given', kind: 'age', ng: true, share: 100 * ngN / totS, n: ngN, folded: !openNG, children: openNG ? ngKids : null });
+      const open = openNG && ngKids.length > 0;
+      ageNodes.push({ name: 'Age not given', kind: 'age', ng: true, share: 100 * ngN / totS, n: ngN, folded: !open, leaves: open ? ngKids : [] });
     }
-    const data = { name: pop ? 'Total voters' : 'Total sample', sub: pop ? '4.55 crore' : `${fmtN(D.n_all)} answers`, kind: 'root', children: ageNodes };
-    const h = d3.hierarchy(data, (d) => d.children);
-    const leaves = h.leaves().length;
-    const W = Math.max(300, box.clientWidth || holder.clientWidth), rowH = 19, H = Math.max(240, leaves * rowH + 20 + 40 * h.children.filter((c) => !c.children).length);
-    const m = { l: 8, r: 10 };
-    const colRoot = m.l, colAge = Math.max(96, W * 0.27), colLeaf = Math.max(196, W * 0.56);
-    d3.tree().size([H - 20, 1]).separation((a, b) => (a.parent === b.parent ? 1 : 2.6))(h);
-    const xOf = (d) => (d.depth === 0 ? colRoot : d.depth === 1 ? colAge : colLeaf);
-    const svg = d3.select(box).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', title);
-    const g = svg.append('g').attr('transform', 'translate(0,10)');
+
+    const ROW = 20, AGE_H = 34, FOLD_PAD = 16, GAP = 16, PAD = 12;
+    const blocks = ageNodes.map((node) => {
+      const open = node.leaves.length > 0;
+      return { node, open, height: open ? node.leaves.length * ROW : AGE_H + FOLD_PAD };
+    });
+    const totalH = PAD * 2 + blocks.reduce((sum, block) => sum + block.height, 0) + GAP * Math.max(0, blocks.length - 1);
+    let cursor = PAD;
+    blocks.forEach((block) => {
+      block.top = cursor;
+      block.leafTop = cursor + (block.open ? (block.height - block.node.leaves.length * ROW) / 2 : 0);
+      block.center = block.open ? block.leafTop + (block.node.leaves.length * ROW) / 2 : cursor + block.height / 2;
+      cursor += block.height + GAP;
+    });
+
+    const W = Math.max(300, box.clientWidth || holder.clientWidth || 320);
+    const rootW = Math.min(94, Math.max(62, W * 0.17));
+    const colRoot = 4;
+    const colAge = colRoot + rootW + 14;
+    const ageW = Math.min(114, Math.max(72, W * 0.20));
+    const colLeaf = colAge + ageW + 16;
+    const leafW = Math.max(120, W - colLeaf - 6);
+    const rootCenter = totalH / 2;
+    const svg = d3.select(box).append('svg').attr('width', '100%').attr('height', totalH).attr('viewBox', `0 0 ${W} ${totalH}`).attr('role', 'img').attr('aria-label', title);
+    const g = svg.append('g');
     const tip = tipFor(box);
-    const rootW = Math.min(colAge - colRoot - 18, 112), ageW = Math.min(colLeaf - colAge - 22, 120);
-    // links
-    g.selectAll('path.lk').data(h.links()).join('path').attr('class', 'lk').attr('fill', 'none')
-      .attr('stroke', (l) => (l.target.depth === 2 ? (CC[l.target.data.name] || 'var(--theme-text-3)') : (l.target.data.ng ? 'var(--theme-text-3)' : AC[l.target.data.name]))).attr('stroke-opacity', (l) => (l.target.depth === 2 ? 0.55 : 0.9))
-      .attr('stroke-width', (l) => Math.max(1, Math.min(10, l.target.data.share / (l.target.depth === 1 ? 4 : 1.2))))
-      .attr('d', (l) => { const sx = l.source.depth === 0 ? colRoot + rootW : colAge + ageW, sy = l.source.x, tx = xOf(l.target), ty = l.target.x; const mx = (sx + tx) / 2; return `M${sx},${sy}C${mx},${sy} ${mx},${ty} ${tx},${ty}`; });
-    // root pill
-    const r = h;
-    const rg = g.append('g').attr('transform', `translate(${colRoot},${r.x})`);
-    rg.append('rect').attr('x', 0).attr('y', -22).attr('width', rootW).attr('height', 44).attr('rx', 22).attr('fill', 'var(--theme-surface-2)').attr('stroke', 'var(--theme-text-3)').attr('stroke-width', 1.5);
-    rg.append('text').attr('x', rootW / 2).attr('y', -3).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', 800).attr('fill', 'var(--theme-text)').text(data.name);
-    rg.append('text').attr('x', rootW / 2).attr('y', 13).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--theme-text-3)').text(data.sub);
-    // age pills
-    const ag = g.selectAll('g.ag').data(h.children).join('g').attr('class', 'ag').attr('transform', (d) => `translate(${colAge},${d.x})`).style('cursor', 'pointer')
-      .on('click', (ev, d) => { if (d.data.ng) openNG = !openNG; else if (folded.has(d.data.name)) folded.delete(d.data.name); else folded.add(d.data.name); render(); })
-      .on('mousemove', (ev, d) => tip.show(ev, [d.data.ng ? 'Age not given' : `Age ${d.data.name}`, `${d.data.share.toFixed(1)}% of ${pop ? 'voters' : 'all our answers'}`, pop ? `${pc(D.age_share[d.data.name])} of electors` : `${d.data.n} answers`, d.data.folded ? 'Tap to open communities' : 'Tap to fold']))
+    const curve = (sx, sy, tx, ty) => { const mx = (sx + tx) / 2; return `M${sx},${sy}C${mx},${sy} ${mx},${ty} ${tx},${ty}`; };
+    const links = g.append('g').attr('class', 'ka-tree-links');
+
+    blocks.forEach((block) => {
+      links.append('path').attr('class', 'ka-tree-link')
+        .attr('d', curve(colRoot + rootW, rootCenter, colAge, block.center))
+        .attr('fill', 'none')
+        .attr('stroke', block.node.ng ? 'var(--theme-text-3)' : (AC[block.node.name] || 'var(--theme-text-3)'))
+        .attr('stroke-opacity', 0.88)
+        .attr('stroke-width', Math.max(1, Math.min(9, block.node.share / 4)));
+      if (!block.open) return;
+      block.node.leaves.forEach((leaf, index) => {
+        const y = block.leafTop + index * ROW + ROW / 2;
+        links.append('path').attr('class', 'ka-tree-link')
+          .attr('d', curve(colAge + ageW, block.center, colLeaf, y))
+          .attr('fill', 'none')
+          .attr('stroke', CC[leaf.name] || 'var(--theme-text-3)')
+          .attr('stroke-opacity', 0.55)
+          .attr('stroke-width', Math.max(1, Math.min(8, leaf.share / 1.5)));
+      });
+    });
+
+    const root = g.append('g').attr('class', 'ka-tree-root').attr('transform', `translate(${colRoot},${rootCenter})`);
+    root.append('rect').attr('x', 0).attr('y', -22).attr('width', rootW).attr('height', 44).attr('rx', 22).attr('fill', 'var(--theme-surface-2)').attr('stroke', 'var(--theme-text-3)').attr('stroke-width', 1.5);
+    root.append('text').attr('x', rootW / 2).attr('y', -3).attr('text-anchor', 'middle').attr('font-size', 11).attr('font-weight', 800).attr('fill', 'var(--theme-text)').text(pop ? 'Total voters' : 'Total sample');
+    root.append('text').attr('x', rootW / 2).attr('y', 12).attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', 'var(--theme-text-3)').text(pop ? '4.55 crore' : `${fmtN(D.n_all)} answers`);
+
+    const ages = g.selectAll('g.ka-age').data(blocks).join('g').attr('class', 'ka-age').attr('transform', (block) => `translate(${colAge},${block.center})`).style('cursor', 'pointer')
+      .on('click', (ev, block) => { if (block.node.ng) openNG = !openNG; else if (folded.has(block.node.name)) folded.delete(block.node.name); else folded.add(block.node.name); render(); })
+      .on('mousemove', (ev, block) => tip.show(ev, [block.node.ng ? 'Age not given' : `Age ${block.node.name}`, `${block.node.share.toFixed(1)}% of ${pop ? 'voters' : 'all our answers'}`, pop ? `${pc(D.age_share[block.node.name])} of electors` : `${block.node.n} answers`, block.open ? 'Click to fold communities' : 'Click to open communities']))
       .on('mouseleave', () => tip.hide());
-    ag.append('rect').attr('x', 0).attr('y', -17).attr('width', ageW).attr('height', 34).attr('rx', 17).attr('fill', (d) => (d.data.ng ? 'var(--theme-surface-3)' : AC[d.data.name])).attr('stroke-dasharray', (d) => (d.data.ng ? '4 3' : null)).attr('stroke', 'var(--theme-text)').attr('stroke-opacity', 0.5);
-    ag.append('text').attr('x', ageW / 2).attr('y', -2).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', 800).attr('fill', 'var(--theme-text)').text((d) => `${d.data.ng ? 'Not given' : d.data.name}${d.data.folded ? ' ▸' : ''}`);
-    ag.append('text').attr('x', ageW / 2).attr('y', 12).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--theme-warning)').attr('font-weight', 700).text((d) => (pop ? `${d.data.share.toFixed(1)}%` : `${d.data.share.toFixed(1)}% · ${d.data.n}`));
-    // leaves
-    const lf = g.selectAll('g.lf').data(h.leaves().filter((d) => d.depth === 2)).join('g').attr('class', 'lf').attr('transform', (d) => `translate(${colLeaf},${d.x})`)
-      .on('mousemove', (ev, d) => { if (d.data.ng) { tip.show(ev, [`Age not given · ${d.data.name}`, `${d.data.n} answers (${d.data.share.toFixed(1)}% of all)`, 'Not placed in an age stratum; counts in the community average only']); return; } const x = d.data.cell; tip.show(ev, [`${x.a} · ${x.c}`, `Population ${pc(x.pop)} · our answers ${pc(x.s)} (${x.n})`, `${d.data.inAge.toFixed(0)}% of this age group in ${pop ? 'population' : 'our answers'}`, `Vote: BJP ${pc(x.pool_BJP)} · Congress ${pc(x.pool_INC)} · JD(S) ${pc(x.pool_JDS)}`]); })
+    ages.append('rect').attr('x', 0).attr('y', -17).attr('width', ageW).attr('height', 34).attr('rx', 17)
+      .attr('fill', (block) => (block.node.ng ? 'var(--theme-surface-3)' : (AC[block.node.name] || 'var(--theme-surface-3)')))
+      .attr('stroke', 'var(--theme-text)').attr('stroke-opacity', 0.38)
+      .attr('stroke-dasharray', (block) => (block.node.ng ? '4 3' : null));
+    ages.append('text').attr('x', ageW / 2).attr('y', -2).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', 800)
+      .attr('fill', (block) => (block.node.ng ? 'var(--theme-text)' : (AI[block.node.name] || 'var(--theme-text)'))).text((block) => `${block.node.ng ? 'Not given' : block.node.name}${block.node.folded ? ' ▸' : ''}`);
+    ages.append('text').attr('x', ageW / 2).attr('y', 12).attr('text-anchor', 'middle').attr('font-size', 11).attr('font-weight', 700)
+      .attr('fill', (block) => (block.node.ng ? 'var(--theme-text)' : (AI[block.node.name] || 'var(--theme-text)'))).text((block) => (pop ? `${block.node.share.toFixed(1)}%` : `${block.node.share.toFixed(1)}% · ${block.node.n}`));
+
+    const leafRows = blocks.flatMap((block) => block.open ? block.node.leaves.map((leaf, index) => ({ leaf, y: block.leafTop + index * ROW + ROW / 2 })) : []);
+    const maxName = Math.max(8, Math.floor((leafW - 18) / 6.4));
+    const leaves = g.selectAll('g.ka-leaf').data(leafRows).join('g').attr('class', 'ka-leaf').attr('transform', (row) => `translate(${colLeaf},${row.y})`)
+      .attr('opacity', (row) => (row.leaf.n > 0 && row.leaf.n < 5 ? 0.58 : 1))
+      .on('mousemove', (ev, row) => {
+        const leaf = row.leaf;
+        if (leaf.ng) { tip.show(ev, [`Age not given · ${leaf.name}`, `${leaf.n} answers (${leaf.share.toFixed(1)}% of all)`, 'Not placed in an age stratum; counts in the community average only', ...(leaf.n < 5 ? ['Fewer than 5 answers: rough signal'] : [])]); return; }
+        const x = leaf.cell;
+        tip.show(ev, [`${x.a} · ${x.c}`, `Population ${pc(x.pop)} · our answers ${pc(x.s)} (${x.n})`, `${leaf.inAge.toFixed(0)}% of this age group in ${pop ? 'population' : 'our answers'}`, `Vote: BJP ${pc(x.pool_BJP)} · Congress ${pc(x.pool_INC)} · JD(S) ${pc(x.pool_JDS)}`, ...(leaf.n < 5 ? ['Fewer than 5 answers: rough signal'] : [])]);
+      })
       .on('mouseleave', () => tip.hide());
-    lf.append('circle').attr('r', (d) => Math.max(3, Math.min(8, 2.5 + d.data.share / 1.2))).attr('fill', (d) => CC[d.data.name] || 'var(--theme-text-3)').attr('fill-opacity', (d) => (!pop && (d.data.ng || d.data.n < 5) ? 0.45 : 1));
-    lf.append('text').attr('x', 11).attr('y', 4).attr('font-size', 11).attr('fill', (d) => (!pop && d.data.n === 0 ? 'var(--theme-text-3)' : 'var(--theme-text-3)'))
-      .text((d) => { const nm = W < 520 ? ({ 'Other OBC': 'OBC', 'Christian/Others': 'Chr/Oth', Vokkaliga: 'Vokkaliga', Lingayat: 'Lingayat' }[d.data.name] || d.data.name) : d.data.name; return pop ? `${nm} ${d.data.inAge.toFixed(1)}%` : `${nm} ${d.data.inAge.toFixed(1)}% (${d.data.n})`; });
+    leaves.append('circle').attr('cx', 6).attr('r', (row) => Math.max(3, Math.min(8, 2.5 + row.leaf.share / 1.2))).attr('fill', (row) => CC[row.leaf.name] || 'var(--theme-text-3)');
+    leaves.append('text').attr('x', 18).attr('y', 4).attr('font-size', 12)
+      .each(function (row) { const name = row.leaf.name; const shown = name.length > maxName ? name.slice(0, Math.max(1, maxName - 1)) + '…' : name; const text = d3.select(this); text.append('tspan').attr('fill', 'var(--theme-text)').attr('font-weight', 600).text(shown); text.append('tspan').attr('fill', 'var(--theme-text-2)').attr('font-weight', 500).text(` ${row.leaf.inAge.toFixed(1)}% · ${row.leaf.n}`); });
     if (totalLabel) wrap.append(el('p', 'st-note', totalLabel));
   }
 
@@ -1306,7 +1352,7 @@ window.ST = {
       .on('mousemove', (ev, d) => {
         const share = (100 * d.value / h.value);
         if (d.depth === 1) tip.show(ev, [`Age ${d.data.name}`, `${share.toFixed(1)}% of ${title.toLowerCase()}`]);
-        else { const x = d.data.cell; tip.show(ev, [`${x.a} · ${x.c}`, `Population ${pc(x.pop)}`, `Our answers ${pc(x.s)} (${x.n})`, x.wt ? `Each answer counts as ×${x.wt < 1 ? x.wt.toFixed(2) : x.wt.toFixed(1)}` : 'No answers — community average used', `Vote: BJP ${pc(x.pool_BJP)} · Congress ${pc(x.pool_INC)} · JD(S) ${pc(x.pool_JDS)}`]); }
+        else { const x = d.data.cell; tip.show(ev, [`${x.a} · ${x.c}`, `Population ${pc(x.pop)}`, `Our answers ${pc(x.s)} (${x.n})`, x.wt ? `Each answer counts as ×${x.wt < 1 ? x.wt.toFixed(2) : x.wt.toFixed(1)}` : 'No answers: community average used', `Vote: BJP ${pc(x.pool_BJP)} · Congress ${pc(x.pool_INC)} · JD(S) ${pc(x.pool_JDS)}`]); }
       })
       .on('mouseleave', () => tip.hide());
     g.filter((d) => d.x1 - d.x0 > (d.depth === 1 ? 46 : 30)).append('text').attr('x', 4).attr('y', (d) => (d.depth === 1 ? 18 : 16)).attr('font-size', (d) => (d.depth === 1 ? 13 : 11)).attr('font-weight', 700)
@@ -1352,6 +1398,11 @@ window.ST = {
     }));
   }
   const legend = (holder, items) => holder.replaceChildren(...items.map(([n, c]) => { const s = el('span'); const i = el('i'); i.style.background = c; s.append(i, n); return s; }));
+  const legendGroups = (holder, groups) => holder.replaceChildren(...groups.map(([label, items]) => {
+    const g = el('span', 'ka-legend-group'); g.append(el('strong', 'ka-legend-title', label));
+    items.forEach(([n, c]) => { const item = el('span', 'ka-legend-item'); const i = el('i'); i.style.background = c; item.append(i, n); g.append(item); });
+    return g;
+  }));
 
   function render() {
     if (root.hidden) return;
@@ -1368,7 +1419,7 @@ window.ST = {
     const SH = RS_ ? RB.s28 : D.strat;
     const ls = leadOf(SH), lp = leadOf(PROJ);
     const rng = (p) => RS_ ? ` (range ${pc(RB.proj_lo[p])}–${pc(RB.proj_hi[p])})` : '';
-    S.richTake(document.getElementById('sf-take'), [RS_ ? (CS ? `Community re-sample (${fmtN(R.N)} answers at population %): ` : 'Age × community re-sample: ') : 'Stratified projection: ', `2023 result + ${M ? 'matched ' : ''}swing → `, [S.names[lp.party], lp.party], ` ${pc(PROJ[lp.party])}${rng(lp.party)}`, ' vs ', [S.names[lp.second], lp.second], ` ${pc(PROJ[lp.second])}${rng(lp.second)}`, ` — ${lp.by < 1 ? 'a tie' : leadTxt(lp)}` + (RS_ ? `; ${S.names[lp.party]} leads in ${Math.round(RB.lead_share[lp.party] || 0)}% of ${R.draws} re-samples.` : `, ±${D.moe.toFixed(1)}%.`)]);
+    S.richTake(document.getElementById('sf-take'), [RS_ ? (CS ? `Community re-sample (${fmtN(R.N)} answers at population %): ` : 'Age × community re-sample: ') : 'Stratified projection: ', `2023 result + ${M ? 'matched ' : ''}swing → `, [S.names[lp.party], lp.party], ` ${pc(PROJ[lp.party])}${rng(lp.party)}`, ' vs ', [S.names[lp.second], lp.second], ` ${pc(PROJ[lp.second])}${rng(lp.second)}`, `: ${lp.by < 1 ? 'a tie' : leadTxt(lp)}` + (RS_ ? `; ${S.names[lp.party]} leads in ${Math.round(RB.lead_share[lp.party] || 0)}% of ${R.draws} re-samples.` : `, ±${D.moe.toFixed(1)}%.`)]);
     document.getElementById('sf-cards').replaceChildren(...P.map((p) => {
       const c = el('article', 'st-card'); c.style.setProperty('--pc', S.color[p]);
       const top = el('div', 'st-card-top'); top.append(el('span', 'st-pname', S.names[p])); if (p === lp.party) top.append(el('span', 'st-badge', 'LEAD'));
@@ -1378,7 +1429,7 @@ window.ST = {
     // re-sample section
     document.getElementById('sf-rs-sec').hidden = !RS_;
     if (R && CS) {
-      document.querySelector('#sf-rs-sec h2').textContent = 'Community re-sample to population % — then swing';
+      document.querySelector('#sf-rs-sec h2').textContent = 'Community re-sample to population %: then swing';
       document.getElementById('sf-rs-note').textContent = `Every community is taken at its real voter %. Our sample is ${pc(R.plan.find((q) => q.c === 'Vokkaliga').samp)} Vokkaliga but Vokkaligas are only ${pc(R.plan.find((q) => q.c === 'Vokkaliga').pop)} of voters, so we keep a random ${R.plan.find((q) => q.c === 'Vokkaliga').take} of the ${fmtN(R.plan.find((q) => q.c === 'Vokkaliga').have)} Vokkaliga answers. Size is set by the scarcest community (${R.bind}: all ${R.plan.find((q) => q.c === R.bind).have} answers used), giving ${fmtN(R.N)} answers. Uses all ${fmtN(R.ncs)} 2028 answers with community given (age not needed); no answer is used twice. Repeated ${R.draws} times with a fresh random pick; figures are the average, range = middle 90% of draws. Swing basis: ${M ? 'matched only (answered both 2023 and 2028, ≈' + fmtN(R.nm) + ' per draw)' : 'all answers'}.`;
       const qt = document.getElementById('sf-quota');
       const qh = el('tr'); ['Community', 'Voter population %', 'Our sample %', 'Answers received', 'Taken (at population %)', 'Share of answers used'].forEach((h) => qh.append(el('th', '', h)));
@@ -1388,7 +1439,7 @@ window.ST = {
       qt.querySelector('tbody').replaceChildren(...rows, ftr);
       document.getElementById('sf-qnote').textContent = 'Over-represented communities are cut down at random to their population %; the scarcest community is used in full. Totals can differ by 1 from rounding.';
     } else if (R) {
-      document.querySelector('#sf-rs-sec h2').textContent = 'Re-sample to population % (age × community) — then swing';
+      document.querySelector('#sf-rs-sec h2').textContent = 'Re-sample to population % (age × community): then swing';
       document.getElementById('sf-qnote').innerHTML = 'Each cell: <b class="ka-pp">respondents drawn</b> of 1,000 (= population %) · <b class="ka-sp">our answers available</b>. Faded = fewer than 5 answers of its own, so that stratum draws from the whole community instead.';
       const own = R.plan.filter((q) => q.source === 'own').length;
       document.getElementById('sf-rs-note').textContent = `We build a new sample of ${fmtN(R.N)} respondents whose age × community mix is exactly the Karnataka voter mix: each stratum gets 1,000 × its population % seats, filled by drawing our real respondents of that stratum at random (with replacement). ${own} of ${R.plan.length} strata have 5+ answers of their own; the other ${R.plan.length - own} draw from the whole community. The draw is repeated ${R.draws} times; figures are the average, the range is the middle 90% of draws. Swing basis: ${M ? 'matched only (people who answered both 2023 and 2028)' : 'all answers'}.`;
@@ -1403,7 +1454,7 @@ window.ST = {
           const q = R.plan.find((x) => x.a === a && x.c === c);
           const td = el('td', 'sf-cell' + (q.source === 'own' ? '' : ' sf-thin'));
           td.append(el('span', 'ka-pp', String(q.need)), el('span', 'ka-sp', ` · ${q.have}`));
-          td.title = `${a} · ${c}: draw ${q.need} of 1,000; ${q.have} of our answers` + (q.source === 'own' ? ` (each reused ≈${q.reuse}×)` : ' — too few, drawn from all ' + c + ' respondents');
+          td.title = `${a} · ${c}: draw ${q.need} of 1,000; ${q.have} of our answers` + (q.source === 'own' ? ` (each reused ≈${q.reuse}×)` : ': too few, drawn from all ' + c + ' respondents');
           tr.append(td);
         });
         return tr;
@@ -1425,7 +1476,7 @@ window.ST = {
         cr('   range (90% of draws)', (p) => `${pc(RB.proj_lo[p])}–${pc(RB.proj_hi[p])}`),
       );
       const shares = Object.entries(RB.lead_share).sort((a, b) => b[1] - a[1]).map(([p, v]) => `${S.names[p]} ${Math.round(v)}%`).join(', ');
-      document.getElementById('sf-rs-lead').textContent = `Who leads across ${R.draws} re-samples: ${shares}. 2023 recall in the re-sample: BJP ${pc(RB.s23.BJP)}, Congress ${pc(RB.s23.INC)} vs the real 36.0 / 42.9 — the projection adds only the swing to the real 2023 result.`;
+      document.getElementById('sf-rs-lead').textContent = `Who leads across ${R.draws} re-samples: ${shares}. 2023 recall in the re-sample: BJP ${pc(RB.s23.BJP)}, Congress ${pc(RB.s23.INC)} vs the real 36.0 / 42.9: the projection adds only the swing to the real 2023 result.`;
     }
 
     // CM adjusted
@@ -1459,13 +1510,13 @@ window.ST = {
     }
     // hierarchy
     const castesSorted = D.castes;
-    legend(document.getElementById('sf-leg'), [...Object.entries(AC).map(([a, c]) => [a, c]), ...castesSorted.map((c) => [c, CC[c]])]);
+    legendGroups(document.getElementById('sf-leg'), [['Age', Object.entries(AC)], ['Community', [...castesSorted, ...Object.keys(D.notgiven || {}).filter((c) => !castesSorted.includes(c))].map((c) => [c, CC[c] || 'var(--theme-text-3)'])]]);
     document.querySelectorAll('[data-sfh]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sfh === mode)));
     const trees = document.getElementById('sf-trees'); trees.replaceChildren(); trees.className = 'sf-trees' + (mode === 'sun' || mode === 'tree' ? ' sf-two' : '');
     const draw = mode === 'sun' ? sunburst : mode === 'tree' ? treeChart : icicle;
     document.getElementById('sf-hnote').textContent = mode === 'tree' ? 'Total → age group → community. Age box = share of the total and number of answers. Community = share within that age group, answers in brackets. Line thickness = share. Tap an age group to fold or open it.' : mode === 'sun' ? 'Inner ring = age group, outer ring = community inside that age group. Hover or tap for figures.' : 'Width = share. Top band = age group, lower band = community inside that age group. Hover or tap a block for figures.';
-    draw(trees, D, 's', 'Sample — our answers', mode === 'tree' ? `${fmtN(D.n_all)} unique respondents: ${fmtN(D.n_aged)} gave age (used for the strata), ${fmtN(D.n_notgiven)} did not. Tap "Not given" to see their communities.` : `${fmtN(D.n_aged)} respondents who gave age and community`);
-    draw(trees, D, 'pop', 'Population — Karnataka voters', '4.55 crore electors · age × community share');
+    draw(trees, D, 's', 'Sample: our answers', mode === 'tree' ? `${fmtN(D.n_all)} unique respondents: ${fmtN(D.n_aged)} gave age (used for the strata), ${fmtN(D.n_notgiven)} did not. Tap "Not given" to see their communities.` : `${fmtN(D.n_aged)} respondents who gave age and community`);
+    draw(trees, D, 'pop', 'Population: Karnataka voters', '4.55 crore electors · age × community share');
     // grid
     const t = document.getElementById('sf-grid');
     const hr = el('tr'); hr.append(el('th', '', 'Community ↓ / Age →'), el('th', 'rs-pcol', 'All ages')); D.ages.forEach((a) => hr.append(el('th', '', `${a} (${pc(D.age_share[a])})`)));
@@ -1508,7 +1559,7 @@ window.ST = {
       const l = leadOf(r); const ld = el('td', 'seg-lead', leadTxt(l)); ld.style.color = l.by < 0.5 ? 'var(--theme-text)' : S.color[l.party]; tr.append(ld);
       return tr;
     }));
-    document.getElementById('sf-note').textContent = `Stratified recall of the 2023 vote: BJP ${pc(D.strat23.BJP)}, Congress ${pc(D.strat23.INC)}, JD(S) ${pc(D.strat23.JDS)} — against the real 36.0 / 42.9 / 13.3. The sample still leans BJP inside each stratum, so the stratified share overstates BJP; the projection uses only the change since 2023. ${D.filled} of ${D.cells_total} strata have answers (${D.thin} with fewer than 5). Effective sample ≈ ${fmtN(Math.round(D.neff))}, margin of error ±${D.moe.toFixed(1)}%.`;
+    document.getElementById('sf-note').textContent = `Stratified recall of the 2023 vote: BJP ${pc(D.strat23.BJP)}, Congress ${pc(D.strat23.INC)}, JD(S) ${pc(D.strat23.JDS)}: against the real 36.0 / 42.9 / 13.3. The sample still leans BJP inside each stratum, so the stratified share overstates BJP; the projection uses only the change since 2023. ${D.filled} of ${D.cells_total} strata have answers (${D.thin} with fewer than 5). Effective sample ≈ ${fmtN(Math.round(D.neff))}, margin of error ±${D.moe.toFixed(1)}%.`;
     {
       const base = { BJP: 36.0, INC: 42.88, JDS: 13.3, Others: 7.82 };
       const s28 = RS_ ? RB.s28 : M ? D.sm28 : D.strat, s23 = RS_ ? RB.s23 : M ? D.sm23 : D.strat23;
@@ -1545,10 +1596,10 @@ window.ST = {
     const holder = document.getElementById('ds-age-trees'); if (!holder || !holder.offsetParent) return false;
     const X = dash.data('strat'); if (!X || X.status !== 'ok') return false;
     const D = X.data;
-    legend(document.getElementById('ds-age-leg'), [...Object.entries(AC), ...D.castes.map((c) => [c, CC[c]])]);
+    legendGroups(document.getElementById('ds-age-leg'), [['Age', Object.entries(AC)], ['Community', [...D.castes, ...Object.keys(D.notgiven || {}).filter((c) => !D.castes.includes(c))].map((c) => [c, CC[c] || 'var(--theme-text-3)'])]]);
     holder.replaceChildren();
-    treeChart(holder, D, 's', 'Sample — our answers', `${fmtN(D.n_all)} unique respondents: ${fmtN(D.n_aged)} gave age, ${fmtN(D.n_notgiven)} did not`);
-    treeChart(holder, D, 'pop', 'Population — Karnataka voters', '4.55 crore electors · age × community share');
+    treeChart(holder, D, 's', 'Sample: our answers', `${fmtN(D.n_all)} unique respondents: ${fmtN(D.n_aged)} gave age, ${fmtN(D.n_notgiven)} did not`);
+    treeChart(holder, D, 'pop', 'Population: Karnataka voters', '4.55 crore electors · age × community share');
     return true;
   };
   {

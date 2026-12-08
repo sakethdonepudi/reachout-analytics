@@ -96,7 +96,7 @@
 .ka-tracker-host .st .method,
 .ka-tracker-host .st .st-note { font-size: 12.5px; }
 .ka-tracker-host .st .st-tablebox { border-color: var(--theme-border); }
-.ka-tracker-host svg text { fill: var(--theme-text-3); }
+.ka-tracker-host .sf-tree svg rect { animation: none !important; transform: none !important; }
 .ka-tracker-host svg .domain,
 .ka-tracker-host svg .tick line { stroke: var(--theme-border); }
 
@@ -185,4 +185,43 @@ html[data-tab-hidden="true"] .ka-live-shimmer::after { animation-play-state: pau
   --ka-chart-6: color-mix(in srgb, var(--theme-accent) 55%, var(--theme-link));
   --ka-chart-7: color-mix(in srgb, var(--theme-positive) 55%, var(--theme-link));
   --ka-chart-8: color-mix(in srgb, var(--theme-warning) 55%, var(--theme-negative));
+}
+
+/* Age ramp, community palette, and hierarchy tree layout. */
+.ka-tracker-host {
+  --ka-age-1: #DCE3EE; --ka-age-ink-1: #0B1220;
+  --ka-age-2: #B7C4D9; --ka-age-ink-2: #0B1220;
+  --ka-age-3: #8FA2C0; --ka-age-ink-3: #0B1220;
+  --ka-age-4: #52688C; --ka-age-ink-4: #FFFFFF;
+  --ka-age-5: #1F3864; --ka-age-ink-5: #FFFFFF;
+  --ka-comm-other-obc: #E69F00;
+  --ka-comm-sc: #009E73;
+  --ka-comm-st: #D55E00;
+  --ka-comm-muslim: #CC79A7;
+  --ka-comm-lingayat: #F0E442;
+  --ka-comm-vokkaliga: #7A5195;
+  --ka-comm-kuruba: #8C564B;
+  --ka-comm-brahmin: #17BECF;
+  --ka-comm-christian: #7F7F7F;
+  --ka-comm-prefer: #4D4D4D;
+}
+:root[data-theme="dark"] .ka-tracker-host {
+  --ka-age-1: #A9C2FF; --ka-age-ink-1: #08101E;
+  --ka-age-2: #8FA8DD; --ka-age-ink-2: #08101E;
+  --ka-age-3: #6F87B8; --ka-age-ink-3: #08101E;
+  --ka-age-4: #4A6088; --ka-age-ink-4: #FFFFFF;
+  --ka-age-5: #26344A; --ka-age-ink-5: #FFFFFF;
+}
+.ka-legend-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-right: 18px; }
+.ka-legend-title { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--theme-text-3); }
+.ka-legend-item { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--theme-text-2); }
+.ka-legend-item i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+.ka-tree-link { stroke-dasharray: 700; stroke-dashoffset: 700; animation: ka-tree-draw 520ms ease-out forwards; }
+.ka-age, .ka-leaf, .ka-tree-root { animation: ka-tree-fade 480ms ease-out both; }
+.ka-leaf:nth-child(2n) { animation-delay: 30ms; }
+.ka-leaf:nth-child(3n) { animation-delay: 60ms; }
+@keyframes ka-tree-draw { to { stroke-dashoffset: 0; } }
+@keyframes ka-tree-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .ka-tree-link, .ka-age, .ka-leaf, .ka-tree-root { animation: none !important; }
 }
