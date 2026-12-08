@@ -16,7 +16,7 @@ const Patch = z.object({
   status: z.enum(["active", "disabled"]).optional(),
   totpRequired: z.boolean().optional(),
   viewPolicy: z.enum(["full", "ka-client"]).optional(),
-  password: z.string().min(12).max(256).optional(),
+  password: z.string().min(6, "Use at least 6 characters.").max(256, "Use 256 characters or fewer.").optional(),
 });
 
 async function lastOwnerGuard(targetRole: string, targetTotp: boolean): Promise<boolean> {
@@ -44,8 +44,8 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
   }
 
   if (action === "reset-password") {
-    if (!parsed.data.password || parsed.data.password.length < 12) {
-      return Response.json({ ok: false, error: "Temporary password must be at least 12 characters.", fieldErrors: { password: "Temporary password must be at least 12 characters." } }, { status: 400, headers });
+    if (!parsed.data.password || parsed.data.password.length < 6) {
+      return Response.json({ ok: false, error: "Use at least 6 characters.", fieldErrors: { password: "Use at least 6 characters." } }, { status: 400, headers });
     }
     const result = await setTemporaryPassword(id, parsed.data.password, target.username);
     if (!result.ok) return Response.json({ ok: false, error: result.error, fieldErrors: { password: result.error ?? "Invalid password." } }, { status: 400, headers });

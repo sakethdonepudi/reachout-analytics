@@ -13,7 +13,7 @@ const Create = z.object({
   displayName: z.string().min(2, "Display name must be 2-80 characters.").max(80, "Display name must be 2-80 characters."),
   organisation: z.string().max(120).optional(),
   role: z.enum(["owner", "client"], { message: "Choose owner or client." }),
-  password: z.string().min(12, "Temporary password must be at least 12 characters.").max(256, "Temporary password must be 256 characters or fewer."),
+  password: z.string().min(6, "Use at least 6 characters.").max(256, "Use 256 characters or fewer."),
   totpRequired: z.boolean().optional(),
   viewPolicy: z.enum(["full", "ka-client"]).optional(),
 });
@@ -43,7 +43,11 @@ export async function POST(req: NextRequest) {
   const auth = await requireRecentAuth(req);
   if ("deny" in auth) return auth.deny;
   const parsed = Create.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return Response.json({ ok: false, error: "Check the highlighted fields.", fieldErrors: fieldErrors(parsed.error.issues) }, { status: 400, headers });
+  if (!parsed.success) {
+    const errors = fieldErrors(parsed.error.issues);
+    const message = errors.password ?? errors.username ?? errors.displayName ?? "Check the highlighted fields.";
+    return Response.json({ ok: false, error: message, fieldErrors: errors }, { status: 400, headers });
+  }
   const created = await createUser({ ...parsed.data, createdBy: auth.session.userId ?? null });
   if (!created.ok) {
     const message = created.error;

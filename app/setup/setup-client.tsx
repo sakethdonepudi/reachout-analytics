@@ -5,13 +5,10 @@ import Link from "next/link";
 import { Check, Loader2 } from "lucide-react";
 import { Logo } from "@/components/site/brand";
 import Turnstile from "@/components/site/turnstile";
-import { passwordStrength } from "@/lib/password-policy";
 import { useNavigate } from "@/lib/use-navigate";
 import { useTheme } from "@/components/site/theme";
 import { useDelayedFlag } from "@/lib/use-delayed-flag";
 import { shakeElement } from "@/lib/shake";
-
-const STRENGTH = ["", "Weak", "Fair", "Good", "Strong"];
 
 export default function SetupClient({ turnstileEnabled, nonce }: { turnstileEnabled: boolean; nonce?: string }) {
   const { theme } = useTheme();
@@ -22,7 +19,6 @@ export default function SetupClient({ turnstileEnabled, nonce }: { turnstileEnab
   const [busy, setBusy] = useState(false);
   const [success, setSuccess] = useState(false);
   const [resetNonce, setResetNonce] = useState(0);
-  const strength = passwordStrength(form.password);
   const formRef = useRef<HTMLFormElement>(null);
   const showSpinner = useDelayedFlag(busy);
   const onVerify = useCallback((value: string) => setToken(value), []);
@@ -34,7 +30,7 @@ export default function SetupClient({ turnstileEnabled, nonce }: { turnstileEnab
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError("");
-    if (form.password !== form.confirm) { setError("The passwords do not match."); shakeElement(formRef.current); return; }
+    if (form.password !== form.confirm) { setError("Passwords do not match."); shakeElement(formRef.current); return; }
     setBusy(true);
     try {
       const response = await fetch("/api/setup", {
@@ -65,13 +61,7 @@ export default function SetupClient({ turnstileEnabled, nonce }: { turnstileEnab
             <Field label="Setup token" type="password" value={form.setupToken} onChange={(value) => set("setupToken", value)} autoComplete="off" />
             <Field label="Username" value={form.username} onChange={(value) => set("username", value)} autoComplete="username" hint="3-32 characters: a-z, 0-9, dot, underscore, hyphen" />
             <Field label="Display name" value={form.displayName} onChange={(value) => set("displayName", value)} autoComplete="name" />
-            <div>
-              <Field label="Password" type="password" value={form.password} onChange={(value) => set("password", value)} autoComplete="new-password" />
-              <div className="mt-1 flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
-                <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--surface-raised)]"><span className="block h-full rounded-full bg-[var(--accent-brass)]" style={{ width: `${strength * 25}%` }} /></span>
-                <span>{STRENGTH[strength]}</span>
-              </div>
-            </div>
+            <Field label="Password" type="password" value={form.password} onChange={(value) => set("password", value)} autoComplete="new-password" />
             <Field label="Confirm password" type="password" value={form.confirm} onChange={(value) => set("confirm", value)} autoComplete="new-password" />
             {turnstileEnabled && <div className="flex justify-center"><Turnstile onVerify={onVerify} theme={theme} resetNonce={resetNonce} nonce={nonce} action="setup" /></div>}
             <button type="submit" disabled={busy || success || (turnstileEnabled && !token)} className="report-btn w-full disabled:opacity-60">

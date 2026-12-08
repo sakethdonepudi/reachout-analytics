@@ -71,7 +71,7 @@ export default function UsersClient() {
   }
 
   async function resetPassword(user: User) {
-    const password = window.prompt(`Temporary password for ${user.username} (at least 12 characters)`);
+    const password = window.prompt(`Temporary password for ${user.username} (at least 6 characters)`);
     if (!password) return;
     if (await call(user._id, { action: "reset-password", password }, "PATCH")) setMessage("Temporary password set. All their sessions were ended.");
   }
@@ -147,7 +147,7 @@ export default function UsersClient() {
               <option value="full">Full dashboard</option><option value="ka-client">Karnataka client</option>
             </select>
           </label>
-          <Field label="Temporary password" type="password" value={form.password} onChange={(value) => setForm({ ...form, password: value })} error={fieldErrors.password} hint="At least 12 characters." />
+          <Field label="Temporary password" type="password" value={form.password} onChange={(value) => setForm({ ...form, password: value })} error={fieldErrors.password} hint="At least 6 characters." />
           <label className="mt-5 flex min-h-11 items-center gap-2 text-[12px] font-semibold"><input type="checkbox" checked={form.role === "owner" || form.totpRequired} disabled={form.role === "owner"} onChange={(event) => setForm({ ...form, totpRequired: event.target.checked })} className="size-4 accent-[var(--accent-brass)]" /> Require 2FA</label>
         </div>
 

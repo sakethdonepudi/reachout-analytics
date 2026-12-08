@@ -38,7 +38,8 @@
     "test:bundle": "tsx scripts/client-bundle.test.ts",
     "test:e2e:ka-hash": "tsx tests/e2e/ka-tracker-hash.spec.ts",
     "test:e2e:ka-tree": "tsx tests/e2e/ka-tree.spec.ts",
-    "test:e2e:ka-dp-entry": "tsx tests/e2e/ka-dp-entry.spec.ts"
+    "test:e2e:ka-dp-entry": "tsx tests/e2e/ka-dp-entry.spec.ts",
+    "test:e2e:passwords": "tsx tests/e2e/password-policy.spec.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",

@@ -1,7 +1,6 @@
 /* Account, TOTP and scope tests. Run: npx tsx --conditions react-server scripts/accounts.test.ts */
 
 import { checkPassword } from "@/lib/password-policy.server";
-import { passwordStrength } from "@/lib/password-policy";
 import { generateTotpSecret, totpCode, totpStep, verifyTotp, normaliseRecoveryCode } from "@/lib/totp";
 import { safeNextPath } from "@/lib/access";
 import { needsEnrollment } from "@/lib/users";
@@ -19,11 +18,12 @@ function ok(name: string, condition: boolean, detail = "") {
 }
 
 console.log("\n1. Password policy");
-ok("rejects short passwords", !checkPassword("short", "owner").ok);
-ok("rejects common passwords", !checkPassword("password1234", "owner").ok);
-ok("rejects the username", !checkPassword("owner-strong-pass", "owner").ok);
-ok("accepts a strong password", checkPassword("Correct-Horse-2026!", "owner").ok);
-ok("strength meter rises", passwordStrength("Correct-Horse-2026!") === 4);
+ok("accepts a 6-character password", checkPassword("abc123", "owner").ok);
+const short = checkPassword("abc12", "owner");
+ok("rejects a 5-character password", !short.ok && short.error === "Use at least 6 characters.");
+ok("accepts a common password", checkPassword("123456", "owner").ok);
+ok("accepts a password containing the username", checkPassword("owner1", "owner").ok);
+ok("rejects passwords over 256 characters", !checkPassword("a".repeat(257), "owner").ok);
 
 console.log("\n2. TOTP RFC 6238");
 const secret = generateTotpSecret();

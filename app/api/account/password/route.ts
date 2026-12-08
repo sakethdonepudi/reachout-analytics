@@ -11,7 +11,7 @@ export const runtime = "nodejs";
 
 const Body = z.object({
   current: z.string().max(500).optional(),
-  password: z.string().min(12).max(256),
+  password: z.string().min(6, "Use at least 6 characters.").max(256, "Use 256 characters or fewer."),
   confirm: z.string().max(256),
   turnstileToken: z.string().max(4000).optional(),
 });
@@ -20,8 +20,11 @@ const headers = { "Cache-Control": "private, no-store", Vary: "Cookie" };
 
 export async function POST(req: NextRequest) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return Response.json({ ok: false, error: "Check the form and try again." }, { status: 400, headers });
-  if (parsed.data.password !== parsed.data.confirm) return Response.json({ ok: false, error: "The passwords do not match." }, { status: 400, headers });
+  if (!parsed.success) {
+    const message = parsed.error.issues[0]?.message ?? "Use at least 6 characters.";
+    return Response.json({ ok: false, error: message }, { status: 400, headers });
+  }
+  if (parsed.data.password !== parsed.data.confirm) return Response.json({ ok: false, error: "Passwords do not match." }, { status: 400, headers });
 
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
   if (turnstileRequired() && !turnstileConfigured()) return Response.json({ ok: false, error: "Password change unavailable" }, { status: 503, headers });
