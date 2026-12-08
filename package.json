@@ -37,7 +37,8 @@
     "test:projects": "tsx --conditions react-server scripts/projects.test.ts && tsx --conditions react-server scripts/otp-input.test.ts && tsx --conditions react-server scripts/ka-tracker.test.ts",
     "test:bundle": "tsx scripts/client-bundle.test.ts",
     "test:e2e:ka-hash": "tsx tests/e2e/ka-tracker-hash.spec.ts",
-    "test:e2e:ka-tree": "tsx tests/e2e/ka-tree.spec.ts"
+    "test:e2e:ka-tree": "tsx tests/e2e/ka-tree.spec.ts",
+    "test:e2e:ka-dp-entry": "tsx tests/e2e/ka-dp-entry.spec.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",

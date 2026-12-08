@@ -39,7 +39,7 @@ export default async function KarnatakaCaseStudyPage({
   const owner = session.role === "owner";
   const policy = await viewPolicyFor(session);
   const record = await getSurveyCached("karnataka");
-  const initialView = params.view === "social" ? "social" : params.view === "live" ? "live" : "rd";
+  const initialView = params.view === "social" ? "social" : params.view === "rd" ? "rd" : "live";
   if (record && !params.slot && initialView !== "live") {
     const latest = latestMonthFromData(record.data, "rd", false);
     if (latest !== "all") {

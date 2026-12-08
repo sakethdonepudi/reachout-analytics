@@ -3,7 +3,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { ArrowDownToLine, ArrowLeft, ChevronDown, Megaphone } from "lucide-react";
+import { ArrowDownToLine, ArrowLeft, ChevronDown, LockKeyhole, Megaphone } from "lucide-react";
 import TnSocialMedia, { prefetchSocialFilter } from "./tn-social-media";
 const KaLiveTracker = dynamic(() => import("../karnataka/ka-tracker"), { ssr: false, loading: () => <div className="mt-4 h-24 animate-pulse rounded-2xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)]" aria-label="Loading KA Live Tracker" /> });
 import KaDpGate, { KA_DP_STORAGE_KEY } from "../karnataka/ka-dp-gate";
@@ -216,7 +216,9 @@ export default function TnSurveyDashboard({
   }, [config.slug]);
   const kaDpLocked = config.slug === "karnataka" && !kaDpUnlocked;
   const periodKey = view === "social" || view === "live" ? config.defaultView : view;
+  const dpRef = useRef<HTMLDivElement | null>(null);
   const locks = sectionLocksFor(config.slug, view, policy);
+  const socialLocked = config.slug === "karnataka" ? false : locks.social === "locked";
   const targetMode = config.target ? (view === "rd" && config.target.postPollMode ? config.target.postPollMode : config.target.mode) : "below-average";
   const activeTargetParty = targetMode === "gap" ? config.target?.pillParty ?? config.parties[0] : config.target?.party ?? config.parties[0];
   const slots = model.slots[periodKey] ?? [];
@@ -575,9 +577,9 @@ export default function TnSurveyDashboard({
               </div>
             )}
             {config.slug === "karnataka" && (
-              <Link href="/case-studies" className="tap-44 inline-flex min-h-11 shrink-0 items-center">
+              <Link href="/case-studies" className="tap-44 ml-auto inline-flex min-h-11 shrink-0 items-center min-[900px]:hidden">
                 <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] px-3 text-[12.5px] text-[color:var(--theme-text-3)] transition-colors hover:border-[color:var(--theme-text)] hover:text-[color:var(--theme-text)]">
-                  <ArrowLeft className="size-3.5" /><span className="hidden sm:inline">Back to Projects & Predictions</span><span className="sm:hidden">Back</span>
+                  <ArrowLeft className="size-3.5" /><span className="sm:hidden">Back</span>
                 </span>
               </Link>
             )}
@@ -594,6 +596,13 @@ export default function TnSurveyDashboard({
                 <ArrowDownToLine className="size-4" /> {downloading ? "Preparing..." : "Download data"}
               </button>
             )}
+            {config.slug === "karnataka" && (
+              <Link href="/case-studies" className="tap-44 hidden min-h-11 shrink-0 items-center min-[900px]:inline-flex">
+                <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] px-3 text-[12.5px] text-[color:var(--theme-text-3)] transition-colors hover:border-[color:var(--theme-text)] hover:text-[color:var(--theme-text)]">
+                  <ArrowLeft className="size-3.5" /><span>Back to Projects & Predictions</span>
+                </span>
+              </Link>
+            )}
           </div>
         </header>
 
@@ -604,24 +613,26 @@ export default function TnSurveyDashboard({
                 const card = model.cards.find((item) => item.key === "rd");
                 if (!card) return null;
                 return (
-                  <button type="button" data-period-card="rd" aria-pressed={view === "rd"} onMouseEnter={() => prefetch("rd", postPollDefault)} onClick={() => { setDistrict(null); setAcNo(null); navigate({ view: "rd", slot: postPollDefault, profile: "", filter: null }); revealActive(); }}
+                  <button type="button" data-period-card="rd" aria-pressed={view === "rd"} onMouseEnter={() => prefetch("rd", postPollDefault)} onClick={() => { setDistrict(null); setAcNo(null); navigate({ view: "rd", slot: postPollDefault, profile: "", filter: null }); revealActive(); if (kaDpLocked && view !== "rd") window.setTimeout(() => dpRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); }}
                     className="tn-period-card group relative flex min-h-[104px] w-full flex-col px-4 py-[14px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--theme-surface)]">
-                    <div className="flex w-full items-center justify-between gap-2">
+                    <div className="flex w-full items-center gap-2">
                       <p className="min-w-0 text-[17px] font-bold leading-tight text-[color:var(--theme-text)]">Dissemination Plan</p>
-                      <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[color:var(--theme-positive)]"><span className="relative grid size-2 place-items-center"><span aria-hidden className="live-ping live-anim absolute inset-0 rounded-full border border-[color:var(--live-green)]" /><span aria-hidden className="size-1.5 rounded-full bg-[color:var(--live-green)]" /></span>Live</span>
+                      {kaDpLocked && <LockKeyhole className="size-3.5 shrink-0 text-[color:var(--theme-text-3)]" aria-label="Locked" />}
                     </div>
-                    {shareLine(card.expected)}
-                    {card.seats ? seatLine(card.seats) : null}
+                    <div className={cn(kaDpLocked && "pointer-events-none select-none blur-[4px] opacity-70")} aria-hidden={kaDpLocked || undefined}>
+                      {shareLine(card.expected)}
+                      {card.seats ? seatLine(card.seats) : null}
+                    </div>
                   </button>
                 );
               })()}
-              <div className={cn("ka-month-chips", kaDpLocked && "pointer-events-none select-none blur-[3px] opacity-75")} role="group" aria-label="Dissemination months" aria-hidden={kaDpLocked || undefined} inert={kaDpLocked ? true : undefined}>
+              <div className="ka-month-chips" role="group" aria-label="Dissemination months">
                 {topMonthCards.map((item) => {
                   const selected = view === "rd" && (slot.key === item.key || slot.monthKey === item.key);
                   return (
-                    <button key={`month-${item.key}`} type="button" data-month-card data-slot-active={selected ? "true" : undefined} aria-pressed={selected} disabled={kaDpLocked} tabIndex={kaDpLocked ? -1 : undefined} onMouseEnter={() => prefetch(periodKey, item.key)} onClick={() => { setDistrict(null); setAcNo(null); navigate({ slot: item.key, profile: "" }); }}
+                    <button key={`month-${item.key}`} type="button" data-month-card data-slot-active={selected ? "true" : undefined} aria-pressed={selected} onMouseEnter={() => prefetch("rd", item.key)} onClick={() => { setDistrict(null); setAcNo(null); navigate({ view: "rd", slot: item.key, profile: "", filter: null }); if (kaDpLocked && view !== "rd") window.setTimeout(() => dpRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); }}
                       className={cn("ka-month-chip", selected && "ka-month-chip-selected")}>
-                      {item.buttonLabel}
+                      <span className={cn(kaDpLocked && "blur-[3px] opacity-70")}>{item.buttonLabel}</span>
                     </button>
                   );
                 })}
@@ -635,7 +646,7 @@ export default function TnSurveyDashboard({
               </div>
               <p className="mt-1.5 text-[13.5px] font-medium text-[color:var(--theme-text-3)]">Rounds, history and stratified</p>
             </button>
-            {locks.social === "locked" ? (
+            {socialLocked ? (
               <LockedCard title={config.socialCardTitle ?? "Social Media Dissemination"} subtitle="Reach & engagement" detail={lockDetail("social-card")} icons={<SocialCluster iconSize={22} tileSize={24} columns={2} />} />
             ) : (
               <button type="button" aria-pressed={view === "social"} data-social-card className="tn-period-card group relative flex min-h-[104px] w-full flex-col px-4 py-[14px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--theme-surface)]" onMouseEnter={() => prefetchSocial()} onPointerDown={() => prefetchSocial()} onFocus={() => prefetchSocial()} onClick={() => openSocial()}>
@@ -694,7 +705,7 @@ export default function TnSurveyDashboard({
               <p className="mt-1.5 text-[13.5px] font-medium text-[color:var(--theme-text-3)]">Rounds, history and stratified</p>
             </button>
           )}
-          {locks.social === "locked" ? (
+          {socialLocked ? (
             <LockedCard
               title={config.socialCardTitle ?? "Social Media Dissemination"}
               subtitle="Reach & engagement"
@@ -763,15 +774,22 @@ export default function TnSurveyDashboard({
 
         {socialMounted && (
           <div className={cn("mt-4", view === "social" ? "tn-crossfade" : "hidden")}>
-            {view === "social" && locks.social === "locked" ? (
+            {view === "social" && socialLocked ? (
               <LockedSection title={config.socialCardTitle ?? "Social Media Dissemination"} detail={lockDetail("social")} height={460} rows={5} />
             ) : (
-              <TnSocialMedia stateSlug={config.slug} config={config} initialFilter={socialFilter} initialOverview={socialOverviewRef.current} onClose={closeSocial} owner={owner} socialScope={locks.social} />
+              <TnSocialMedia stateSlug={config.slug} config={config} initialFilter={socialFilter} initialOverview={socialOverviewRef.current} onClose={closeSocial} owner={owner} socialScope={socialLocked ? "locked" : locks.social} />
             )}
           </div>
         )}
         {view === "live" && config.slug === "karnataka" && <KaLiveTracker owner={owner} />}
-        <div className={view === "social" || view === "live" ? "hidden" : "relative"}>
+        <div ref={dpRef} className={view === "social" || view === "live" ? "hidden" : "relative"}>
+          {kaDpLocked && (
+            <div className="pointer-events-none sticky top-24 z-20 h-0">
+              <div className="pointer-events-auto mx-auto flex w-full justify-center px-3 pt-6">
+                <KaDpGate onUnlock={() => setKaDpUnlocked(true)} />
+              </div>
+            </div>
+          )}
           <div className={cn("ka-dp-reference transition-[filter,opacity] duration-[400ms]", kaDpLocked && "pointer-events-none select-none blur-[14px] opacity-75")} aria-hidden={kaDpLocked || undefined} inert={kaDpLocked ? true : undefined}>
 
           <>
@@ -936,11 +954,6 @@ export default function TnSurveyDashboard({
             {config.summaryCard ? <KarnatakaSummary model={model} parties={parties} expected={expected} slot={slot} /> : null}
           </>
           </div>
-          {kaDpLocked && (
-            <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center overflow-y-auto bg-[color:var(--theme-bg)]/55 px-4 py-8 backdrop-blur-[3px]">
-              <KaDpGate onUnlock={() => setKaDpUnlocked(true)} />
-            </div>
-          )}
         </div>
       </div>
     </main>

@@ -60,13 +60,13 @@ export default function KaDpGate({ onUnlock }: { onUnlock: () => void }) {
         role="dialog"
         aria-labelledby="ka-dp-title"
         aria-describedby="ka-dp-desc"
-        className="ka-dp-gate relative w-full max-w-[360px] rounded-2xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] p-5 shadow-[0_24px_60px_-24px_rgba(0,0,0,.35)]"
+        className="ka-dp-gate relative w-full max-w-[320px] rounded-2xl border border-[color:var(--theme-border)] bg-[color:var(--theme-surface)] p-5 shadow-[0_18px_50px_-20px_rgba(0,0,0,.32)]"
       >
-        <div className="mx-auto grid size-[52px] place-items-center rounded-[14px] bg-[color:var(--theme-accent)] text-[color:var(--theme-surface)]">
-          <LockKeyhole className="size-6" aria-hidden />
+        <div className="mx-auto grid size-9 place-items-center rounded-[10px] bg-[color:var(--theme-accent)]/12 text-[color:var(--theme-accent)]">
+          <LockKeyhole className="size-4" aria-hidden />
         </div>
-        <h2 id="ka-dp-title" className="mt-3 text-center text-[22px] font-semibold tracking-[-0.01em] text-[color:var(--theme-text)]">Dissemination Plan</h2>
-        <p id="ka-dp-desc" className="mt-1 text-center text-[13px] text-[color:var(--theme-text-3)]">Enter password to access</p>
+        <h2 id="ka-dp-title" className="mt-3 text-center text-[17px] font-semibold tracking-[-0.01em] text-[color:var(--theme-text)]">Dissemination Plan</h2>
+        <p id="ka-dp-desc" className="mt-1 text-center text-[13px] text-[color:var(--theme-text-3)]">Enter PIN to view</p>
         <OtpInput
           className="ka-dp-otp mt-4"
           value={code}
@@ -83,7 +83,7 @@ export default function KaDpGate({ onUnlock }: { onUnlock: () => void }) {
           type="button"
           onClick={() => { void verify(); }}
           disabled={unlocking}
-          className="mt-3 flex min-h-11 w-full items-center justify-center rounded-xl bg-[color:var(--theme-selected)] text-[14px] font-semibold text-[color:var(--theme-selected-ink)] transition-opacity hover:opacity-90 disabled:opacity-70"
+          className="mt-3 flex min-h-10 w-full items-center justify-center rounded-lg bg-[color:var(--theme-selected)] text-[14px] font-semibold text-[color:var(--theme-selected-ink)] transition-opacity hover:opacity-90 disabled:opacity-70"
         >
           Go
         </button>
@@ -94,11 +94,11 @@ export default function KaDpGate({ onUnlock }: { onUnlock: () => void }) {
           <span className="ka-dp-mark relative grid place-items-center">
             <span className="logo-light contents">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/reachout-logo-light.svg" alt="" width={1290} height={285} className="h-[52px] w-auto" />
+              <img src="/brand/reachout-logo-light.svg" alt="" width={1290} height={285} className="h-[44px] w-auto" />
             </span>
             <span className="logo-dark contents">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/reachout-logo-dark.svg" alt="" width={1290} height={285} className="h-[52px] w-auto" />
+              <img src="/brand/reachout-logo-dark.svg" alt="" width={1290} height={285} className="h-[44px] w-auto" />
             </span>
           </span>
         </div>

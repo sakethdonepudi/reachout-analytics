@@ -31,7 +31,7 @@ async function run() {
     await page.waitForTimeout(1400);
     ok(`${role}: DP starts locked`, await gate.isVisible());
     ok(`${role}: digit boxes are masked`, (await page.locator('[aria-label="Digit 1 of 6"]').first().getAttribute("type")) === "password");
-    ok(`${role}: month cards are disabled`, (await page.locator("[data-month-card][disabled]").count()) === 3);
+    ok(`${role}: month chips stay clickable and blurred`, (await page.locator("[data-month-card][disabled]").count()) === 0 && (await page.locator("[data-month-card] span.blur-\\[3px\\]").count()) === 3);
     await page.locator('[aria-label="Digit 1 of 6"]').first().fill("000000");
     await page.getByText("Incorrect password").waitFor({ state: "visible", timeout: 15000 });
     await page.waitForTimeout(200);
@@ -48,7 +48,7 @@ async function run() {
     await page.locator(".ka-dp-splash").waitFor({ state: "hidden", timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(300);
     ok(`${role}: correct code unlocks`, !(await gate.isVisible().catch(() => false)));
-    ok(`${role}: months become clickable`, (await page.locator("[data-month-card][disabled]").count()) === 0);
+    ok(`${role}: month chips unblur`, (await page.locator("[data-month-card] span.blur-\\[3px\\]").count()) === 0);
     ok(`${role}: session remembers unlock`, (await page.evaluate(() => sessionStorage.getItem("ka-dp-ok"))) === "1");
 
     await months.nth(1).click();
